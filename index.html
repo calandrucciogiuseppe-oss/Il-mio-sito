@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Il Mio Sito &amp; Strumenti</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e293b">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">IlMioSito</div>
+            <button class="hamburger" aria-label="Apri menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="chi-siamo.html">Chi Siamo</a></li>
+                <li class="dropdown">
+                    <a href="servizi.html" class="dropbtn">Servizi ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="web-design.html">Web Design</a></li>
+                        <li><a href="sviluppo.html">Sviluppo</a></li>
+                        <li><a href="consulenza.html">Consulenza</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#" class="dropbtn">App &amp; Strumenti ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                        <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                        <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                        <li><a href="archivio-bollette.html">Archivio Bollette</a></li>
+                        <li><a href="album-fotografico.html">Album Fotografico</a></li>
+                        <li><a href="domotica.html">Controllo Domotico</a></li>
+                    </ul>
+                </li>
+                <li><a href="galleria.html">Galleria</a></li>
+                <li><a href="contatti.html">Contatti</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Benvenuto nella tua Suite Digitale</h1>
+            <p>Gestisci la casa smart, archivia le bollette con fotocamera, organizza i tuoi album fotografici e usa i calcolatori tecnici anche offline.</p>
+            <div class="hero-btns">
+                <a href="domotica.html" class="btn-primary">🏠 Controllo Domotico</a>
+                <a href="archivio-bollette.html" class="btn-secondary">🧾 Archivio Bollette</a>
+            </div>
+        </section>
+
+        <section class="container">
+            <h2 style="margin-bottom: 22px; color: #0f172a; font-size: 1.5rem;">Le tue App e Utilità</h2>
+            <div class="cards-grid">
+                <article class="card">
+                    <div>
+                        <span style="display:inline-block; background:#e0f2fe; color:#0369a1; font-size:0.78rem; font-weight:700; padding:3px 10px; border-radius:12px; margin-bottom:10px;">Smart Home</span>
+                        <h3>🏠 Controllo Domotico</h3>
+                        <p>Comanda luci, clima, tapparelle e scenari con bridge reale verso Home Assistant, Shelly e Webhook.</p>
+                    </div>
+                    <a href="domotica.html" class="btn-primary" style="text-align:center;">Apri Pannello</a>
+                </article>
+
+                <article class="card">
+                    <div>
+                        <span style="display:inline-block; background:#dcfce7; color:#15803d; font-size:0.78rem; font-weight:700; padding:3px 10px; border-radius:12px; margin-bottom:10px;">Gestione &amp; Foto</span>
+                        <h3>🧾 Archivio Bollette</h3>
+                        <p>Scatta foto alle ricevute pagate, monitora le scadenze con grafici per utenza ed esporta backup JSON.</p>
+                    </div>
+                    <a href="archivio-bollette.html" class="btn-primary" style="text-align:center;">Apri Archivio</a>
+                </article>
+
+                <article class="card">
+                    <div>
+                        <span style="display:inline-block; background:#fef3c7; color:#b45309; font-size:0.78rem; font-weight:700; padding:3px 10px; border-radius:12px; margin-bottom:10px;">Ricordi &amp; Media</span>
+                        <h3>📸 Album Fotografico</h3>
+                        <p>Organizza le tue foto in album tematici, imposta i preferiti e avvia presentazioni a schermo intero.</p>
+                    </div>
+                    <a href="album-fotografico.html" class="btn-primary" style="text-align:center;">Apri Album</a>
+                </article>
+
+                <article class="card">
+                    <div>
+                        <span style="display:inline-block; background:#f1f5f9; color:#334155; font-size:0.78rem; font-weight:700; padding:3px 10px; border-radius:12px; margin-bottom:10px;">Progettazione</span>
+                        <h3>🌀 Scala a Chiocciola Pro</h3>
+                        <p>Dimensionamento completo con pianta e prospetto SVG, distinta quote ed esportazione CSV.</p>
+                    </div>
+                    <a href="scala-chiocciola.html" class="btn-primary" style="text-align:center;">Calcola Scala</a>
+                </article>
+
+                <article class="card">
+                    <div>
+                        <span style="display:inline-block; background:#f1f5f9; color:#334155; font-size:0.78rem; font-weight:700; padding:3px 10px; border-radius:12px; margin-bottom:10px;">Geometria</span>
+                        <h3>📐 Calcolatore Rettangolo</h3>
+                        <p>Calcolo rapido di diagonale, base, altezza, area e perimetro con disegno proporzionato.</p>
+                    </div>
+                    <a href="calcolatore.html" class="btn-primary" style="text-align:center;">Apri Calcolatore</a>
+                </article>
+
+                <article class="card">
+                    <div>
+                        <span style="display:inline-block; background:#fae8ff; color:#86198f; font-size:0.78rem; font-weight:700; padding:3px 10px; border-radius:12px; margin-bottom:10px;">Didattica</span>
+                        <h3>🔤 Alfabeto Facile</h3>
+                        <p>App interattiva con sintesi vocale, quiz illustrati, lavagna touch e raccolta premi.</p>
+                    </div>
+                    <a href="alfabeto.html" class="btn-primary" style="text-align:center;">Gioca e Impara</a>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>IlMioSito</h3>
+                <p>Soluzioni digitali, strumenti tecnici interattivi e applicazioni web su misura.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigazione</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="chi-siamo.html">Chi Siamo</a></li>
+                    <li><a href="galleria.html">Galleria</a></li>
+                    <li><a href="contatti.html">Contatti</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>App &amp; Strumenti</h4>
+                <ul>
+                    <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                    <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                    <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                    <li><a href="archivio-bollette.html">Archivio Bollette</a></li>
+                    <li><a href="album-fotografico.html">Album Fotografico</a></li>
+                    <li><a href="domotica.html">Controllo Domotico</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contatti</h4>
+                <p>Email: info@ilmiosito.it</p>
+                <p>Tel: +39 02 1234 5678</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 IlMioSito. Tutti i diritti riservati.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
