@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tressette a Perdere - Ultimate Edition</title>
+<style>
+  :root {
+    --bg-table: #1b5e20;
+    --bg-dark: #0d3b12;
+    --card-bg: #fffdf7;
+    --text-light: #ffffff;
+    --accent: #fbc02d;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0; background: radial-gradient(circle, var(--bg-table), var(--bg-dark));
+    color: var(--text-light); display: flex; flex-direction: column;
+    height: 100vh; overflow: hidden; user-select: none;
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 12px; background: rgba(0,0,0,0.55); font-size: 12px; flex-wrap: wrap; gap: 6px;
+  }
+  .controls { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  select, .btn-top {
+    background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+    padding: 4px 7px; border-radius: 6px; font-size: 11px; cursor: pointer;
+  }
+  select option { background: #1b5e20; color: #fff; }
+  .btn-top:hover { background: rgba(255,255,255,0.28); }
+  .scoreboard { display: flex; gap: 6px; flex-wrap: wrap; }
+  .score-box { background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 8px; font-size: 12px; }
+  .score-box.active { border: 2px solid var(--accent); font-weight: bold; }
+  
+  #table {
+    flex: 1; position: relative; display: flex; justify-content: center; align-items: center;
+  }
+  .bot-zone {
+    position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  #zone-top { top: 8px; }
+  #zone-left { left: 10px; }
+  #zone-right { right: 10px; }
+
+  .player-label {
+    background: rgba(0,0,0,0.65); padding: 3px 10px;
+    border-radius: 12px; font-size: 12px; font-weight: bold;
+  }
+  .bot-cards {
+    display: flex; justify-content: center; align-items: center;
+  }
+  .card-back {
+    width: 24px; height: 36px; border-radius: 4px; border: 1.5px solid #fff;
+    margin-left: -13px; box-shadow: 1px 2px 4px rgba(0,0,0,0.5);
+  }
+  .card-back:first-child { margin-left: 0; }
+  
+  .back-napoli {
+    background: repeating-linear-gradient(45deg, #b71c1c, #b71c1c 4px, #fbc02d 4px, #fbc02d 8px);
+  }
+  .back-rosso {
+    background: radial-gradient(circle, #e53935 30%, #8e0000 90%);
+  }
+  .back-blu {
+    background: radial-gradient(circle, #1e88e5 30%, #0d47a1 90%);
+  }
+
+  #trick-area {
+    width: 230px; height: 190px; position: relative;
+  }
+  .played-card {
+    position: absolute; transition: all 0.3s ease;
+  }
+  #slot-top { top: 0; left: 83px; }
+  #slot-left { top: 48px; left: 5px; }
+  #slot-right { top: 48px; right: 5px; }
+  #slot-bottom { bottom: 0; left: 83px; }
+
+  #status-bar {
+    text-align: center; padding: 5px; font-size: 14px; font-weight: bold;
+    color: var(--accent); min-height: 30px; text-shadow: 1px 1px 2px #000;
+  }
+  #player-hand {
+    display: flex; justify-content: center; align-items: flex-end;
+    padding: 8px 8px 14px; gap: 5px; flex-wrap: wrap; min-height: 122px;
+    background: rgba(0,0,0,0.3);
+  }
+  .card {
+    width: 62px; height: 92px; background: var(--card-bg); border-radius: 8px;
+    border: 1px solid #999; box-shadow: 2px 3px 6px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 4px; color: #222; font-weight: bold; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover.playable {
+    transform: translateY(-14px); box-shadow: 0 8px 15px rgba(251,192,45,0.6);
+    border-color: var(--accent);
+  }
+  .card.disabled { opacity: 0.45; cursor: not-allowed; }
+  .card-top { font-size: 13px; text-align: left; }
+  .card-center { font-size: 21px; text-align: center; }
+  .card-bottom { font-size: 10px; text-align: right; color: #666; }
+  .suit-Denari { color: #d87a00; }
+  .suit-Coppe { color: #c62828; }
+  .suit-Spade { color: #1565c0; }
+  .suit-Bastoni { color: #2e7d32; }
+  .asso-bastoni { border: 2px solid #c62828; background: #fff3e0; }
+
+  /* Schermata di passaggio dispositivo per Multigiocatore Locale */
+  #pass-overlay {
+    position: fixed; inset: 0; background: rgba(13, 59, 18, 0.96);
+    display: none; flex-direction: column; justify-content: center; align-items: center;
+    z-index: 15; text-align: center; padding: 20px;
+  }
+  #pass-overlay h2 { font-size: 26px; color: var(--accent); margin-bottom: 10px; }
+  #pass-overlay p { font-size: 16px; max-width: 380px; margin-bottom: 20px; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+    display: none; justify-content: center; align-items: center; z-index: 25;
+  }
+  .modal-content {
+    background: #fff; color: #222; padding: 20px; border-radius: 12px;
+    max-width: 450px; width: 92%; text-align: center; max-height: 85vh; overflow-y: auto;
+  }
+  .rules-list { text-align: left; font-size: 13px; line-height: 1.5; padding-left: 18px; }
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0;
+  }
+  .stat-card {
+    background: #f4f6f8; padding: 12px; border-radius: 8px; border: 1px solid #ddd;
+  }
+  .stat-num { font-size: 22px; font-weight: bold; color: var(--bg-table); }
+  .stat-label { font-size: 12px; color: #555; }
+  .history-item {
+    background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px;
+    padding: 8px 10px; margin-bottom: 8px; text-align: left; font-size: 13px;
+  }
+  .history-header { font-weight: bold; color: var(--bg-table); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .name-input-group {
+    display: flex; flex-direction: column; gap: 10px; margin: 15px 0; text-align: left;
+  }
+  .name-input-group label { font-size: 13px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+  .name-input-group input {
+    padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; width: 65%;
+  }
+  .btn-main {
+    background: var(--bg-table); color: #fff; border: none; padding: 10px 18px;
+    font-size: 14px; border-radius: 8px; cursor: pointer; margin-top: 8px;
+  }
+  .btn-main:hover { background: #2e7d32; }
+  .btn-danger {
+    background: #c62828; color: #fff; border: none; padding: 8px 14px;
+    font-size: 12px; border-radius: 6px; cursor: pointer; margin-top: 8px; margin-left: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="controls">
+    <select id="mode-select" onchange="resetGame()">
+      <option value="bot">Modo: Vs Bot (1P)</option>
+      <option value="local">Modo: Amici Locali (4P)</option>
+    </select>
+    <select id="ai-select" onchange="resetGame()">
+      <option value="easy">AI: Facile</option>
+      <option value="medium" selected>AI: Medio</option>
+      <option value="hard">AI: Esperto</option>
+    </select>
+    <select id="variant-select" onchange="resetGame()">
+      <option value="traversone">Traversone (11 pt 🪵)</option>
+      <option value="ciapano">Ciapanò (11 pt tot)</option>
+    </select>
+    <select id="limit-select" onchange="resetGame()">
+      <option value="21">Limite: 21</option>
+      <option value="31">Limite: 31</option>
+      <option value="51">Limite: 51</option>
+    </select>
+    <select id="back-select" onchange="renderOtherHands()">
+      <option value="back-napoli">Dorso: Napoli</option>
+      <option value="back-rosso">Dorso: Rosso</option>
+      <option value="back-blu">Dorso: Blu</option>
+    </select>
+    <button class="btn-top" onclick="openNamesModal()">✏️ Nomi</button>
+    <button class="btn-top" onclick="openHistory()">🃏 Prese</button>
+    <button class="btn-top" onclick="openStats()">📊 Stats</button>
+    <button class="btn-top" id="sound-btn" onclick="toggleSound()">🔊</button>
+    <button class="btn-top" onclick="toggleRules(true)">📖</button>
+  </div>
+  <div class="scoreboard">
+    <div class="score-box" id="sb-0"><span id="name-sb-0">Tu</span>: <span id="tot-0">0</span></div>
+    <div class="score-box" id="sb-1"><span id="name-sb-1">Marco</span>: <span id="tot-1">0</span></div>
+    <div class="score-box" id="sb-2"><span id="name-sb-2">Elena</span>: <span id="tot-2">0</span></div>
+    <div class="score-box" id="sb-3"><span id="name-sb-3">Luca</span>: <span id="tot-3">0</span></div>
+  </div>
+</header>
+
+<div id="table">
+  <div class="bot-zone" id="zone-top">
+    <div class="player-label" id="lbl-2">Elena</div>
+    <div class="bot-cards" id="cards-2"></div>
+  </div>
+  <div class="bot-zone" id="zone-left">
+    <div class="player-label" id="lbl-3">Luca</div>
+    <div class="bot-cards" id="cards-3"></div>
+  </div>
+  <div class="bot-zone" id="zone-right">
+    <div class="player-label" id="lbl-1">Marco</div>
+    <div class="bot-cards" id="cards-1"></div>
+  </div>
+  
+  <div id="trick-area">
+    <div class="played-card" id="slot-top"></div>
+    <div class="played-card" id="slot-left"></div>
+    <div class="played-card" id="slot-right"></div>
+    <div class="played-card" id="slot-bottom"></div>
+  </div>
+</div>
+
+<div id="status-bar">Preparazione partita...</div>
+<div id="player-hand"></div>
+
+<!-- Schermata Passa il Dispositivo -->
+<div id="pass-overlay">
+  <h2 id="pass-title">Turno di Marco</h2>
+  <p>Passa il dispositivo a questo giocatore. Quando sei pronto, premi il pulsante qui sotto per vedere le tue carte.</p>
+  <button class="btn-main" style="font-size: 18px; padding: 14px 28px;" onclick="revealLocalPlayer()">Mostra le mie carte</button>
+</div>
+
+<!-- Modale Fine Mano / Partita -->
+<div id="modal" class="modal-overlay">
+  <div class="modal-content">
+    <h2 id="modal-title">Fine Smazzata</h2>
+    <div id="modal-body"></div>
+    <button class="btn-main" id="modal-btn" onclick="nextRound()">Prossima Mano</button>
+  </div>
+</div>
+
+<!-- Modale Personalizza Nomi -->
+<div id="names-modal" class="modal-overlay">
+  <div class="modal-content">
+    <h2>✏️ Personalizza Nomi</h2>
+    <div class="name-input-group">
+      <label>Giocatore 1 (Tu): <input type="text" id="inp-name-0" maxlength="12"></label>
+      <label>Giocatore 2 (Destra): <input type="text" id="inp-name-1" maxlength="12"></label>
+      <label>Giocatore 3 (Alto): <input type="text" id="inp-name-2" maxlength="12"></label>
+      <label>Giocatore 4 (Sinistra): <input type="text" id="inp-name-3" maxlength="12"></label>
+    </div>
+    <button class="btn-main" onclick="saveNames()">Salva Nomi</button>
+    <button class="btn-danger" onclick="closeNamesModal()">Annulla</button>
+  </div>
+</div>
+
+<!-- Modale Registro Ultime Prese -->
+<div id="history-modal" class="modal-overlay">
+  <div class="modal-content">
+    <h2>🃏 Registro Ultime Prese</h2>
+    <div id="history-list" style="max-height: 55vh; overflow-y: auto; margin-top: 10px;"></div>
+    <button class="btn-main" onclick="closeHistory()">Chiudi</button>
+  </div>
+</div>
+
+<!-- Modale Statistiche -->
+<div id="stats-modal" class="modal-overlay">
+  <div class="modal-content">
+    <h2>📊 Le Tue Statistiche (vs Bot)</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="st-played">0</div>
+        <div class="stat-label">Partite Giocate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="st-won">0</div>
+        <div class="stat-label">Partite Vinte</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="st-cappotti-fatti">0</div>
+        <div class="stat-label">Cappotti Fatti 🔥</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="st-cappotti-subiti">0</div>
+        <div class="stat-label">Cappotti Subiti 💀</div>
+      </div>
+    </div>
+    <button class="btn-main" onclick="closeStats()">Chiudi</button>
+    <button class="btn-danger" onclick="resetStats()">Azzera Dati</button>
+  </div>
+</div>
+
+<!-- Modale Regole Rapide -->
+<div id="rules-modal" class="modal-overlay">
+  <div class="modal-content">
+    <h2>📖 Regole Rapide</h2>
+    <ul class="rules-list">
+      <li><strong>Obiettivo:</strong> Evita di prendere carte con punti. Chi raggiunge il limite perde; vince chi ha meno punti.</li>
+      <li><strong>Gerarchia presa:</strong> 3, 2, Asso, Re, Cavallo, Fante, 7, 6, 5, 4.</li>
+      <li><strong>Valore carte:</strong> Assi = 1 pt; 3, 2, Re, Cavallo, Fante = 1/3 pt; 7, 6, 5, 4 = 0 pt.</li>
+      <li><strong>Asso di Bastoni (🪵):</strong> Nella variante <em>Traversone</em> vale <strong>11 punti</strong>. In <em>Ciapanò</em> vale 1 punto normale.</li>
+      <li><strong>Ultima presa:</strong> Vale sempre 1 punto extra.</li>
+      <li><strong>Obbligo di seme:</strong> Devi rispondere al seme giocato per primo. Se non lo hai, puoi scartare qualsiasi carta.</li>
+      <li><strong>Cappotto:</strong> Chi prende tutti i punti della smazzata (21 o 11) fa 0 punti e assegna il punteggio pieno agli avversari.</li>
+    </ul>
+    <button class="btn-main" onclick="toggleRules(false)">Chiudi</button>
+  </div>
+</div>
+
+<script>
+const SUITS = [
+  { name: 'Denari', icon: '🟡' },
+  { name: 'Coppe', icon: '🏆' },
+  { name: 'Spade', icon: '⚔️' },
+  { name: 'Bastoni', icon: '🪵' }
+];
+
+const RANKS = [
+  { label: '3', power: 10, thirds: 1 },
+  { label: '2', power: 9, thirds: 1 },
+  { label: 'Asso', power: 8, thirds: 3 },
+  { label: 'Re', power: 7, thirds: 1 },
+  { label: 'Cavallo', power: 6, thirds: 1 },
+  { label: 'Fante', power: 5, thirds: 1 },
+  { label: '7', power: 4, thirds: 0 },
+  { label: '6', power: 3, thirds: 0 },
+  { label: '5', power: 2, thirds: 0 },
+  { label: '4', power: 1, thirds: 0 }
+];
+
+let PLAYERS = JSON.parse(localStorage.getItem('tressette_names')) || ['Tu', 'Marco', 'Elena', 'Luca'];
+let totalScores = [0, 0, 0, 0];
+let roundThirds = [0, 0, 0, 0];
+let hands = [[], [], [], []];
+let trick = [];
+let trickHistory = [];
+let playedCardsMemory = [];
+let voidSuitsMemory = [new Set(), new Set(), new Set(), new Set()];
+let currentTurn = 0;
+let activeViewPlayer = 0;
+let leadSuit = null;
+let tricksPlayed = 0;
+let gameOver = false;
+let roundTimeout = null;
+let soundEnabled = true;
+let audioCtx = null;
+
+let stats = JSON.parse(localStorage.getItem('tressette_stats')) || {
+  played: 0,
+  won: 0,
+  cappottiFatti: 0,
+  cappottiSubiti: 0
+};
+
+function applyPlayerNames() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`name-sb-${i}`).innerText = PLAYERS[i];
+  }
+  updateSeatLabels();
+}
+
+function updateSeatLabels() {
+  // Posiziona i nomi intorno al tavolo rispetto al giocatore attualmente visualizzato in basso
+  const rightIdx = (activeViewPlayer + 1) % 4;
+  const topIdx = (activeViewPlayer + 2) % 4;
+  const leftIdx = (activeViewPlayer + 3) % 4;
+  document.getElementById('lbl-1').innerText = PLAYERS[rightIdx];
+  document.getElementById('lbl-2').innerText = PLAYERS[topIdx];
+  document.getElementById('lbl-3').innerText = PLAYERS[leftIdx];
+}
+
+function openNamesModal() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`inp-name-${i}`).value = PLAYERS[i];
+  }
+  document.getElementById('names-modal').style.display = 'flex';
+}
+
+function closeNamesModal() {
+  document.getElementById('names-modal').style.display = 'none';
+}
+
+function saveNames() {
+  for (let i = 0; i < 4; i++) {
+    let val = document.getElementById(`inp-name-${i}`).value.trim();
+    if (val) PLAYERS[i] = val;
+  }
+  localStorage.setItem('tressette_names', JSON.stringify(PLAYERS));
+  applyPlayerNames();
+  closeNamesModal();
+  updateTurnUI();
+}
+
+function saveStats() {
+  localStorage.setItem('tressette_stats', JSON.stringify(stats));
+}
+
+function openStats() {
+  document.getElementById('st-played').innerText = stats.played;
+  document.getElementById('st-won').innerText = stats.won;
+  document.getElementById('st-cappotti-fatti').innerText = stats.cappottiFatti;
+  document.getElementById('st-cappotti-subiti').innerText = stats.cappottiSubiti;
+  document.getElementById('stats-modal').style.display = 'flex';
+}
+
+function closeStats() {
+  document.getElementById('stats-modal').style.display = 'none';
+}
+
+function resetStats() {
+  stats = { played: 0, won: 0, cappottiFatti: 0, cappottiSubiti: 0 };
+  saveStats();
+  openStats();
+}
+
+function openHistory() {
+  const list = document.getElementById('history-list');
+  if (trickHistory.length === 0) {
+    list.innerHTML = '<p style="color:#666;">Nessuna presa completata in questa mano.</p>';
+  } else {
+    list.innerHTML = trickHistory.map(h => {
+      const cardsStr = h.cards.map(c => `${PLAYERS[c.player]}: <strong>${c.card.label} ${c.card.icon}</strong>`).join(' | ');
+      const ptsStr = `${Math.floor(h.thirds/3)} pt` + (h.thirds%3 > 0 ? ` e ${h.thirds%3}/3` : '');
+      return `<div class="history-item">
+        <div class="history-header"><span>Mano #${h.num} — Prende ${PLAYERS[h.winner]}</span><span>+${ptsStr}</span></div>
+        <div>${cardsStr}</div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('history-modal').style.display = 'flex';
+}
+
+function closeHistory() {
+  document.getElementById('history-modal').style.display = 'none';
+}
+
+function renderOtherHands() {
+  const backClass = document.getElementById('back-select').value;
+  const seats = [
+    { id: 'cards-1', pIdx: (activeViewPlayer + 1) % 4 },
+    { id: 'cards-2', pIdx: (activeViewPlayer + 2) % 4 },
+    { id: 'cards-3', pIdx: (activeViewPlayer + 3) % 4 }
+  ];
+  for (let s of seats) {
+    const container = document.getElementById(s.id);
+    let html = '';
+    for (let i = 0; i < hands[s.pIdx].length; i++) {
+      html += `<div class="card-back ${backClass}"></div>`;
+    }
+    container.innerHTML = html;
+  }
+}
+
+function initAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) audioCtx = new AudioContext();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('sound-btn').innerText = soundEnabled ? '🔊' : '🔇';
+  if (soundEnabled) {
+    initAudio();
+    playTone(520, 0.08, 'sine', 0.1);
+  }
+}
+
+function playCardSound() {
+  if (!soundEnabled) return;
+  initAudio();
+  if (!audioCtx) return;
+
+  const bufferSize = audioCtx.sampleRate * 0.07;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+  }
+
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 1100;
+
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.07);
+
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  noise.start();
+}
+
+function playTone(freq, duration, type = 'sine', vol = 0.15, delay = 0) {
+  if (!soundEnabled) return;
+  initAudio();
+  if (!audioCtx) return;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(audioCtx.currentTime + delay);
+  osc.stop(audioCtx.currentTime + delay + duration);
+}
+
+function playTrickSound(hasPenalty, isHuman) {
+  if (!soundEnabled) return;
+  if (hasPenalty && isHuman) {
+    playTone(300, 0.15, 'triangle', 0.18, 0);
+    playTone(220, 0.22, 'triangle', 0.18, 0.12);
+  } else if (!hasPenalty && isHuman) {
+    playTone(523.25, 0.1, 'sine', 0.12, 0);
+    playTone(659.25, 0.15, 'sine', 0.12, 0.09);
+  } else {
+    playTone(392, 0.1, 'sine', 0.08, 0);
+  }
+}
+
+function playEndGameSound(humanWon) {
+  if (!soundEnabled) return;
+  if (humanWon) {
+    playTone(523.25, 0.12, 'triangle', 0.15, 0);
+    playTone(659.25, 0.12, 'triangle', 0.15, 0.12);
+    playTone(783.99, 0.12, 'triangle', 0.15, 0.24);
+    playTone(1046.5, 0.3, 'triangle', 0.18, 0.36);
+  } else {
+    playTone(349.23, 0.18, 'sawtooth', 0.1, 0);
+    playTone(311.13, 0.18, 'sawtooth', 0.1, 0.18);
+    playTone(261.63, 0.35, 'sawtooth', 0.1, 0.36);
+  }
+}
+
+function isLocalMode() {
+  return document.getElementById('mode-select').value === 'local';
+}
+
+function getDifficulty() {
+  return document.getElementById('ai-select').value;
+}
+
+function getVariant() {
+  return document.getElementById('variant-select').value;
+}
+
+function getLimit() {
+  return parseInt(document.getElementById('limit-select').value, 10);
+}
+
+function toggleRules(show) {
+  document.getElementById('rules-modal').style.display = show ? 'flex' : 'none';
+}
+
+function resetGame() {
+  clearTimeout(roundTimeout);
+  document.getElementById('ai-select').disabled = isLocalMode();
+  totalScores = [0, 0, 0, 0];
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`tot-${i}`).innerText = '0';
+  }
+  gameOver = false;
+  document.getElementById('modal').style.display = 'none';
+  document.getElementById('pass-overlay').style.display = 'none';
+  startRound();
+}
+
+function createDeck() {
+  let deck = [];
+  let isTraversone = (getVariant() === 'traversone');
+  for (let s of SUITS) {
+    for (let r of RANKS) {
+      let isAssoBastoni = (isTraversone && s.name === 'Bastoni' && r.label === 'Asso');
+      deck.push({
+        suit: s.name,
+        icon: s.icon,
+        label: r.label,
+        power: r.power,
+        thirds: isAssoBastoni ? 33 : r.thirds,
+        isAssoBastoni
+      });
+    }
+  }
+  return deck.sort(() => Math.random() - 0.5);
+}
+
+function startRound() {
+  clearTimeout(roundTimeout);
+  let deck = createDeck();
+  hands = [[], [], [], []];
+  roundThirds = [0, 0, 0, 0];
+  trick = [];
+  trickHistory = [];
+  playedCardsMemory = [];
+  voidSuitsMemory = [new Set(), new Set(), new Set(), new Set()];
+  leadSuit = null;
+  tricksPlayed = 0;
+  clearTrickUI();
+
+  for (let i = 0; i < 40; i++) {
+    hands[i % 4].push(deck[i]);
+  }
+
+  for (let p = 0; p < 4; p++) {
+    hands[p].sort((a, b) => a.suit.localeCompare(b.suit) || b.power - a.power);
+    if (hands[p].some(c => c.suit === 'Denari' && c.label === '4')) {
+      currentTurn = p;
+    }
+  }
+
+  if (isLocalMode()) {
+    promptPassDevice(currentTurn);
+  } else {
+    activeViewPlayer = 0;
+    updateSeatLabels();
+    renderOtherHands();
+    updateTurnUI();
+    if (currentTurn !== 0) {
+      roundTimeout = setTimeout(botPlay, 750);
+    }
+  }
+}
+
+function promptPassDevice(playerIdx) {
+  document.getElementById('player-hand').innerHTML = '';
+  document.getElementById('pass-title').innerText = `Turno di ${PLAYERS[playerIdx]}`;
+  document.getElementById('pass-overlay').style.display = 'flex';
+}
+
+function revealLocalPlayer() {
+  document.getElementById('pass-overlay').style.display = 'none';
+  activeViewPlayer = currentTurn;
+  updateSeatLabels();
+  renderOtherHands();
+  renderTrickOnTable();
+  updateTurnUI();
+}
+
+function renderTrickOnTable() {
+  clearTrickUI();
+  const relSlots = ['slot-bottom', 'slot-right', 'slot-top', 'slot-left'];
+  for (let play of trick) {
+    let relPos = (play.player - activeViewPlayer + 4) % 4;
+    document.getElementById(relSlots[relPos]).innerHTML = renderCardHTML(play.card);
+  }
+}
+
+function updateTurnUI() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`sb-${i}`).classList.toggle('active', i === currentTurn);
+  }
+  renderPlayerHand();
+  if (isLocalMode() || currentTurn === 0) {
+    let pName = PLAYERS[currentTurn];
+    setStatus(leadSuit ? `Turno di ${pName}: rispondi a ${leadSuit}.` : `Turno di ${pName}: gioca una carta qualsiasi.`);
+  } else if (currentTurn > 0) {
+    setStatus(`Turno di ${PLAYERS[currentTurn]}...`);
+  }
+}
+
+function setStatus(msg) {
+  document.getElementById('status-bar').innerText = msg;
+}
+
+function renderCardHTML(card, playable = false, index = -1) {
+  let cls = `card suit-${card.suit} ${card.isAssoBastoni ? 'asso-bastoni' : ''}`;
+  if (index !== -1) {
+    cls += playable ? ' playable' : ' disabled';
+  }
+  let clickAttr = (index !== -1 && playable) ? `onclick="humanPlay(${index})"` : '';
+  let ptsTag = card.isAssoBastoni ? '11 pt' : (card.thirds === 3 ? '1 pt' : (card.thirds === 1 ? '1/3' : '0'));
+  return `<div class="${cls}" ${clickAttr}>
+    <div class="card-top">${card.label}</div>
+    <div class="card-center">${card.icon}</div>
+    <div class="card-bottom">${ptsTag}</div>
+  </div>`;
+}
+
+function renderPlayerHand() {
+  const container = document.getElementById('player-hand');
+  let viewHand = hands[activeViewPlayer];
+  let isMyTurn = (currentTurn === activeViewPlayer);
+  let hasLeadSuit = leadSuit && viewHand.some(c => c.suit === leadSuit);
+  container.innerHTML = viewHand.map((card, idx) => {
+    let canPlay = isMyTurn && (!leadSuit || !hasLeadSuit || card.suit === leadSuit);
+    return renderCardHTML(card, canPlay, idx);
+  }).join('');
+}
+
+function humanPlay(index) {
+  if (currentTurn !== activeViewPlayer) return;
+  initAudio();
+  let viewHand = hands[activeViewPlayer];
+  let card = viewHand[index];
+  let hasLeadSuit = leadSuit && viewHand.some(c => c.suit === leadSuit);
+  if (leadSuit && hasLeadSuit && card.suit !== leadSuit) return;
+
+  playCard(activeViewPlayer, index);
+}
+
+function isCardSafeToLead(card, botHand) {
+  let higherOut = playedCardsMemory.filter(c => c.suit === card.suit && c.power > card.power).length;
+  let higherInHand = botHand.filter(c => c.suit === card.suit && c.power > card.power).length;
+  let totalHigherPossible = 10 - card.power;
+  return (higherOut + higherInHand) === totalHigherPossible;
+}
+
+function botPlay() {
+  let p = currentTurn;
+  if (p <= 0) return;
+  let hand = hands[p];
+  let diff = getDifficulty();
+  let validIndices = hand.map((c, i) => i);
+
+  if (leadSuit) {
+    let sameSuit = validIndices.filter(i => hand[i].suit === leadSuit);
+    if (sameSuit.length > 0) validIndices = sameSuit;
+  }
+
+  let chosenIdx = validIndices[0];
+
+  if (diff === 'easy') {
+    chosenIdx = validIndices[Math.floor(Math.random() * validIndices.length)];
+  } else if (diff === 'medium') {
+    if (!leadSuit) {
+      validIndices.sort((a, b) => hand[a].power - hand[b].power);
+      chosenIdx = validIndices[0];
+    } else if (hand[validIndices[0]].suit !== leadSuit) {
+      validIndices.sort((a, b) => hand[b].thirds - hand[a].thirds || hand[b].power - hand[a].power);
+      chosenIdx = validIndices[0];
+    } else {
+      validIndices.sort((a, b) => hand[a].power - hand[b].power);
+      chosenIdx = validIndices[0];
+    }
+  } else {
+    // AI ESPERTO
+    if (!leadSuit) {
+      let safeLeads = validIndices.filter(i => isCardSafeToLead(hand[i], hand));
+      if (safeLeads.length > 0) {
+        safeLeads.sort((a, b) => hand[b].power - hand[a].power);
+        chosenIdx = safeLeads[0];
+      } else {
+        validIndices.sort((a, b) => (hand[a].isAssoBastoni ? 100 : 0) - (hand[b].isAssoBastoni ? 100 : 0) || hand[a].power - hand[b].power);
+        chosenIdx = validIndices[0];
+      }
+    } else if (hand[validIndices[0]].suit !== leadSuit) {
+      validIndices.sort((a, b) => hand[b].thirds - hand[a].thirds || hand[b].power - hand[a].power);
+      chosenIdx = validIndices[0];
+    } else {
+      let currentWinningPower = Math.max(...trick.filter(t => t.card.suit === leadSuit).map(t => t.card.power));
+      let underCards = validIndices.filter(i => hand[i].power < currentWinningPower);
+      let trickHasPoints = trick.some(t => t.card.thirds > 0);
+
+      if (underCards.length > 0) {
+        underCards.sort((a, b) => hand[b].power - hand[a].power);
+        chosenIdx = underCards[0];
+      } else {
+        if (trick.length === 3 && !trickHasPoints) {
+          validIndices.sort((a, b) => (hand[a].isAssoBastoni ? 100 : 0) - (hand[b].isAssoBastoni ? 100 : 0) || hand[b].power - hand[a].power);
+          chosenIdx = validIndices[0];
+        } else {
+          validIndices.sort((a, b) => hand[a].power - hand[b].power);
+          chosenIdx = validIndices[0];
+        }
+      }
+    }
+  }
+
+  playCard(p, chosenIdx);
+}
+
+function playCard(playerIdx, cardIdx) {
+  let card = hands[playerIdx].splice(cardIdx, 1)[0];
+  if (trick.length === 0) {
+    leadSuit = card.suit;
+  } else if (card.suit !== leadSuit) {
+    voidSuitsMemory[playerIdx].add(leadSuit);
+  }
+
+  trick.push({ player: playerIdx, card });
+  playedCardsMemory.push(card);
+
+  playCardSound();
+  renderOtherHands();
+  renderTrickOnTable();
+
+  if (trick.length < 4) {
+    currentTurn = (currentTurn + 1) % 4;
+    if (isLocalMode()) {
+      currentTurnDisplayOnly();
+      roundTimeout = setTimeout(() => promptPassDevice(currentTurn), 700);
+    } else {
+      updateTurnUI();
+      if (currentTurn !== 0) roundTimeout = setTimeout(botPlay, 650);
+    }
+  } else {
+    currentTurn = -1;
+    renderPlayerHand();
+    roundTimeout = setTimeout(resolveTrick, 1100);
+  }
+}
+
+function currentTurnDisplayOnly() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`sb-${i}`).classList.toggle('active', i === currentTurn);
+  }
+  setStatus(`Carta giocata! Passa il turno a ${PLAYERS[currentTurn]}...`);
+}
+
+function resolveTrick() {
+  let winningPlay = trick[0];
+  let trickThirds = 0;
+
+  for (let play of trick) {
+    trickThirds += play.card.thirds;
+    if (play.card.suit === leadSuit && play.card.power > winningPlay.card.power) {
+      winningPlay = play;
+    }
+  }
+
+  tricksPlayed++;
+  let isLastTrick = (tricksPlayed === 10);
+  if (isLastTrick) trickThirds += 3;
+
+  let winner = winningPlay.player;
+  roundThirds[winner] += trickThirds;
+
+  trickHistory.unshift({
+    num: tricksPlayed,
+    winner: winner,
+    thirds: trickThirds,
+    cards: [...trick]
+  });
+
+  playTrickSound(trickThirds > 0, isLocalMode() || winner === 0);
+  setStatus(`Prende ${PLAYERS[winner]}! (+${Math.floor(trickThirds/3)} pt e ${trickThirds%3}/3)`);
+
+  roundTimeout = setTimeout(() => {
+    clearTrickUI();
+    trick = [];
+    leadSuit = null;
+
+    if (isLastTrick) {
+      endRound();
+    } else {
+      currentTurn = winner;
+      if (isLocalMode()) {
+        promptPassDevice(currentTurn);
+      } else {
+        updateTurnUI();
+        if (currentTurn !== 0) roundTimeout = setTimeout(botPlay, 650);
+      }
+    }
+  }, 1250);
+}
+
+function clearTrickUI() {
+  ['slot-bottom', 'slot-right', 'slot-top', 'slot-left'].forEach(id => {
+    document.getElementById(id).innerHTML = '';
+  });
+}
+
+function endRound() {
+  let isTraversone = (getVariant() === 'traversone');
+  let maxRoundPts = isTraversone ? 21 : 11;
+  let cappottoThirds = isTraversone ? 63 : 33;
+
+  let roundPoints = roundThirds.map(t => Math.floor(t / 3));
+  let cappottoPlayer = roundThirds.findIndex(t => t === cappottoThirds);
+  let msg = '';
+
+  if (cappottoPlayer !== -1) {
+    msg += `<p><strong>🔥 CAPPOTTO di ${PLAYERS[cappottoPlayer]}!</strong><br>0 punti a lui, ${maxRoundPts} punti agli altri!</p>`;
+    for (let i = 0; i < 4; i++) {
+      totalScores[i] += (i === cappottoPlayer) ? 0 : maxRoundPts;
+    }
+    if (!isLocalMode()) {
+      if (cappottoPlayer === 0) stats.cappottiFatti++;
+      else stats.cappottiSubiti++;
+      saveStats();
+    }
+  } else {
+    for (let i = 0; i < 4; i++) {
+      totalScores[i] += roundPoints[i];
+      msg += `<p>${PLAYERS[i]}: +${roundPoints[i]} pt (Totale: <strong>${totalScores[i]}</strong>)</p>`;
+    }
+  }
+
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`tot-${i}`).innerText = totalScores[i];
+  }
+
+  let limit = getLimit();
+  let maxScore = Math.max(...totalScores);
+  if (maxScore >= limit) {
+    gameOver = true;
+    let minScore = Math.min(...totalScores);
+    let winnersList = PLAYERS.filter((_, i) => totalScores[i] === minScore);
+    let humanWon = winnersList.includes(PLAYERS[0]);
+    
+    if (!isLocalMode()) {
+      stats.played++;
+      if (humanWon) stats.won++;
+      saveStats();
+    }
+
+    playEndGameSound(isLocalMode() || humanWon);
+
+    document.getElementById('modal-title').innerText = 'Partita Terminata!';
+    msg += `<hr><h3>🏆 Vince: ${winnersList.join(', ')} con ${minScore} punti!</h3>`;
+    document.getElementById('modal-btn').innerText = 'Nuova Partita';
+  } else {
+    document.getElementById('modal-title').innerText = 'Fine Smazzata';
+    document.getElementById('modal-btn').innerText = 'Prossima Mano';
+  }
+
+  document.getElementById('modal-body').innerHTML = msg;
+  document.getElementById('modal').style.display = 'flex';
+}
+
+function nextRound() {
+  document.getElementById('modal').style.display = 'none';
+  if (gameOver) {
+    resetGame();
+  } else {
+    startRound();
+  }
+}
+
+applyPlayerNames();
+startRound();
+</script>
+</body>
+</html>

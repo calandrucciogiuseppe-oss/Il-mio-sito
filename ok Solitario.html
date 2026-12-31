@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Solitario Klondike Pro</title>
+<style>
+  :root {
+    --bg-color: #14532d;
+    --bg-radial: #166534;
+    --header-bg: #052e16;
+    --accent: #fbbf24;
+    --card-w: 12.6vw;
+    --card-max-w: 76px;
+    --card-ratio: 1.42;
+  }
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at center, var(--bg-radial), var(--bg-color));
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+  header {
+    background: var(--header-bg);
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    z-index: 50;
+  }
+  .stats {
+    display: flex;
+    gap: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fde68a;
+  }
+  .controls {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  button, select {
+    background: var(--accent);
+    color: #111827;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  button:active {
+    transform: scale(0.95);
+  }
+  button.secondary {
+    background: #1f2937;
+    color: #f9fafb;
+    border: 1px solid #4b5563;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .board {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 10px 6px 80px 6px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .top-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    align-items: start;
+  }
+  .tableau-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    align-items: start;
+    flex-grow: 1;
+  }
+  .slot {
+    width: 100%;
+    aspect-ratio: 1 / 1.42;
+    max-width: var(--card-max-w);
+    margin: 0 auto;
+    border: 2px dashed rgba(255,255,255,0.28);
+    border-radius: 7px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.28);
+  }
+  .slot.selected-target {
+    border-color: #fbbf24;
+    background: rgba(251, 191, 36, 0.15);
+  }
+  .tableau-col {
+    width: 100%;
+    max-width: var(--card-max-w);
+    margin: 0 auto;
+    min-height: 120px;
+    position: relative;
+  }
+  .card {
+    width: 100%;
+    aspect-ratio: 1 / 1.42;
+    max-width: var(--card-max-w);
+    background: #fffdf9;
+    border-radius: 7px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3px 4px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    border: 1px solid #d1d5db;
+    overflow: hidden;
+  }
+  .tableau-col .card {
+    position: absolute;
+    left: 0;
+    right: 0;
+  }
+  .card.selected {
+    outline: 3px solid #fbbf24;
+    box-shadow: 0 0 14px #fbbf24;
+    z-index: 40 !important;
+    transform: translateY(-4px);
+  }
+  .card.back {
+    background: repeating-linear-gradient(
+      45deg,
+      #991b1b,
+      #991b1b 6px,
+      #7f1d1d 6px,
+      #7f1d1d 12px
+    );
+    border: 2px solid #fef3c7;
+  }
+  .card.back.custom-back {
+    background-size: cover;
+    background-position: center;
+  }
+  .card.red { color: #dc2626; }
+  .card.black { color: #111827; }
+  .card-corner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 0.95;
+    font-size: clamp(0.72rem, 2.7vw, 0.95rem);
+    width: fit-content;
+  }
+  .card-corner.bottom {
+    align-self: flex-end;
+    transform: rotate(180deg);
+  }
+  .card-center {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(1.2rem, 4.5vw, 1.8rem);
+    opacity: 0.92;
+    pointer-events: none;
+  }
+  .custom-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+  .custom-badge {
+    position: relative;
+    z-index: 2;
+    background: rgba(255,255,255,0.88);
+    padding: 1px 3px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    line-height: 1;
+    width: fit-content;
+  }
+  .waste-container {
+    position: relative;
+    width: 100%;
+    max-width: var(--card-max-w);
+    margin: 0 auto;
+  }
+  .waste-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.78);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+  }
+  .modal.open {
+    display: flex;
+  }
+  .modal-box {
+    background: #1f2937;
+    color: #f9fafb;
+    border-radius: 12px;
+    padding: 18px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    border: 1px solid #374151;
+  }
+  .modal-box h3 {
+    margin-top: 0;
+    color: #fbbf24;
+  }
+  .modal-row {
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.88rem;
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(17,24,39,0.92);
+    color: #fde68a;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+    border: 1px solid #fbbf24;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="stats">
+    <span>Punti: <b id="score">0</b></span>
+    <span>Mosse: <b id="moves">0</b></span>
+    <span id="timer">00:00</span>
+  </div>
+  <div class="controls">
+    <button onclick="newGame()">Nuova</button>
+    <button class="secondary" id="undo-btn" onclick="undoMove()" disabled>↩ Annulla</button>
+    <button class="secondary" id="auto-btn" onclick="autoComplete()" style="display:none; background:#10b981; color:#fff;">⚡ Completa</button>
+    <button class="secondary" onclick="openModal('options-modal')">⚙️</button>
+    <button class="secondary" id="sound-btn" onclick="toggleSound()">🔊</button>
+  </div>
+</header>
+
+<div class="board">
+  <div class="top-row">
+    <div id="stock-slot" class="slot" onclick="drawStock()">↻</div>
+    <div id="waste-slot" class="waste-container"></div>
+    <div></div>
+    <div id="found-0" class="slot" onclick="clickFoundation(0)">♥</div>
+    <div id="found-1" class="slot" onclick="clickFoundation(1)">♦</div>
+    <div id="found-2" class="slot" onclick="clickFoundation(2)">♣</div>
+    <div id="found-3" class="slot" onclick="clickFoundation(3)">♠</div>
+  </div>
+
+  <div class="tableau-row" id="tableau">
+    <div class="tableau-col" id="col-0" onclick="clickEmptyCol(0)"></div>
+    <div class="tableau-col" id="col-1" onclick="clickEmptyCol(1)"></div>
+    <div class="tableau-col" id="col-2" onclick="clickEmptyCol(2)"></div>
+    <div class="tableau-col" id="col-3" onclick="clickEmptyCol(3)"></div>
+    <div class="tableau-col" id="col-4" onclick="clickEmptyCol(4)"></div>
+    <div class="tableau-col" id="col-5" onclick="clickEmptyCol(5)"></div>
+    <div class="tableau-col" id="col-6" onclick="clickEmptyCol(6)"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="options-modal" class="modal">
+  <div class="modal-box">
+    <h3>Opzioni Solitario Klondike</h3>
+    <div class="modal-row">
+      <label>Modalità Pesca dal Mazzo:</label>
+      <select id="draw-mode" onchange="newGame(); closeModal('options-modal');">
+        <option value="1">Pesca 1 Carta (Classico)</option>
+        <option value="3">Pesca 3 Carte (Sfida)</option>
+      </select>
+    </div>
+    <div class="modal-row">
+      <label>Colore Tavolo:</label>
+      <select id="theme-select" onchange="changeTheme(this.value)">
+        <option value="green">Verde Casinò</option>
+        <option value="blue">Blu Notte</option>
+        <option value="red">Bordeaux Velluto</option>
+        <option value="dark">Nero OLED</option>
+      </select>
+    </div>
+    <div class="modal-row">
+      <label>Carica Carte JPG/PNG Personalizzate:</label>
+      <input type="file" id="custom-files" multiple onchange="handleCustomFiles(event)">
+      <small style="color:#9ca3af;">Nomi es: cuori_1.jpg, quadri_13.jpg, fiori_11.jpg, picche_12.jpg, retro.jpg</small>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button class="secondary" onclick="resetCustomImages()">Ripristina Mazzo</button>
+      <button onclick="closeModal('options-modal')">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<div id="win-modal" class="modal">
+  <div class="modal-box" style="text-align:center;">
+    <h3>🏆 Partita Vinta!</h3>
+    <p id="win-stats" style="font-size:1rem; line-height:1.5;"></p>
+    <button onclick="closeModal('win-modal'); newGame();" style="font-size:1rem; padding:10px 20px;">Gioca Ancora</button>
+  </div>
+</div>
+
+<script>
+var SUITS = [
+  { id: 0, name: 'cuori', symbol: '♥', color: 'red' },
+  { id: 1, name: 'quadri', symbol: '♦', color: 'red' },
+  { id: 2, name: 'fiori', symbol: '♣', color: 'black' },
+  { id: 3, name: 'picche', symbol: '♠', color: 'black' }
+];
+var RANKS = [
+  { val: 1, label: 'A' },
+  { val: 2, label: '2' },
+  { val: 3, label: '3' },
+  { val: 4, label: '4' },
+  { val: 5, label: '5' },
+  { val: 6, label: '6' },
+  { val: 7, label: '7' },
+  { val: 8, label: '8' },
+  { val: 9, label: '9' },
+  { val: 10, label: '10' },
+  { val: 11, label: 'J' },
+  { val: 12, label: 'Q' },
+  { val: 13, label: 'K' }
+];
+
+var stock = [];
+var waste = [];
+var foundations = [[], [], [], []];
+var tableau = [[], [], [], [], [], [], []];
+var selected = null;
+var historyStack = [];
+var score = 0;
+var moves = 0;
+var seconds = 0;
+var timerInterval = null;
+var soundOn = true;
+var audioCtx = null;
+var customImages = {};
+var customBack = null;
+var lastTapTime = 0;
+var lastTapKey = '';
+
+function playBeep(freq, type, dur) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('sound-btn').innerText = soundOn ? '🔊' : '🔇';
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.innerText = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 1800);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function changeTheme(val) {
+  var r = document.documentElement.style;
+  if (val === 'green') { r.setProperty('--bg-color', '#14532d'); r.setProperty('--bg-radial', '#166534'); r.setProperty('--header-bg', '#052e16'); }
+  if (val === 'blue') { r.setProperty('--bg-color', '#1e3a8a'); r.setProperty('--bg-radial', '#1d4ed8'); r.setProperty('--header-bg', '#172554'); }
+  if (val === 'red') { r.setProperty('--bg-color', '#7f1d1d'); r.setProperty('--bg-radial', '#991b1b'); r.setProperty('--header-bg', '#450a0a'); }
+  if (val === 'dark') { r.setProperty('--bg-color', '#09090b'); r.setProperty('--bg-radial', '#18181b'); r.setProperty('--header-bg', '#000000'); }
+}
+
+function cloneState() {
+  return JSON.stringify({
+    stock: stock,
+    waste: waste,
+    foundations: foundations,
+    tableau: tableau,
+    score: score,
+    moves: moves
+  });
+}
+
+function saveUndo() {
+  historyStack.push(cloneState());
+  if (historyStack.length > 30) historyStack.shift();
+  document.getElementById('undo-btn').disabled = false;
+}
+
+function undoMove() {
+  if (historyStack.length === 0) return;
+  var prev = JSON.parse(historyStack.pop());
+  stock = prev.stock;
+  waste = prev.waste;
+  foundations = prev.foundations;
+  tableau = prev.tableau;
+  score = prev.score;
+  moves = prev.moves;
+  selected = null;
+  document.getElementById('undo-btn').disabled = historyStack.length === 0;
+  playBeep(260, 'triangle', 0.1);
+  render();
+}
+
+function newGame() {
+  var deck = [];
+  for (var s = 0; s < SUITS.length; s++) {
+    for (var r = 0; r < RANKS.length; r++) {
+      deck.push({
+        suit: SUITS[s],
+        rank: RANKS[r],
+        faceUp: false
+      });
+    }
+  }
+  for (var i = deck.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = deck[i];
+    deck[i] = deck[j];
+    deck[j] = tmp;
+  }
+
+  tableau = [[], [], [], [], [], [], []];
+  for (var col = 0; col < 7; col++) {
+    for (var row = 0; row <= col; row++) {
+      var card = deck.pop();
+      if (row === col) card.faceUp = true;
+      tableau[col].push(card);
+    }
+  }
+
+  stock = deck;
+  waste = [];
+  foundations = [[], [], [], []];
+  selected = null;
+  historyStack = [];
+  score = 0;
+  moves = 0;
+  seconds = 0;
+  document.getElementById('undo-btn').disabled = true;
+  document.getElementById('auto-btn').style.display = 'none';
+
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(function() {
+    seconds++;
+    var m = Math.floor(seconds / 60);
+    var s = seconds % 60;
+    document.getElementById('timer').innerText = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }, 1000);
+
+  render();
+}
+
+function drawStock() {
+  selected = null;
+  var drawCount = parseInt(document.getElementById('draw-mode').value);
+  if (stock.length > 0) {
+    saveUndo();
+    for (var i = 0; i < drawCount && stock.length > 0; i++) {
+      var c = stock.pop();
+      c.faceUp = true;
+      waste.push(c);
+    }
+    moves++;
+    playBeep(380, 'sine', 0.08);
+  } else if (waste.length > 0) {
+    saveUndo();
+    while (waste.length > 0) {
+      var c = waste.pop();
+      c.faceUp = false;
+      stock.push(c);
+    }
+    score = Math.max(0, score - (drawCount === 1 ? 20 : 0));
+    moves++;
+    playBeep(240, 'sine', 0.12);
+  }
+  render();
+}
+
+function canMoveToFoundation(card, fIdx) {
+  var pile = foundations[fIdx];
+  if (card.suit.id !== fIdx) return false;
+  if (pile.length === 0) return card.rank.val === 1;
+  return card.rank.val === pile[pile.length - 1].rank.val + 1;
+}
+
+function canMoveToTableau(card, colIdx) {
+  var col = tableau[colIdx];
+  if (col.length === 0) return card.rank.val === 13;
+  var top = col[col.length - 1];
+  return top.faceUp && top.suit.color !== card.suit.color && card.rank.val === top.rank.val - 1;
+}
+
+function tryAutoMoveCard(sourceType, colIdx, cardIdx) {
+  var card = null;
+  var isTopCard = false;
+  if (sourceType === 'waste') {
+    card = waste[waste.length - 1];
+    isTopCard = true;
+  } else if (sourceType === 'tableau') {
+    card = tableau[colIdx][cardIdx];
+    isTopCard = (cardIdx === tableau[colIdx].length - 1);
+  }
+  if (!card) return false;
+
+  if (isTopCard && canMoveToFoundation(card, card.suit.id)) {
+    saveUndo();
+    if (sourceType === 'waste') waste.pop();
+    else {
+      tableau[colIdx].pop();
+      revealTop(colIdx);
+    }
+    foundations[card.suit.id].push(card);
+    score += 10;
+    moves++;
+    selected = null;
+    playBeep(620, 'sine', 0.12);
+    checkWinAndAuto();
+    render();
+    return true;
+  }
+
+  for (var c = 0; c < 7; c++) {
+    if (sourceType === 'tableau' && c === colIdx) continue;
+    if (canMoveToTableau(card, c)) {
+      saveUndo();
+      if (sourceType === 'waste') {
+        tableau[c].push(waste.pop());
+        score += 5;
+      } else {
+        var moving = tableau[colIdx].splice(cardIdx);
+        tableau[c] = tableau[c].concat(moving);
+        revealTop(colIdx);
+      }
+      moves++;
+      selected = null;
+      playBeep(460, 'sine', 0.09);
+      checkWinAndAuto();
+      render();
+      return true;
+    }
+  }
+  return false;
+}
+
+function revealTop(colIdx) {
+  var col = tableau[colIdx];
+  if (col.length > 0 && !col[col.length - 1].faceUp) {
+    col[col.length - 1].faceUp = true;
+    score += 5;
+  }
+}
+
+function handleCardClick(e, sourceType, colIdx, cardIdx) {
+  e.stopPropagation();
+  var now = Date.now();
+  var key = sourceType + '-' + colIdx + '-' + cardIdx;
+  var isDouble = (now - lastTapTime < 360 && lastTapKey === key);
+  lastTapTime = now;
+  lastTapKey = key;
+
+  if (isDouble) {
+    if (tryAutoMoveCard(sourceType, colIdx, cardIdx)) return;
+  }
+
+  if (selected) {
+    if (selected.type === sourceType && selected.col === colIdx && selected.idx === cardIdx) {
+      if (tryAutoMoveCard(sourceType, colIdx, cardIdx)) return;
+      selected = null;
+      render();
+      return;
+    }
+
+    if (sourceType === 'tableau') {
+      var movingCard = selected.type === 'waste'
+        ? waste[waste.length - 1]
+        : (selected.type === 'found' ? foundations[selected.col][foundations[selected.col].length - 1] : tableau[selected.col][selected.idx]);
+
+      if (movingCard && canMoveToTableau(movingCard, colIdx)) {
+        saveUndo();
+        if (selected.type === 'waste') {
+          tableau[colIdx].push(waste.pop());
+          score += 5;
+        } else if (selected.type === 'found') {
+          tableau[colIdx].push(foundations[selected.col].pop());
+          score = Math.max(0, score - 15);
+        } else {
+          var sub = tableau[selected.col].splice(selected.idx);
+          tableau[colIdx] = tableau[colIdx].concat(sub);
+          revealTop(selected.col);
+        }
+        moves++;
+        selected = null;
+        playBeep(460, 'sine', 0.09);
+        checkWinAndAuto();
+        render();
+        return;
+      }
+    }
+  }
+
+  selected = { type: sourceType, col: colIdx, idx: cardIdx };
+  playBeep(330, 'sine', 0.05);
+  render();
+}
+
+function clickFoundation(fIdx) {
+  if (!selected) {
+    if (foundations[fIdx].length > 0) {
+      selected = { type: 'found', col: fIdx, idx: foundations[fIdx].length - 1 };
+      render();
+    }
+    return;
+  }
+
+  var card = null;
+  if (selected.type === 'waste') card = waste[waste.length - 1];
+  else if (selected.type === 'tableau' && selected.idx === tableau[selected.col].length - 1) {
+    card = tableau[selected.col][selected.idx];
+  }
+
+  if (card && canMoveToFoundation(card, fIdx)) {
+    saveUndo();
+    if (selected.type === 'waste') waste.pop();
+    else {
+      tableau[selected.col].pop();
+      revealTop(selected.col);
+    }
+    foundations[fIdx].push(card);
+    score += 10;
+    moves++;
+    selected = null;
+    playBeep(620, 'sine', 0.12);
+    checkWinAndAuto();
+    render();
+  } else {
+    selected = null;
+    render();
+  }
+}
+
+function clickEmptyCol(colIdx) {
+  if (!selected || tableau[colIdx].length > 0) return;
+  var card = selected.type === 'waste'
+    ? waste[waste.length - 1]
+    : (selected.type === 'found' ? foundations[selected.col][foundations[selected.col].length - 1] : tableau[selected.col][selected.idx]);
+
+  if (card && card.rank.val === 13) {
+    saveUndo();
+    if (selected.type === 'waste') {
+      tableau[colIdx].push(waste.pop());
+      score += 5;
+    } else if (selected.type === 'found') {
+      tableau[colIdx].push(foundations[selected.col].pop());
+    } else {
+      var sub = tableau[selected.col].splice(selected.idx);
+      tableau[colIdx] = tableau[colIdx].concat(sub);
+      revealTop(selected.col);
+    }
+    moves++;
+    selected = null;
+    playBeep(460, 'sine', 0.09);
+    render();
+  }
+}
+
+function checkWinAndAuto() {
+  var totalFound = foundations[0].length + foundations[1].length + foundations[2].length + foundations[3].length;
+  if (totalFound === 52) {
+    clearInterval(timerInterval);
+    playBeep(523, 'sine', 0.15);
+    setTimeout(function() { playBeep(659, 'sine', 0.15); }, 150);
+    setTimeout(function() { playBeep(784, 'sine', 0.3); }, 300);
+    document.getElementById('win-stats').innerHTML =
+      'Punteggio finale: <b>' + score + '</b><br>' +
+      'Mosse totali: <b>' + moves + '</b><br>' +
+      'Tempo: <b>' + document.getElementById('timer').innerText + '</b>';
+    openModal('win-modal');
+    return;
+  }
+
+  var allFaceUp = stock.length === 0 && waste.length === 0;
+  if (allFaceUp) {
+    for (var c = 0; c < 7; c++) {
+      for (var i = 0; i < tableau[c].length; i++) {
+        if (!tableau[c][i].faceUp) allFaceUp = false;
+      }
+    }
+  }
+  document.getElementById('auto-btn').style.display = allFaceUp ? 'inline-block' : 'none';
+}
+
+function autoComplete() {
+  var moved = false;
+  for (var c = 0; c < 7; c++) {
+    if (tableau[c].length > 0) {
+      var card = tableau[c][tableau[c].length - 1];
+      if (canMoveToFoundation(card, card.suit.id)) {
+        foundations[card.suit.id].push(tableau[c].pop());
+        score += 10;
+        moves++;
+        moved = true;
+        break;
+      }
+    }
+  }
+  if (moved) {
+    playBeep(660, 'sine', 0.06);
+    render();
+    checkWinAndAuto();
+    setTimeout(autoComplete, 90);
+  }
+}
+
+function buildCardElement(card, isSelected, onClickFn) {
+  var el = document.createElement('div');
+  if (!card.faceUp) {
+    el.className = 'card back' + (customBack ? ' custom-back' : '');
+    if (customBack) el.style.backgroundImage = 'url(' + customBack + ')';
+    return el;
+  }
+
+  el.className = 'card ' + card.suit.color + (isSelected ? ' selected' : '');
+  var key = card.suit.name + '_' + card.rank.val;
+  if (customImages[key]) {
+    el.innerHTML =
+      '<img src="' + customImages[key] + '" class="custom-img">' +
+      '<div class="custom-badge">' + card.rank.label + card.suit.symbol + '</div>';
+  } else {
+    el.innerHTML =
+      '<div class="card-corner"><span>' + card.rank.label + '</span><span>' + card.suit.symbol + '</span></div>' +
+      '<div class="card-center">' + card.suit.symbol + '</div>' +
+      '<div class="card-corner bottom"><span>' + card.rank.label + '</span><span>' + card.suit.symbol + '</span></div>';
+  }
+  if (onClickFn) el.onclick = onClickFn;
+  return el;
+}
+
+function render() {
+  document.getElementById('score').innerText = score;
+  document.getElementById('moves').innerText = moves;
+
+  var stockSlot = document.getElementById('stock-slot');
+  stockSlot.innerHTML = '';
+  if (stock.length > 0) {
+    var backEl = document.createElement('div');
+    backEl.className = 'card back' + (customBack ? ' custom-back' : '');
+    if (customBack) backEl.style.backgroundImage = 'url(' + customBack + ')';
+    backEl.style.display = 'flex';
+    backEl.style.alignItems = 'center';
+    backEl.style.justifyContent = 'center';
+    backEl.style.color = '#fde68a';
+    backEl.style.fontSize = '0.9rem';
+    backEl.innerText = stock.length;
+    stockSlot.appendChild(backEl);
+  } else {
+    stockSlot.innerText = '↻';
+  }
+
+  var wasteSlot = document.getElementById('waste-slot');
+  wasteSlot.innerHTML = '';
+  var drawCount = parseInt(document.getElementById('draw-mode').value);
+  var visibleWaste = drawCount === 3 ? waste.slice(-3) : waste.slice(-1);
+  for (var w = 0; w < visibleWaste.length; w++) {
+    var wCard = visibleWaste[w];
+    var isTop = (w === visibleWaste.length - 1);
+    var isSel = isTop && selected && selected.type === 'waste';
+    var wEl = buildCardElement(wCard, isSel, isTop ? function(e) { handleCardClick(e, 'waste', 0, waste.length - 1); } : null);
+    wEl.classList.add('waste-card');
+    wEl.style.left = (w * 14) + 'px';
+    wEl.style.zIndex = w + 2;
+    wasteSlot.appendChild(wEl);
+  }
+
+  for (var f = 0; f < 4; f++) {
+    var fSlot = document.getElementById('found-' + f);
+    fSlot.innerHTML = '';
+    if (foundations[f].length > 0) {
+      var fCard = foundations[f][foundations[f].length - 1];
+      var fSel = selected && selected.type === 'found' && selected.col === f;
+      var fEl = buildCardElement(fCard, fSel, null);
+      fSlot.appendChild(fEl);
+    } else {
+      fSlot.innerText = SUITS[f].symbol;
+    }
+  }
+
+  for (var c = 0; c < 7; c++) {
+    var colEl = document.getElementById('col-' + c);
+    colEl.innerHTML = '';
+    var col = tableau[c];
+    var offset = 0;
+    for (var i = 0; i < col.length; i++) {
+      (function(colIndex, cardIndex, cardObj) {
+        var isSel = selected && selected.type === 'tableau' && selected.col === colIndex && cardIndex >= selected.idx;
+        var cEl = buildCardElement(cardObj, isSel, cardObj.faceUp ? function(e) {
+          handleCardClick(e, 'tableau', colIndex, cardIndex);
+        } : null);
+        cEl.style.top = offset + 'px';
+        cEl.style.zIndex = cardIndex + 1;
+        colEl.appendChild(cEl);
+        offset += cardObj.faceUp ? 25 : 11;
+      })(c, i, col[i]);
+    }
+    colEl.style.minHeight = Math.max(120, offset + 95) + 'px';
+  }
+}
+
+function handleCustomFiles(e) {
+  var files = e.target.files;
+  var count = 0;
+  for (var i = 0; i < files.length; i++) {
+    var file = files[i];
+    var name = file.name.toLowerCase();
+    var url = URL.createObjectURL(file);
+    if (name.indexOf('retro') !== -1 || name.indexOf('back') !== -1) {
+      customBack = url;
+      count++;
+      continue;
+    }
+    var suitFound = null;
+    if (name.indexOf('cuori') !== -1 || name.indexOf('heart') !== -1 || name.indexOf('denari') !== -1) suitFound = 'cuori';
+    else if (name.indexOf('quadri') !== -1 || name.indexOf('diamond') !== -1 || name.indexOf('coppe') !== -1) suitFound = 'quadri';
+    else if (name.indexOf('fiori') !== -1 || name.indexOf('club') !== -1 || name.indexOf('bastoni') !== -1) suitFound = 'fiori';
+    else if (name.indexOf('picche') !== -1 || name.indexOf('spade') !== -1) suitFound = 'picche';
+
+    var valFound = null;
+    if (name.indexOf('asso') !== -1 || name.indexOf('ace') !== -1) valFound = 1;
+    else if (name.indexOf('fante') !== -1 || name.indexOf('jack') !== -1) valFound = 11;
+    else if (name.indexOf('donna') !== -1 || name.indexOf('regina') !== -1 || name.indexOf('queen') !== -1 || name.indexOf('cavallo') !== -1) valFound = 12;
+    else if (name.indexOf('re') !== -1 || name.indexOf('king') !== -1) valFound = 13;
+    else {
+      var m = name.match(/\d+/);
+      if (m) valFound = parseInt(m[0]);
+    }
+
+    if (suitFound && valFound >= 1 && valFound <= 13) {
+      customImages[suitFound + '_' + valFound] = url;
+      count++;
+    }
+  }
+  showToast('Caricate ' + count + ' immagini!');
+  render();
+}
+
+function resetCustomImages() {
+  customImages = {};
+  customBack = null;
+  showToast('Mazzo standard ripristinato');
+  render();
+}
+
+window.onload = newGame;
+</script>
+</body>
+</html>

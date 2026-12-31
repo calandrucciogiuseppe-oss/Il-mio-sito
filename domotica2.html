@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controllo Domotico Casa - Il Mio Sito</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .domotica-wrapper {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.25);
+            --warm: #f59e0b;
+            --green: #22c55e;
+            --red: #ef4444;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 30px 20px 60px;
+            flex: 1;
+        }
+        .domotica-wrapper * {
+            box-sizing: border-box;
+        }
+        .domo-container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        /* Header Dashboard */
+        .domo-header {
+            background: var(--surface);
+            padding: 22px 26px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .domo-header h1 {
+            margin: 0;
+            font-size: 1.55rem;
+            color: #fff;
+        }
+        .domo-header p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+        .domo-status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .status-pill {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .status-pill strong {
+            color: var(--accent);
+            font-size: 1rem;
+        }
+
+        /* Scenari Rapidi */
+        .scenes-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .scene-btn {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .scene-btn:hover {
+            border-color: var(--accent);
+            background: #26354d;
+            transform: translateY(-2px);
+        }
+        .scene-btn.active-scene {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            border-color: var(--accent);
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        /* Filtro Stanze */
+        .rooms-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 22px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .room-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .room-tab {
+            background: var(--surface);
+            color: var(--muted);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .room-tab.active, .room-tab:hover {
+            background: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+        }
+        .add-dev-btn {
+            background: var(--green);
+            color: #052e16;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        .add-dev-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        /* Layout Griglia Principale */
+        .domo-main-grid {
+            display: grid;
+            grid-template-columns: 1fr 330px;
+            gap: 22px;
+            align-items: start;
+        }
+        @media (max-width: 960px) {
+            .domo-main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Griglia Dispositivi */
+        .devices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        .device-card {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.25s;
+            position: relative;
+        }
+        .device-card.is-on {
+            border-color: rgba(56, 189, 248, 0.55);
+            background: linear-gradient(145deg, #1e293b 0%, #172a45 100%);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+        .device-card.is-warm.is-on {
+            border-color: rgba(245, 158, 11, 0.65);
+            background: linear-gradient(145deg, #1e293b 0%, #2d2418 100%);
+        }
+        .device-card.is-alert.is-on {
+            border-color: rgba(239, 68, 68, 0.7);
+            background: linear-gradient(145deg, #1e293b 0%, #33181e 100%);
+        }
+        .dev-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        .dev-icon {
+            font-size: 2rem;
+            background: rgba(15, 23, 42, 0.6);
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .dev-room-tag {
+            font-size: 0.74rem;
+            color: var(--muted);
+            background: rgba(255,255,255,0.06);
+            padding: 3px 8px;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            display: inline-block;
+        }
+        .dev-name {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .dev-watt {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* Interruttore Toggle */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider-toggle {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #475569;
+            transition: .25s;
+            border-radius: 34px;
+        }
+        .slider-toggle:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .25s;
+            border-radius: 50%;
+        }
+        input:checked + .slider-toggle {
+            background-color: var(--accent);
+        }
+        .is-warm input:checked + .slider-toggle {
+            background-color: var(--warm);
+        }
+        .is-alert input:checked + .slider-toggle {
+            background-color: var(--red);
+        }
+        input:checked + .slider-toggle:before {
+            transform: translateX(22px);
+        }
+
+        /* Controlli Extra Dispositivo (Slider / Temperatura) */
+        .dev-controls {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .range-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.84rem;
+            color: var(--muted);
+        }
+        .range-row input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+        .temp-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15, 23, 42, 0.55);
+            padding: 6px 10px;
+            border-radius: 10px;
+        }
+        .temp-btn {
+            background: var(--surface-light);
+            color: #fff;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        .temp-btn:hover {
+            background: var(--accent);
+            color: #0f172a;
+        }
+        .temp-display {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--warm);
+        }
+        .del-dev {
+            position: absolute;
+            bottom: 10px;
+            right: 12px;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 0.78rem;
+            cursor: pointer;
+            padding: 2px 5px;
+        }
+        .del-dev:hover {
+            color: var(--red);
+        }
+
+        /* Pannello Laterale: Registro Eventi & Consumi */
+        .side-panel {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 20px;
+        }
+        .side-panel h2 {
+            margin: 0 0 14px;
+            font-size: 1.1rem;
+            color: #fff;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .energy-meter {
+            background: rgba(15, 23, 42, 0.65);
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+        .meter-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: #334155;
+            border-radius: 99px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .meter-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+            width: 20%;
+            transition: width 0.3s ease;
+        }
+        .log-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 340px;
+            overflow-y: auto;
+            font-size: 0.84rem;
+        }
+        .log-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            color: #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .log-time {
+            color: var(--accent);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Modale Aggiunta Dispositivo */
+        .domo-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            z-index: 1200;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .domo-modal.open {
+            display: flex;
+        }
+        .domo-modal-box {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 420px;
+            color: #fff;
+        }
+        .domo-modal-box h3 {
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+        .m-field {
+            margin-bottom: 14px;
+        }
+        .m-field label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+        .m-field input, .m-field select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #fff;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">IlMioSito</div>
+            <button class="hamburger" aria-label="Apri menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="chi-siamo.html">Chi Siamo</a></li>
+                <li class="dropdown">
+                    <a href="servizi.html" class="dropbtn">Servizi ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="web-design.html">Web Design</a></li>
+                        <li><a href="sviluppo.html">Sviluppo</a></li>
+                        <li><a href="consulenza.html">Consulenza</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#" class="dropbtn">App &amp; Strumenti ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                        <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                        <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                        <li><a href="archivio-bollette.html">Archivio Bollette</a></li>
+                        <li><a href="album-fotografico.html">Album Fotografico</a></li>
+                        <li><a href="domotica.html">Controllo Domotico</a></li>
+                    </ul>
+                </li>
+                <li><a href="galleria.html">Galleria</a></li>
+                <li><a href="contatti.html">Contatti</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="domotica-wrapper">
+        <div class="domo-container">
+            <!-- Header Dashboard -->
+            <div class="domo-header">
+                <div>
+                    <h1>🏠 Controllo Domotico Casa</h1>
+                    <p>Gestione interattiva di luci, clima, tapparelle, sicurezza e consumi elettrici in tempo reale</p>
+                </div>
+                <div class="domo-status-bar">
+                    <div class="status-pill">🌡️ Casa: <strong id="avgTempDisplay">21.0 °C</strong></div>
+                    <div class="status-pill">💡 Attivi: <strong id="activeCountDisplay">0 / 0</strong></div>
+                    <div class="status-pill">⚡ Consumo: <strong id="totalWattDisplay">0 W</strong></div>
+                </div>
+            </div>
+
+            <!-- Scenari Rapidi -->
+            <div class="scenes-bar">
+                <button type="button" class="scene-btn" onclick="attivaScenario('giorno', this)">☀️ Buongiorno</button>
+                <button type="button" class="scene-btn" onclick="attivaScenario('sera', this)">🌙 Modalità Sera</button>
+                <button type="button" class="scene-btn" onclick="attivaScenario('cinema', this)">🎬 Relax / Cinema</button>
+                <button type="button" class="scene-btn" onclick="attivaScenario('esci', this)">🔒 Esco di Casa</button>
+                <button type="button" class="scene-btn" onclick="attivaScenario('spegniTutto', this)">🔌 Spegni Tutto</button>
+            </div>
+
+            <!-- Barra Stanze e Aggiunta Dispositivo -->
+            <div class="rooms-nav">
+                <div class="room-tabs" id="roomTabs">
+                    <button type="button" class="room-tab active" onclick="filtraStanza('Tutte', this)">Tutte le stanze</button>
+                    <button type="button" class="room-tab" onclick="filtraStanza('Soggiorno', this)">🛋️ Soggiorno</button>
+                    <button type="button" class="room-tab" onclick="filtraStanza('Cucina', this)">🍳 Cucina</button>
+                    <button type="button" class="room-tab" onclick="filtraStanza('Camera', this)">🛏️ Camera</button>
+                    <button type="button" class="room-tab" onclick="filtraStanza('Esterno', this)">🌳 Esterno</button>
+                </div>
+                <button type="button" class="add-dev-btn" onclick="apriModaleDispositivo()">+ Nuovo Dispositivo</button>
+            </div>
+
+            <div class="domo-main-grid">
+                <!-- Griglia Dispositivi -->
+                <div class="devices-grid" id="devicesGrid"></div>
+
+                <!-- Pannello Laterale: Consumi & Registro Attività -->
+                <aside class="side-panel">
+                    <h2>⚡ Assorbimento Impianto</h2>
+                    <div class="energy-meter">
+                        <div style="display:flex; justify-content:space-between; font-size:0.86rem;">
+                            <span>Carico attuale</span>
+                            <strong id="meterText">0 W / 3000 W</strong>
+                        </div>
+                        <div class="meter-bar-bg">
+                            <div class="meter-bar-fill" id="meterBar"></div>
+                        </div>
+                        <small style="color:#94a3b8; font-size:0.78rem;" id="costHourText">Costo stimato: € 0,00 / ora</small>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h2 style="margin:0; border:none; padding:0;">📋 Registro Attività</h2>
+                        <button type="button" onclick="pulisciLog()" style="background:none; border:none; color:#94a3b8; font-size:0.78rem; cursor:pointer;">Pulisci</button>
+                    </div>
+                    <ul class="log-list" id="activityLog"></ul>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modale Aggiungi Dispositivo -->
+    <div class="domo-modal" id="addDeviceModal" onclick="if(event.target === this) chiudiModaleDispositivo()">
+        <div class="domo-modal-box">
+            <h3>➕ Aggiungi Dispositivo Domotico</h3>
+            <form id="addDeviceForm">
+                <div class="m-field">
+                    <label for="devName">Nome dispositivo</label>
+                    <input type="text" id="devName" placeholder="Es. Lampada Scrivania" required>
+                </div>
+                <div class="m-field">
+                    <label for="devRoom">Stanza</label>
+                    <select id="devRoom">
+                        <option value="Soggiorno">🛋️ Soggiorno</option>
+                        <option value="Cucina">🍳 Cucina</option>
+                        <option value="Camera">🛏️ Camera</option>
+                        <option value="Esterno">🌳 Esterno</option>
+                    </select>
+                </div>
+                <div class="m-field">
+                    <label for="devType">Tipologia</label>
+                    <select id="devType">
+                        <option value="light">💡 Luce Dimmerabile (0-100%)</option>
+                        <option value="climate">🌡️ Termostato / Clima (°C)</option>
+                        <option value="shutter">🪟 Tapparella Motorizzata (%)</option>
+                        <option value="switch">🔌 Presa / Elettrodomestico On-Off</option>
+                        <option value="security">🛡️ Allarme / Serratura</option>
+                    </select>
+                </div>
+                <div class="m-field">
+                    <label for="devWatt">Consumo nominale (Watt)</label>
+                    <input type="number" id="devWatt" value="40" min="1" max="3500" required>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
+                    <button type="button" onclick="chiudiModaleDispositivo()" style="background:#334155; color:#fff; border:none; padding:9px 14px; border-radius:8px; cursor:pointer;">Annulla</button>
+                    <button type="submit" class="add-dev-btn">Salva Dispositivo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>IlMioSito</h3>
+                <p>Soluzioni digitali, strumenti tecnici interattivi e applicazioni web su misura.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigazione</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="chi-siamo.html">Chi Siamo</a></li>
+                    <li><a href="galleria.html">Galleria</a></li>
+                    <li><a href="contatti.html">Contatti</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>App &amp; Strumenti</h4>
+                <ul>
+                    <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                    <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                    <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                    <li><a href="archivio-bollette.html">Archivio Bollette</a></li>
+                    <li><a href="album-fotografico.html">Album Fotografico</a></li>
+                    <li><a href="domotica.html">Controllo Domotico</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contatti</h4>
+                <p>Email: info@ilmiosito.it</p>
+                <p>Tel: +39 02 1234 5678</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 IlMioSito. Tutti i diritti riservati.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        const STORAGE_KEY = 'domotica_casa_v1';
+        let stanzaCorrente = 'Tutte';
+
+        const dispositiviDefault = [
+            { id: 'd1', name: 'Lampadario Soggiorno', room: 'Soggiorno', type: 'light', on: true, value: 80, watt: 45 },
+            { id: 'd2', name: 'Termostato Zona Giorno', room: 'Soggiorno', type: 'climate', on: true, value: 21.5, watt: 950 },
+            { id: 'd3', name: 'Tapparella Balcone', room: 'Soggiorno', type: 'shutter', on: true, value: 100, watt: 120 },
+            { id: 'd4', name: 'Smart TV 55"', room: 'Soggiorno', type: 'switch', on: false, value: 100, watt: 110 },
+            { id: 'd5', name: 'Faretti Cucina', room: 'Cucina', type: 'light', on: true, value: 100, watt: 36 },
+            { id: 'd6', name: 'Macchina Caffè', room: 'Cucina', type: 'switch', on: false, value: 100, watt: 1200 },
+            { id: 'd7', name: 'Abat-jour Camera', room: 'Camera', type: 'light', on: false, value: 40, watt: 15 },
+            { id: 'd8', name: 'Clima Camera', room: 'Camera', type: 'climate', on: false, value: 20.0, watt: 850 },
+            { id: 'd9', name: 'Luci Giardino', room: 'Esterno', type: 'light', on: false, value: 70, watt: 60 },
+            { id: 'd10', name: 'Allarme Perimetrale', room: 'Esterno', type: 'security', on: true, value: 100, watt: 12 }
+        ];
+
+        let dispositivi = [];
+        try {
+            const salvati = localStorage.getItem(STORAGE_KEY);
+            dispositivi = salvati ? JSON.parse(salvati) : dispositiviDefault;
+        } catch (e) {
+            dispositivi = dispositiviDefault;
+        }
+
+        function salvaStato() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dispositivi));
+            } catch (e) {}
+        }
+
+        function aggiungiLog(testo) {
+            const ul = document.getElementById('activityLog');
+            const ora = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const li = document.createElement('li');
+            li.innerHTML = `<span>${testo}</span><span class="log-time">${ora}</span>`;
+            ul.prepend(li);
+            if (ul.children.length > 25) {
+                ul.removeChild(ul.lastChild);
+            }
+        }
+
+        function pulisciLog() {
+            document.getElementById('activityLog').innerHTML = '';
+        }
+
+        function getIcona(type, on) {
+            if (type === 'light') return on ? '💡' : '🔅';
+            if (type === 'climate') return '🌡️';
+            if (type === 'shutter') return '🪟';
+            if (type === 'security') return on ? '🛡️' : '🔓';
+            return '🔌';
+        }
+
+        function calcolaConsumoDispositivo(d) {
+            if (!d.on) return 0;
+            if (d.type === 'light') return Math.round(d.watt * (d.value / 100));
+            if (d.type === 'shutter') return 0; // Consumo solo in movimento
+            return d.watt;
+        }
+
+        function aggiornaStatistiche() {
+            const attivi = dispositivi.filter(d => d.on).length;
+            const totali = dispositivi.length;
+            const wattTotali = dispositivi.reduce((acc, d) => acc + calcolaConsumoDispositivo(d), 0);
+
+            const termostati = dispositivi.filter(d => d.type === 'climate');
+            const mediaTemp = termostati.length > 0
+                ? (termostati.reduce((s, t) => s + Number(t.value), 0) / termostati.length).toFixed(1)
+                : '21.0';
+
+            document.getElementById('activeCountDisplay').textContent = `${attivi} / ${totali}`;
+            document.getElementById('totalWattDisplay').textContent = `${wattTotali} W`;
+            document.getElementById('avgTempDisplay').textContent = `${mediaTemp} °C`;
+
+            const maxWatt = 3000;
+            const perc = Math.min(100, Math.round((wattTotali / maxWatt) * 100));
+            document.getElementById('meterText').textContent = `${wattTotali} W / ${maxWatt} W`;
+            document.getElementById('meterBar').style.width = `${perc}%`;
+
+            const costoOrario = ((wattTotali / 1000) * 0.28).toFixed(2).replace('.', ',');
+            document.getElementById('costHourText').textContent = `Costo stimato: € ${costoOrario} / ora (tariffa € 0,28/kWh)`;
+        }
+
+        function renderDispositivi() {
+            aggiornaStatistiche();
+            const grid = document.getElementById('devicesGrid');
+            const filtrati = stanzaCorrente === 'Tutte'
+                ? dispositivi
+                : dispositivi.filter(d => d.room === stanzaCorrente);
+
+            if (filtrati.length === 0) {
+                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; background:#1e293b; border-radius:16px; color:#94a3b8;">
+                    Nessun dispositivo presente in questa stanza. Clicca su <strong>+ Nuovo Dispositivo</strong> per aggiungerlo.
+                </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtrati.map(d => {
+                const wattAttuali = calcolaConsumoDispositivo(d);
+                let extraClass = d.on ? 'is-on' : '';
+                if (d.type === 'climate') extraClass += ' is-warm';
+                if (d.type === 'security') extraClass += ' is-alert';
+
+                let controlliExtra = '';
+                if (d.type === 'light') {
+                    controlliExtra = `
+                        <div class="dev-controls">
+                            <div class="range-row">
+                                <span>Intensità</span>
+                                <input type="range" min="10" max="100" step="5" value="${d.value}" oninput="cambiaValore('${d.id}', this.value)">
+                                <strong>${d.value}%</strong>
+                            </div>
+                        </div>`;
+                } else if (d.type === 'shutter') {
+                    controlliExtra = `
+                        <div class="dev-controls">
+                            <div class="range-row">
+                                <span>Apertura</span>
+                                <input type="range" min="0" max="100" step="10" value="${d.value}" oninput="cambiaValore('${d.id}', this.value)">
+                                <strong>${d.value}%</strong>
+                            </div>
+                        </div>`;
+                } else if (d.type === 'climate') {
+                    controlliExtra = `
+                        <div class="dev-controls">
+                            <div class="temp-controls">
+                                <button type="button" class="temp-btn" onclick="regolaTemp('${d.id}', -0.5)">−</button>
+                                <span class="temp-display">${Number(d.value).toFixed(1)} °C</span>
+                                <button type="button" class="temp-btn" onclick="regolaTemp('${d.id}', 0.5)">+</button>
+                            </div>
+                        </div>`;
+                } else if (d.type === 'security') {
+                    controlliExtra = `
+                        <div class="dev-controls">
+                            <div class="range-row">
+                                <span>Stato sensori</span>
+                                <strong style="color:${d.on ? '#ef4444' : '#22c55e'};">${d.on ? 'INSERITO' : 'DISINSERITO'}</strong>
+                            </div>
+                        </div>`;
+                }
+
+                return `
+                    <article class="device-card ${extraClass}">
+                        <div>
+                            <div class="dev-top">
+                                <div class="dev-icon">${getIcona(d.type, d.on)}</div>
+                                <label class="switch" title="Accendi / Spegni">
+                                    <input type="checkbox" ${d.on ? 'checked' : ''} onchange="toggleDispositivo('${d.id}')">
+                                    <span class="slider-toggle"></span>
+                                </label>
+                            </div>
+                            <span class="dev-room-tag">${d.room}</span>
+                            <h3 class="dev-name">${d.name}</h3>
+                            <div class="dev-watt">${d.on ? `Attivo • ${wattAttuali} W` : 'Spento • 0 W'}</div>
+                        </div>
+                        ${controlliExtra}
+                        <button type="button" class="del-dev" onclick="rimuoviDispositivo('${d.id}')" title="Elimina dispositivo">✕</button>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function toggleDispositivo(id) {
+            const d = dispositivi.find(item => item.id === id);
+            if (!d) return;
+            d.on = !d.on;
+            if (d.type === 'shutter') d.value = d.on ? 100 : 0;
+            salvaStato();
+            aggiungiLog(`${d.name}: <strong>${d.on ? 'Acceso' : 'Spento'}</strong>`);
+            renderDispositivi();
+        }
+
+        function cambiaValore(id, val) {
+            const d = dispositivi.find(item => item.id === id);
+            if (!d) return;
+            d.value = Number(val);
+            d.on = d.value > 0;
+            salvaStato();
+            renderDispositivi();
+        }
+
+        function regolaTemp(id, delta) {
+            const d = dispositivi.find(item => item.id === id);
+            if (!d) return;
+            d.value = Math.max(15, Math.min(30, Number(d.value) + delta));
+            d.on = true;
+            salvaStato();
+            aggiungiLog(`${d.name}: impostato a <strong>${d.value.toFixed(1)} °C</strong>`);
+            renderDispositivi();
+        }
+
+        function filtraStanza(stanza, btn) {
+            stanzaCorrente = stanza;
+            document.querySelectorAll('.room-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderDispositivi();
+        }
+
+        function attivaScenario(tipo, btn) {
+            document.querySelectorAll('.scene-btn').forEach(b => b.classList.remove('active-scene'));
+            btn.classList.add('active-scene');
+
+            dispositivi.forEach(d => {
+                if (tipo === 'giorno') {
+                    if (d.type === 'shutter') { d.on = true; d.value = 100; }
+                    if (d.type === 'security') d.on = false;
+                    if (d.type === 'light') { d.on = false; }
+                    if (d.type === 'climate') { d.on = true; d.value = 21.0; }
+                } else if (tipo === 'sera') {
+                    if (d.type === 'shutter') { d.on = false; d.value = 0; }
+                    if (d.type === 'light' && d.room !== 'Esterno') { d.on = true; d.value = 75; }
+                    if (d.room === 'Esterno' && d.type === 'light') { d.on = true; d.value = 80; }
+                    if (d.type === 'climate') { d.on = true; d.value = 20.5; }
+                } else if (tipo === 'cinema') {
+                    if (d.room === 'Soggiorno' && d.type === 'light') { d.on = true; d.value = 20; }
+                    if (d.room === 'Soggiorno' && d.type === 'shutter') { d.on = false; d.value = 0; }
+                    if (d.name.toLowerCase().includes('tv')) d.on = true;
+                } else if (tipo === 'esci') {
+                    if (d.type === 'light' || d.type === 'switch') d.on = false;
+                    if (d.type === 'shutter') { d.on = false; d.value = 0; }
+                    if (d.type === 'climate') { d.on = true; d.value = 17.5; }
+                    if (d.type === 'security') d.on = true;
+                } else if (tipo === 'spegniTutto') {
+                    if (d.type !== 'security') d.on = false;
+                }
+            });
+
+            const nomiScenari = {
+                giorno: '☀️ Buongiorno',
+                sera: '🌙 Modalità Sera',
+                cinema: '🎬 Relax / Cinema',
+                esci: '🔒 Esco di Casa',
+                spegniTutto: '🔌 Spegni Tutto'
+            };
+
+            salvaStato();
+            aggiungiLog(`Scenario attivato: <strong>${nomiScenari[tipo]}</strong>`);
+            renderDispositivi();
+        }
+
+        function apriModaleDispositivo() {
+            document.getElementById('addDeviceModal').classList.add('open');
+            document.getElementById('devName').focus();
+        }
+
+        function chiudiModaleDispositivo() {
+            document.getElementById('addDeviceModal').classList.remove('open');
+        }
+
+        document.getElementById('addDeviceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('devName').value.trim();
+            const room = document.getElementById('devRoom').value;
+            const type = document.getElementById('devType').value;
+            const watt = parseInt(document.getElementById('devWatt').value, 10) || 40;
+
+            if (!name) return;
+
+            const nuovo = {
+                id: 'dev-' + Date.now(),
+                name,
+                room,
+                type,
+                on: true,
+                value: type === 'climate' ? 21.0 : 100,
+                watt
+            };
+
+            dispositivi.push(nuovo);
+            salvaStato();
+            aggiungiLog(`Aggiunto: <strong>${name}</strong> (${room})`);
+            this.reset();
+            chiudiModaleDispositivo();
+            renderDispositivi();
+        });
+
+        function rimuoviDispositivo(id) {
+            const d = dispositivi.find(item => item.id === id);
+            if (!d) return;
+            if (!confirm(`Vuoi rimuovere "${d.name}" dal pannello domotico?`)) return;
+            dispositivi = dispositivi.filter(item => item.id !== id);
+            salvaStato();
+            aggiungiLog(`Rimosso: <strong>${d.name}</strong>`);
+            renderDispositivi();
+        }
+
+        // Avvio iniziale
+        aggiungiLog('Sistema domotico connesso');
+        renderDispositivi();
+    </script>
+
+</body>
+</html>

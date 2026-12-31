@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cruciverba Italiano Deluxe</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: #121826;
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  header {
+    background-color: #1e293b;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #334155;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .title-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .title-area strong {
+    font-size: 1.05rem;
+    color: #38bdf8;
+    letter-spacing: 0.5px;
+  }
+  .timer {
+    background: #0f172a;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-family: monospace;
+    font-size: 0.95rem;
+    color: #fbbf24;
+    border: 1px solid #334155;
+  }
+  .toolbar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  select, button {
+    background-color: #334155;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  button:active {
+    transform: scale(0.96);
+  }
+  button.primary {
+    background-color: #0284c7;
+    border-color: #0369a1;
+  }
+  button.accent {
+    background-color: #d97706;
+    border-color: #b45309;
+  }
+  button.success {
+    background-color: #16a34a;
+    border-color: #15803d;
+  }
+  button.black-toggle-active {
+    background-color: #ef4444;
+    border-color: #dc2626;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+  }
+
+  .clue-banner {
+    background-color: #0f172a;
+    padding: 10px 14px;
+    border-bottom: 2px solid #0284c7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 54px;
+  }
+  .clue-text-wrap {
+    flex-grow: 1;
+  }
+  .clue-tag {
+    display: inline-block;
+    background: #0284c7;
+    color: white;
+    font-size: 0.72rem;
+    font-weight: bold;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-right: 6px;
+    text-transform: uppercase;
+  }
+  #active-clue-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #e2e8f0;
+  }
+  .clue-nav {
+    display: flex;
+    gap: 5px;
+  }
+  .clue-nav button {
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    background: #1e293b;
+  }
+
+  .main-content {
+    display: flex;
+    flex-grow: 1;
+    overflow: hidden;
+    flex-direction: column;
+  }
+  @media (min-width: 820px) {
+    .main-content {
+      flex-direction: row;
+    }
+  }
+
+  .grid-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    flex-grow: 1;
+    overflow: auto;
+  }
+  .grid {
+    display: grid;
+    background-color: #0f172a;
+    border: 3px solid #475569;
+    border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  }
+  .cell {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #94a3b8;
+    background-color: #ffffff;
+    color: #0f172a;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  @media (min-width: 420px) {
+    .cell {
+      width: 38px;
+      height: 38px;
+      font-size: 1.3rem;
+    }
+  }
+  .cell.black {
+    background-color: #0f172a;
+    border-color: #1e293b;
+  }
+  .cell.user-black {
+    background-color: #1e293b;
+    border-color: #475569;
+    background-image: repeating-linear-gradient(45deg, #0f172a, #0f172a 4px, #1e293b 4px, #1e293b 8px);
+  }
+  .cell.highlight-word {
+    background-color: #bae6fd;
+  }
+  .cell.selected {
+    background-color: #fde047 !important;
+    box-shadow: inset 0 0 0 2px #ca8a04;
+  }
+  .cell.error {
+    background-color: #fecaca !important;
+    color: #dc2626 !important;
+  }
+  .cell.correct-locked {
+    color: #15803d;
+  }
+  .cell-num {
+    position: absolute;
+    top: 1px;
+    left: 2px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #334155;
+    line-height: 1;
+  }
+
+  .clues-panel {
+    background-color: #1e293b;
+    border-top: 1px solid #334155;
+    padding: 8px 12px;
+    overflow-y: auto;
+    max-height: 135px;
+    display: flex;
+    gap: 16px;
+  }
+  @media (min-width: 820px) {
+    .clues-panel {
+      width: 340px;
+      max-height: none;
+      flex-direction: column;
+      border-top: none;
+      border-left: 1px solid #334155;
+    }
+  }
+  .clue-col {
+    flex: 1;
+  }
+  .clue-col h4 {
+    margin: 0 0 6px 0;
+    font-size: 0.82rem;
+    color: #38bdf8;
+    text-transform: uppercase;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 3px;
+  }
+  .clue-item {
+    font-size: 0.8rem;
+    padding: 4px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #cbd5e1;
+    line-height: 1.25;
+    margin-bottom: 2px;
+  }
+  .clue-item:hover {
+    background-color: #334155;
+  }
+  .clue-item.active {
+    background-color: #0284c7;
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .keyboard {
+    background-color: #0f172a;
+    padding: 6px 4px 10px 4px;
+    border-top: 1px solid #334155;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .kb-row {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+  }
+  .key {
+    background-color: #334155;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    height: 36px;
+    min-width: 28px;
+    flex: 1;
+    max-width: 42px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #1e293b;
+  }
+  .key:active {
+    background-color: #0284c7;
+    transform: translateY(1px);
+  }
+  .key.accent-key {
+    background-color: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    height: 30px;
+    font-size: 0.88rem;
+  }
+  .key.wide {
+    max-width: 68px;
+    font-size: 0.8rem;
+    background-color: #475569;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-box {
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 14px;
+    padding: 20px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  .modal-box h2 {
+    margin-top: 0;
+    color: #38bdf8;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-area">
+    <strong>CRUCIVERBA PRO</strong>
+    <span class="timer" id="timer">00:00</span>
+  </div>
+  <div class="toolbar">
+    <select id="puzzle-select" onchange="loadSelectedPuzzle()">
+      <option value="0">1. Cultura &amp; Italia</option>
+      <option value="1">2. Natura &amp; Scienza</option>
+      <option value="2">3. Cucina &amp; Sapori</option>
+      <option value="3">4. Sport &amp; Viaggi</option>
+      <option value="gen">✨ Genera Nuovo Schema</option>
+    </select>
+    <button id="mode-btn" onclick="toggleSchemaMode()" title="Passa da schema classico a schema bianco senza caselle nere">Schema: Classico</button>
+    <button id="black-btn" style="display:none;" onclick="toggleBlackCellTool()">⬛ Casella Nera</button>
+    <button class="accent" onclick="revealLetter()">💡 Aiuto</button>
+    <button class="primary" onclick="checkErrors()">✔ Verifica</button>
+    <button id="sound-btn" onclick="toggleAudio()">🔊</button>
+  </div>
+</header>
+
+<div class="clue-banner">
+  <div class="clue-text-wrap">
+    <span class="clue-tag" id="clue-dir-tag">1 ORIZZONTALE</span>
+    <span id="active-clue-text">Seleziona una casella per iniziare</span>
+  </div>
+  <div class="clue-nav">
+    <button onclick="prevClue()">◀</button>
+    <button onclick="toggleDirection()">↻</button>
+    <button onclick="nextClue()">▶</button>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="grid-container">
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="clues-panel">
+    <div class="clue-col">
+      <h4>Orizzontali</h4>
+      <div id="across-list"></div>
+    </div>
+    <div class="clue-col">
+      <h4>Verticali</h4>
+      <div id="down-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="keyboard">
+  <div class="kb-row">
+    <button class="key accent-key" onclick="handleKeyInput('À')">À</button>
+    <button class="key accent-key" onclick="handleKeyInput('È')">È</button>
+    <button class="key accent-key" onclick="handleKeyInput('É')">É</button>
+    <button class="key accent-key" onclick="handleKeyInput('Ì')">Ì</button>
+    <button class="key accent-key" onclick="handleKeyInput('Ò')">Ò</button>
+    <button class="key accent-key" onclick="handleKeyInput('Ù')">Ù</button>
+  </div>
+  <div class="kb-row">
+    <button class="key" onclick="handleKeyInput('Q')">Q</button>
+    <button class="key" onclick="handleKeyInput('W')">W</button>
+    <button class="key" onclick="handleKeyInput('E')">E</button>
+    <button class="key" onclick="handleKeyInput('R')">R</button>
+    <button class="key" onclick="handleKeyInput('T')">T</button>
+    <button class="key" onclick="handleKeyInput('Y')">Y</button>
+    <button class="key" onclick="handleKeyInput('U')">U</button>
+    <button class="key" onclick="handleKeyInput('I')">I</button>
+    <button class="key" onclick="handleKeyInput('O')">O</button>
+    <button class="key" onclick="handleKeyInput('P')">P</button>
+  </div>
+  <div class="kb-row">
+    <button class="key" onclick="handleKeyInput('A')">A</button>
+    <button class="key" onclick="handleKeyInput('S')">S</button>
+    <button class="key" onclick="handleKeyInput('D')">D</button>
+    <button class="key" onclick="handleKeyInput('F')">F</button>
+    <button class="key" onclick="handleKeyInput('G')">G</button>
+    <button class="key" onclick="handleKeyInput('H')">H</button>
+    <button class="key" onclick="handleKeyInput('J')">J</button>
+    <button class="key" onclick="handleKeyInput('K')">K</button>
+    <button class="key" onclick="handleKeyInput('L')">L</button>
+  </div>
+  <div class="kb-row">
+    <button class="key wide" onclick="toggleDirection()">ORIZZ/VERT</button>
+    <button class="key" onclick="handleKeyInput('Z')">Z</button>
+    <button class="key" onclick="handleKeyInput('X')">X</button>
+    <button class="key" onclick="handleKeyInput('C')">C</button>
+    <button class="key" onclick="handleKeyInput('V')">V</button>
+    <button class="key" onclick="handleKeyInput('B')">B</button>
+    <button class="key" onclick="handleKeyInput('N')">N</button>
+    <button class="key" onclick="handleKeyInput('M')">M</button>
+    <button class="key wide" onclick="handleBackspace()">⌫</button>
+  </div>
+</div>
+
+<div class="modal" id="win-modal">
+  <div class="modal-box">
+    <h2>🎉 Cruciverba Completato!</h2>
+    <p id="win-stats">Hai risolto lo schema in 00:00!</p>
+    <button class="success" style="padding:10px 18px; font-size:1rem;" onclick="closeWinModal()">Nuovo Schema</button>
+  </div>
+</div>
+
+<script>
+const PRESET_PUZZLES = [
+  {
+    rows: 9, cols: 9,
+    solution: [
+      "ROMA#ARTE",
+      "ORSO#LUNA",
+      "SOLE#ALPI",
+      "#PANE#OASI",
+      "MARE#CITTÀ",
+      "LAGO#ORTO",
+      "#VELA#UVA",
+      "NERO#SALE",
+      "ONDA#ELBA"
+    ],
+    clues: {
+      across: {
+        "0,0": "La Capitale d'Italia",
+        "0,5": "Pittura, scultura e musica",
+        "1,0": "Grande mammifero dei boschi",
+        "1,5": "Illumina la notte",
+        "2,0": "La stella al centro del sistema",
+        "2,5": "Catena montuosa a nord dell'Italia",
+        "3,1": "Alimento base dal fornaio",
+        "3,6": "Punto verde nel deserto",
+        "4,0": "Distesa d'acqua salata",
+        "4,5": "Centro urbano popoloso (con accento)",
+        "5,0": "Bacino d'acqua dolce",
+        "5,5": "Terreno coltivato ad ortaggi",
+        "6,1": "Spinge la barca col vento",
+        "6,6": "Il frutto della vendemmia",
+        "7,0": "Il colore più scuro",
+        "7,5": "Condimento marino bianco",
+        "8,0": "Increspatura del mare",
+        "8,5": "La maggiore isola dell'Arcipelago Toscano"
+      },
+      down: {
+        "0,0": "Iniziali di Riccardo Orsolini / Rumore",
+        "0,1": "Lo è l'oro o l'argento",
+        "0,2": "Nota musicale tra Fa e La",
+        "0,3": "Simbolo chimico dell'Alluminio",
+        "0,5": "Le ali degli uccelli",
+        "0,6": "Nota musicale",
+        "0,7": "Sigla di Trento",
+        "0,8": "Esclamazione di sorpresa",
+        "3,1": "Il metallo delle padelle",
+        "4,0": "Sigla di Milano",
+        "4,5": "Compagno di giochi"
+      }
+    }
+  },
+  {
+    rows: 9, cols: 9,
+    solution: [
+      "LUNA#FIORI",
+      "ORTO#ERBA#",
+      "LUPO#SOLE#",
+      "#VENTO#AGO",
+      "MARE#PINO#",
+      "NEVE#RANA#",
+      "#LAGO#ORSO",
+      "NUBE#ALGA#",
+      "ONDA#SEME#"
+    ],
+    clues: {
+      across: {
+        "0,0": "Satellite naturale della Terra",
+        "0,5": "Sbocciano in primavera",
+        "1,0": "Si coltiva in giardino",
+        "1,5": "Copre i prati verdi",
+        "2,0": "Antenato selvatico del cane",
+        "2,5": "Fonte di luce e calore",
+        "3,1": "Aria in movimento",
+        "3,7": "Sottile foglia del pino",
+        "4,0": "L'ambiente di delfini e balene",
+        "4,5": "Albero sempreverde con pigne",
+        "5,0": "Cade bianca in inverno",
+        "5,5": "Anfibio che gracida",
+        "6,1": "Quello di Garda è il più grande d'Italia",
+        "6,6": "Animale che va in letargo",
+        "7,0": "Nuvola carica di pioggia",
+        "7,5": "Pianta acquatica marina",
+        "8,0": "Cavallone marino",
+        "8,5": "Da esso nasce una nuova pianta"
+      },
+      down: {
+        "0,0": "Lo sono i giorni della settimana",
+        "0,1": "Urlo del lupo",
+        "0,2": "Nota musicale",
+        "0,5": "Felce o muschio",
+        "3,1": "Vela triangolare",
+        "4,0": "Montagna",
+        "6,1": "Lama per tagliare"
+      }
+    }
+  },
+  {
+    rows: 9, cols: 9,
+    solution: [
+      "PANE#VINO#",
+      "OLIO#UOVA#",
+      "SALE#PEPE#",
+      "#SUGO#MELA",
+      "TORTA#PERA",
+      "CAFFÈ#RISO",
+      "#MIELE#UVA",
+      "LATTE#CECI",
+      "PASTA#NOCE"
+    ],
+    clues: {
+      across: {
+        "0,0": "Si sforna caldissimo",
+        "0,5": "Bevanda ottenuta dall'uva",
+        "1,0": "Condimento extravergine d'oliva",
+        "1,5": "Ingredienti base per la frittata",
+        "2,0": "Esalta il sapore dei cibi",
+        "2,5": "Spezia nera piccante",
+        "3,1": "Condimento rosso per gli spaghetti",
+        "3,6": "Il frutto di Biancaneve",
+        "4,0": "Dolce di compleanno",
+        "4,6": "Frutto dalla forma allungata",
+        "5,0": "Bevanda energizzante mattutina (accentata)",
+        "5,6": "Cereale per il risotto",
+        "6,1": "Nettare dorato delle api",
+        "6,7": "Grappolo bianco o nero",
+        "7,0": "Bevanda bianca per la colazione",
+        "7,6": "Legumi per la farinata",
+        "8,0": "Piatto simbolo della cucina italiana",
+        "8,6": "Frutto secco dal guscio legnoso"
+      },
+      down: {
+        "0,0": "Posata da minestra",
+        "0,5": "Verdura verde",
+        "4,0": "Tazza grande",
+        "5,0": "Cibo dolce"
+      }
+    }
+  },
+  {
+    rows: 9, cols: 9,
+    solution: [
+      "GOAL#RETE#",
+      "GARA#CORSA",
+      "VELA#NUOTO",
+      "#PALLA#SCI",
+      "MARE#TRENO",
+      "NAVE#AEREO",
+      "#BICI#MOTO",
+      "JUDO#BOXE#",
+      "TENNIS#GOL"
+    ],
+    clues: {
+      across: {
+        "0,0": "Punto segnato nel calcio",
+        "0,5": "Quella del portiere o del tennis",
+        "1,0": "Competizione sportiva",
+        "1,5": "Disciplina dell'atletica leggera",
+        "2,0": "Sport nautico con il vento",
+        "2,5": "Sport in piscina",
+        "3,1": "Sfera per giocare a calcio o basket",
+        "3,7": "Sport invernale sulla neve",
+        "4,0": "Meta estiva per le vacanze",
+        "4,5": "Viaggia sui binari",
+        "5,0": "Grande imbarcazione da crociera",
+        "5,5": "Mezzo di trasporto che vola",
+        "6,1": "Mezzo ecologico a due ruote",
+        "6,6": "Veicolo a due ruote con motore",
+        "7,0": "Arte marziale giapponese",
+        "7,5": "Pugilato sul ring",
+        "8,0": "Si gioca con la racchetta",
+        "8,7": "Rete nel calcio"
+      },
+      down: {
+        "0,0": "Gioco da tavolo",
+        "0,5": "Corsa campestre",
+        "4,0": "Mezzo di trasporto",
+        "6,1": "Borsone sportivo"
+      }
+    }
+  }
+];
+
+const WORD_BANK = [
+  { w: "ITALIA", d: "La nostra penisola" },
+  { w: "CITTA", d: "Grande centro urbano" },
+  { w: "CAFFE", d: "Espresso al bar" },
+  { w: "MARE", d: "Distesa d'acqua salata" },
+  { w: "SOLE", d: "Illumina il giorno" },
+  { w: "LUNA", d: "Brilla nel cielo notturno" },
+  { w: "PIZZA", d: "Piatto napoletano famoso nel mondo" },
+  { w: "TRENO", d: "Mezzo su rotaie" },
+  { w: "LIBRO", d: "Ha pagine da leggere" },
+  { w: "FIORE", d: "Sboccia sul prato" },
+  { w: "STELLA", d: "Punto luminoso nel cielo" },
+  { w: "MONTE", d: "Rilievo naturale elevato" },
+  { w: "VENTO", d: "Soffia tra gli alberi" },
+  { w: "CUORE", d: "Organo vitale e simbolo d'amore" },
+  { w: "TEMPO", d: "Si misura con l'orologio" },
+  { w: "MUSICA", d: "Arte dei suoni e delle melodie" },
+  { w: "VERDE", d: "Il colore dei prati" },
+  { w: "PORTA", d: "Ingresso di una stanza" },
+  { w: "PONTE", d: "Attraversa un fiume" },
+  { w: "TORRE", d: "Quella di Pisa è pendente" },
+  { w: "BOSCO", d: "Insieme di alberi" },
+  { w: "FUOCO", d: "Scalda nel camino" },
+  { w: "ACQUA", d: "Elemento liquido indispensabile" },
+  { w: "TERRA", d: "Il nostro pianeta" }
+];
+
+let currentPuzzle = null;
+let userGrid = [];
+let userBlackGrid = [];
+let cellNumbers = {};
+let wordList = [];
+let selectedR = 0;
+let selectedC = 0;
+let direction = 'across'; // 'across' o 'down'
+let isSchemaBianco = false;
+let isBlackToolActive = false;
+let audioOn = true;
+let timerSeconds = 0;
+let timerInterval = null;
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playTone(freq, dur, type = 'sine') {
+  if (!audioOn) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function toggleAudio() {
+  audioOn = !audioOn;
+  document.getElementById('sound-btn').innerText = audioOn ? '🔊' : '🔇';
+}
+
+function normalizeChar(ch) {
+  return ch.toUpperCase()
+    .replace('À', 'A').replace('È', 'E').replace('É', 'E')
+    .replace('Ì', 'I').replace('Ò', 'O').replace('Ù', 'U');
+}
+
+function generateDynamicPuzzle() {
+  const rows = 9, cols = 9;
+  const grid = Array.from({ length: rows }, () => Array(cols).fill('#'));
+  const placedWords = [];
+
+  const shuffled = [...WORD_BANK].sort(() => Math.random() - 0.5);
+
+  function canPlace(word, r, c, dir) {
+    if (dir === 'across') {
+      if (c + word.length > cols) return false;
+      if (c > 0 && grid[r][c - 1] !== '#') return false;
+      if (c + word.length < cols && grid[r][c + word.length] !== '#') return false;
+      let intersections = 0;
+      for (let i = 0; i < word.length; i++) {
+        const curr = grid[r][c + i];
+        if (curr !== '#' && curr !== word[i]) return false;
+        if (curr === word[i]) intersections++;
+        if (curr === '#') {
+          if (r > 0 && grid[r - 1][c + i] !== '#') return false;
+          if (r < rows - 1 && grid[r + 1][c + i] !== '#') return false;
+        }
+      }
+      return placedWords.length === 0 || intersections > 0;
+    } else {
+      if (r + word.length > rows) return false;
+      if (r > 0 && grid[r - 1][c] !== '#') return false;
+      if (r + word.length < rows && grid[r + word.length][c] !== '#') return false;
+      let intersections = 0;
+      for (let i = 0; i < word.length; i++) {
+        const curr = grid[r + i][c];
+        if (curr !== '#' && curr !== word[i]) return false;
+        if (curr === word[i]) intersections++;
+        if (curr === '#') {
+          if (c > 0 && grid[r + i][c - 1] !== '#') return false;
+          if (c < cols - 1 && grid[r + i][c + 1] !== '#') return false;
+        }
+      }
+      return placedWords.length === 0 || intersections > 0;
+    }
+  }
+
+  function placeWord(item, r, c, dir) {
+    for (let i = 0; i < item.w.length; i++) {
+      if (dir === 'across') grid[r][c + i] = item.w[i];
+      else grid[r + i][c] = item.w[i];
+    }
+    placedWords.push({ word: item.w, clue: item.d, r, c, dir });
+  }
+
+  // Piazza prima parola al centro
+  const first = shuffled[0];
+  placeWord(first, 4, Math.floor((cols - first.w.length) / 2), 'across');
+
+  for (let pass = 0; pass < 3; pass++) {
+    for (let item of shuffled) {
+      if (placedWords.some(p => p.word === item.w)) continue;
+      let placed = false;
+      for (let r = 0; r < rows && !placed; r++) {
+        for (let c = 0; c < cols && !placed; c++) {
+          for (let dir of ['down', 'across']) {
+            if (canPlace(item.w, r, c, dir)) {
+              placeWord(item, r, c, dir);
+              placed = true;
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const acrossClues = {};
+  const downClues = {};
+  placedWords.forEach(p => {
+    if (p.dir === 'across') acrossClues[`${p.r},${p.c}`] = p.clue;
+    else downClues[`${p.r},${p.c}`] = p.clue;
+  });
+
+  return {
+    rows,
+    cols,
+    solution: grid.map(row => row.join('')),
+    clues: { across: acrossClues, down: downClues }
+  };
+}
+
+function loadSelectedPuzzle() {
+  const val = document.getElementById('puzzle-select').value;
+  if (val === 'gen') {
+    currentPuzzle = generateDynamicPuzzle();
+  } else {
+    currentPuzzle = PRESET_PUZZLES[parseInt(val)];
+  }
+  initPuzzleState();
+}
+
+function initPuzzleState() {
+  const R = currentPuzzle.rows;
+  const C = currentPuzzle.cols;
+  userGrid = Array.from({ length: R }, () => Array(C).fill(''));
+  userBlackGrid = Array.from({ length: R }, () => Array(C).fill(false));
+  cellNumbers = {};
+  wordList = [];
+
+  let numCounter = 1;
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (currentPuzzle.solution[r][c] === '#') continue;
+
+      const startsAcross = (c === 0 || currentPuzzle.solution[r][c - 1] === '#') &&
+                           (c + 1 < C && currentPuzzle.solution[r][c + 1] !== '#');
+      const startsDown = (r === 0 || currentPuzzle.solution[r - 1][c] === '#') &&
+                         (r + 1 < R && currentPuzzle.solution[r + 1][c] !== '#');
+
+      if (startsAcross || startsDown) {
+        cellNumbers[`${r},${c}`] = numCounter;
+
+        if (startsAcross) {
+          let wordStr = '';
+          let cc = c;
+          while (cc < C && currentPuzzle.solution[r][cc] !== '#') {
+            wordStr += currentPuzzle.solution[r][cc];
+            cc++;
+          }
+          const clueText = currentPuzzle.clues.across[`${r},${c}`] || `Parola orizzontale di ${wordStr.length} lettere`;
+          wordList.push({ num: numCounter, dir: 'across', r, c, length: wordStr.length, answer: wordStr, clue: clueText });
+        }
+
+        if (startsDown) {
+          let wordStr = '';
+          let rr = r;
+          while (rr < R && currentPuzzle.solution[rr][c] !== '#') {
+            wordStr += currentPuzzle.solution[rr][c];
+            rr++;
+          }
+          const clueText = currentPuzzle.clues.down[`${r},${c}`] || `Parola verticale di ${wordStr.length} lettere`;
+          wordList.push({ num: numCounter, dir: 'down', r, c, length: wordStr.length, answer: wordStr, clue: clueText });
+        }
+
+        numCounter++;
+      }
+    }
+  }
+
+  // Seleziona la prima parola valida
+  if (wordList.length > 0) {
+    selectedR = wordList[0].r;
+    selectedC = wordList[0].c;
+    direction = wordList[0].dir;
+  }
+
+  startTimer();
+  renderClueLists();
+  renderGrid();
+  updateActiveClueBanner();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerSeconds = 0;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+  const s = String(timerSeconds % 60).padStart(2, '0');
+  document.getElementById('timer').innerText = `${m}:${s}`;
+}
+
+function toggleSchemaMode() {
+  isSchemaBianco = !isSchemaBianco;
+  const modeBtn = document.getElementById('mode-btn');
+  const blackBtn = document.getElementById('black-btn');
+
+  if (isSchemaBianco) {
+    modeBtn.innerText = 'Schema: Senza Schema';
+    modeBtn.classList.add('accent');
+    blackBtn.style.display = 'inline-block';
+  } else {
+    modeBtn.innerText = 'Schema: Classico';
+    modeBtn.classList.remove('accent');
+    blackBtn.style.display = 'none';
+    isBlackToolActive = false;
+    blackBtn.classList.remove('black-toggle-active');
+  }
+  renderGrid();
+}
+
+function toggleBlackCellTool() {
+  isBlackToolActive = !isBlackToolActive;
+  const blackBtn = document.getElementById('black-btn');
+  if (isBlackToolActive) blackBtn.classList.add('black-toggle-active');
+  else blackBtn.classList.remove('black-toggle-active');
+}
+
+function getActiveWord() {
+  // Trova la parola che contiene (selectedR, selectedC) nella direzione corrente
+  let found = wordList.find(w => {
+    if (w.dir !== direction) return false;
+    if (direction === 'across') {
+      return w.r === selectedR && selectedC >= w.c && selectedC < w.c + w.length;
+    } else {
+      return w.c === selectedC && selectedR >= w.r && selectedR < w.r + w.length;
+    }
+  });
+
+  if (!found) {
+    found = wordList.find(w => {
+      if (w.dir === 'across') {
+        return w.r === selectedR && selectedC >= w.c && selectedC < w.c + w.length;
+      } else {
+        return w.c === selectedC && selectedR >= w.r && selectedR < w.r + w.length;
+      }
+    });
+    if (found) direction = found.dir;
+  }
+  return found;
+}
+
+function renderGrid() {
+  const gridEl = document.getElementById('grid');
+  gridEl.style.gridTemplateColumns = `repeat(${currentPuzzle.cols}, 1fr)`;
+  gridEl.innerHTML = '';
+
+  const activeWord = isSchemaBianco ? null : getActiveWord();
+
+  for (let r = 0; r < currentPuzzle.rows; r++) {
+    for (let c = 0; c < currentPuzzle.cols; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+
+      const isActualBlack = currentPuzzle.solution[r][c] === '#';
+
+      if (!isSchemaBianco && isActualBlack) {
+        cell.classList.add('black');
+      } else {
+        if (isSchemaBianco && userBlackGrid[r][c]) {
+          cell.classList.add('user-black');
+        } else {
+          // Mostra numero solo nello schema classico
+          if (!isSchemaBianco && cellNumbers[`${r},${c}`]) {
+            const numSpan = document.createElement('span');
+            numSpan.className = 'cell-num';
+            numSpan.innerText = cellNumbers[`${r},${c}`];
+            cell.appendChild(numSpan);
+          }
+
+          const letterSpan = document.createElement('span');
+          letterSpan.innerText = userGrid[r][c];
+          cell.appendChild(letterSpan);
+
+          if (activeWord) {
+            const inWord = activeWord.dir === 'across'
+              ? (r === activeWord.r && c >= activeWord.c && c < activeWord.c + activeWord.length)
+              : (c === activeWord.c && r >= activeWord.r && r < activeWord.r + activeWord.length);
+            if (inWord) cell.classList.add('highlight-word');
+          }
+        }
+
+        if (r === selectedR && c === selectedC) {
+          cell.classList.add('selected');
+        }
+
+        cell.onclick = () => onCellClick(r, c);
+      }
+
+      gridEl.appendChild(cell);
+    }
+  }
+}
+
+function onCellClick(r, c) {
+  playTone(520, 0.05);
+
+  if (isSchemaBianco && isBlackToolActive) {
+    userBlackGrid[r][c] = !userBlackGrid[r][c];
+    if (userBlackGrid[r][c]) userGrid[r][c] = '';
+    selectedR = r;
+    selectedC = c;
+    renderGrid();
+    checkWinCondition();
+    return;
+  }
+
+  if (selectedR === r && selectedC === c) {
+    direction = direction === 'across' ? 'down' : 'across';
+  } else {
+    selectedR = r;
+    selectedC = c;
+  }
+
+  renderGrid();
+  updateActiveClueBanner();
+}
+
+function toggleDirection() {
+  playTone(460, 0.06);
+  direction = direction === 'across' ? 'down' : 'across';
+  renderGrid();
+  updateActiveClueBanner();
+}
+
+function updateActiveClueBanner() {
+  const tag = document.getElementById('clue-dir-tag');
+  const textEl = document.getElementById('active-clue-text');
+
+  document.querySelectorAll('.clue-item').forEach(el => el.classList.remove('active'));
+
+  if (isSchemaBianco) {
+    tag.innerText = direction === 'across' ? 'SENZA SCHEMA • ORIZZ' : 'SENZA SCHEMA • VERT';
+    const activeW = getActiveWord();
+    textEl.innerText = activeW ? `${activeW.num} ${activeW.dir === 'across' ? 'Orizz' : 'Vert'}: ${activeW.clue}` : 'Posiziona lettere e caselle nere!';
+    return;
+  }
+
+  const w = getActiveWord();
+  if (w) {
+    tag.innerText = `${w.num} ${w.dir === 'across' ? 'ORIZZONTALE' : 'VERTICALE'}`;
+    textEl.innerText = w.clue;
+    const listItem = document.getElementById(`clue-${w.dir}-${w.num}`);
+    if (listItem) {
+      listItem.classList.add('active');
+      listItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+}
+
+function renderClueLists() {
+  const acrossEl = document.getElementById('across-list');
+  const downEl = document.getElementById('down-list');
+  acrossEl.innerHTML = '';
+  downEl.innerHTML = '';
+
+  wordList.forEach(w => {
+    const div = document.createElement('div');
+    div.className = 'clue-item';
+    div.id = `clue-${w.dir}-${w.num}`;
+    div.innerHTML = `<strong>${w.num}.</strong> ${w.clue}`;
+    div.onclick = () => {
+      selectedR = w.r;
+      selectedC = w.c;
+      direction = w.dir;
+      renderGrid();
+      updateActiveClueBanner();
+    };
+    if (w.dir === 'across') acrossEl.appendChild(div);
+    else downEl.appendChild(div);
+  });
+}
+
+function prevClue() {
+  if (wordList.length === 0) return;
+  const curr = getActiveWord();
+  let idx = wordList.indexOf(curr);
+  idx = (idx - 1 + wordList.length) % wordList.length;
+  const target = wordList[idx];
+  selectedR = target.r;
+  selectedC = target.c;
+  direction = target.dir;
+  renderGrid();
+  updateActiveClueBanner();
+}
+
+function nextClue() {
+  if (wordList.length === 0) return;
+  const curr = getActiveWord();
+  let idx = wordList.indexOf(curr);
+  idx = (idx + 1) % wordList.length;
+  const target = wordList[idx];
+  selectedR = target.r;
+  selectedC = target.c;
+  direction = target.dir;
+  renderGrid();
+  updateActiveClueBanner();
+}
+
+function handleKeyInput(char) {
+  if (isSchemaBianco && userBlackGrid[selectedR][selectedC]) {
+    userBlackGrid[selectedR][selectedC] = false;
+  }
+  if (!isSchemaBianco && currentPuzzle.solution[selectedR][selectedC] === '#') return;
+
+  playTone(620, 0.05);
+  userGrid[selectedR][selectedC] = char.toUpperCase();
+  moveCursorForward();
+  renderGrid();
+  updateActiveClueBanner();
+  checkWinCondition();
+}
+
+function handleBackspace() {
+  playTone(340, 0.06);
+  if (isSchemaBianco && userBlackGrid[selectedR][selectedC]) {
+    userBlackGrid[selectedR][selectedC] = false;
+    renderGrid();
+    return;
+  }
+  if (userGrid[selectedR][selectedC] !== '') {
+    userGrid[selectedR][selectedC] = '';
+  } else {
+    moveCursorBackward();
+    if (isSchemaBianco) userBlackGrid[selectedR][selectedC] = false;
+    userGrid[selectedR][selectedC] = '';
+  }
+  renderGrid();
+  updateActiveClueBanner();
+}
+
+function moveCursorForward() {
+  const R = currentPuzzle.rows;
+  const C = currentPuzzle.cols;
+  if (direction === 'across') {
+    if (selectedC + 1 < C && (isSchemaBianco || currentPuzzle.solution[selectedR][selectedC + 1] !== '#')) {
+      selectedC++;
+    }
+  } else {
+    if (selectedR + 1 < R && (isSchemaBianco || currentPuzzle.solution[selectedR + 1][selectedC] !== '#')) {
+      selectedR++;
+    }
+  }
+}
+
+function moveCursorBackward() {
+  if (direction === 'across') {
+    if (selectedC - 1 >= 0 && (isSchemaBianco || currentPuzzle.solution[selectedR][selectedC - 1] !== '#')) {
+      selectedC--;
+    }
+  } else {
+    if (selectedR - 1 >= 0 && (isSchemaBianco || currentPuzzle.solution[selectedR - 1][selectedC] !== '#')) {
+      selectedR--;
+    }
+  }
+}
+
+function revealLetter() {
+  playTone(780, 0.12, 'triangle');
+  const solChar = currentPuzzle.solution[selectedR][selectedC];
+  if (solChar === '#') {
+    if (isSchemaBianco) {
+      userBlackGrid[selectedR][selectedC] = true;
+      userGrid[selectedR][selectedC] = '';
+    }
+  } else {
+    if (isSchemaBianco) userBlackGrid[selectedR][selectedC] = false;
+    userGrid[selectedR][selectedC] = solChar;
+  }
+  moveCursorForward();
+  renderGrid();
+  checkWinCondition();
+}
+
+function checkErrors() {
+  playTone(400, 0.15, 'sawtooth');
+  const cells = document.querySelectorAll('.cell');
+  cells.forEach(cell => {
+    const r = parseInt(cell.dataset.r);
+    const c = parseInt(cell.dataset.c);
+    const sol = currentPuzzle.solution[r][c];
+
+    if (isSchemaBianco) {
+      if (userBlackGrid[r][c] && sol !== '#') {
+        cell.classList.add('error');
+      } else if (!userBlackGrid[r][c] && userGrid[r][c] !== '') {
+        if (sol === '#' || normalizeChar(userGrid[r][c]) !== normalizeChar(sol)) {
+          cell.classList.add('error');
+        }
+      }
+    } else {
+      if (sol !== '#' && userGrid[r][c] !== '') {
+        if (normalizeChar(userGrid[r][c]) !== normalizeChar(sol)) {
+          cell.classList.add('error');
+        }
+      }
+    }
+  });
+}
+
+function checkWinCondition() {
+  for (let r = 0; r < currentPuzzle.rows; r++) {
+    for (let c = 0; c < currentPuzzle.cols; c++) {
+      const sol = currentPuzzle.solution[r][c];
+      if (sol === '#') {
+        if (isSchemaBianco && !userBlackGrid[r][c]) return;
+      } else {
+        if (isSchemaBianco && userBlackGrid[r][c]) return;
+        if (normalizeChar(userGrid[r][c]) !== normalizeChar(sol)) return;
+      }
+    }
+  }
+
+  clearInterval(timerInterval);
+  playTone(523, 0.12);
+  setTimeout(() => playTone(659, 0.12), 130);
+  setTimeout(() => playTone(784, 0.25), 260);
+
+  document.getElementById('win-stats').innerText = `Hai risolto lo schema in ${document.getElementById('timer').innerText}!`;
+  document.getElementById('win-modal').style.display = 'flex';
+}
+
+function closeWinModal() {
+  document.getElementById('win-modal').style.display = 'none';
+  document.getElementById('puzzle-select').value = 'gen';
+  loadSelectedPuzzle();
+}
+
+// Supporto tastiera fisica su Windows 10
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('win-modal').style.display === 'flex') return;
+  if (e.key === 'Backspace' || e.key === 'Delete') {
+    e.preventDefault();
+    handleBackspace();
+  } else if (e.key === 'ArrowRight') {
+    direction = 'across';
+    moveCursorForward();
+    renderGrid();
+    updateActiveClueBanner();
+  } else if (e.key === 'ArrowLeft') {
+    direction = 'across';
+    moveCursorBackward();
+    renderGrid();
+    updateActiveClueBanner();
+  } else if (e.key === 'ArrowDown') {
+    direction = 'down';
+    moveCursorForward();
+    renderGrid();
+    updateActiveClueBanner();
+  } else if (e.key === 'ArrowUp') {
+    direction = 'down';
+    moveCursorBackward();
+    renderGrid();
+    updateActiveClueBanner();
+  } else if (/^[a-zA-ZàèéìòùÀÈÉÌÒÙ]$/.test(e.key)) {
+    handleKeyInput(e.key.toUpperCase());
+  }
+});
+
+window.onload = loadSelectedPuzzle;
+</script>
+</body>
+</html>

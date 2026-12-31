@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Asso Pigliatutto & Scopa</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at center, #25732b 0%, #103d14 100%);
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    user-select: none;
+  }
+  header {
+    background: rgba(8, 30, 10, 0.92);
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    flex-wrap: wrap;
+    gap: 5px;
+    z-index: 10;
+  }
+  .score-box {
+    display: flex;
+    gap: 10px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    background: rgba(255,255,255,0.1);
+    padding: 4px 10px;
+    border-radius: 14px;
+  }
+  .btn-group {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  button, select {
+    background: #ffb300;
+    color: #1a1a1a;
+    border: none;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  button:active { transform: scale(0.95); }
+  button.sec { background: #e0e0e0; }
+  button.active-mode { background: #00e676; color: #003300; }
+
+  .table-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .zone-top, .zone-bottom {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .info-strip {
+    font-size: 0.75rem;
+    color: #ffe082;
+    background: rgba(0,0,0,0.35);
+    padding: 2px 10px;
+    border-radius: 10px;
+  }
+  .hand-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    min-height: 108px;
+    align-items: center;
+  }
+
+  .center-board {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .board-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 118px;
+    width: 96%;
+    padding: 8px;
+    border: 2px dashed rgba(255,255,255,0.25);
+    border-radius: 14px;
+    background: rgba(0,0,0,0.14);
+  }
+  #status-bar {
+    background: rgba(0, 0, 0, 0.55);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.15);
+    max-width: 94%;
+  }
+
+  .card {
+    width: 72px;
+    height: 106px;
+    background: #fffdf7;
+    color: #222;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 5px;
+    position: relative;
+    font-weight: bold;
+    transition: transform 0.16s, box-shadow 0.16s, border 0.16s;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+  }
+  .card.small {
+    width: 52px;
+    height: 76px;
+  }
+  .card.back {
+    background: repeating-linear-gradient(45deg, #b71c1c, #b71c1c 7px, #7f0000 7px, #7f0000 14px);
+    border: 2px solid #fffdf7;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
+  .card.playable {
+    cursor: pointer;
+    border: 2px solid #ffd54f;
+  }
+  .card.playable:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.65);
+  }
+  .card.table-selectable {
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.4);
+  }
+  .card.table-selected {
+    border: 3px solid #00e676 !important;
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 0 14px #00e676;
+  }
+  .card.custom-img .c-top, .card.custom-img .c-mid, .card.custom-img .c-bot {
+    display: none;
+  }
+  .custom-badge {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    font-size: 0.65rem;
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+  .c-top { font-size: 0.85rem; text-align: left; line-height: 1; }
+  .c-mid { font-size: 1.7rem; text-align: center; line-height: 1; }
+  .c-bot { font-size: 0.68rem; text-align: right; line-height: 1; }
+
+  .suit-Denari { color: #d49b00; }
+  .suit-Coppe { color: #c62828; }
+  .suit-Spade { color: #1565c0; }
+  .suit-Bastoni { color: #2e7d32; }
+
+  .action-bar {
+    display: flex;
+    gap: 8px;
+    min-height: 32px;
+    align-items: center;
+  }
+  .btn-confirm {
+    background: #00e676;
+    color: #003300;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+  }
+
+  /* Modali */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 12px;
+  }
+  .modal-card {
+    background: #1b3a1e;
+    border: 2px solid #ffb300;
+    border-radius: 14px;
+    padding: 16px;
+    width: 100%;
+    max-width: 440px;
+    max-height: 88vh;
+    overflow-y: auto;
+    color: #fff;
+  }
+  .modal-card h3 { margin: 0 0 10px 0; color: #ffd54f; text-align: center; }
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.85rem;
+  }
+  .summary-table th, .summary-table td {
+    border-bottom: 1px solid rgba(255,255,255,0.18);
+    padding: 6px;
+    text-align: center;
+  }
+  .summary-table th { color: #ffe082; }
+  .field-row {
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+  }
+  .grid-preview {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .mini-slot {
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px;
+    padding: 3px;
+    text-align: center;
+    font-size: 0.65rem;
+  }
+  .mini-slot.loaded {
+    border-color: #00e676;
+    background: rgba(0, 230, 118, 0.2);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="score-box">
+    <span id="hdr-you">Tu: 0</span>
+    <span id="hdr-cpu">CPU: 0</span>
+    <span id="hdr-deck">Mazzo: 40</span>
+  </div>
+  <div class="btn-group">
+    <button id="btn-mode" class="active-mode" onclick="toggleGameMode()">Asso Pigliatutto</button>
+    <button id="btn-audio" class="sec" onclick="toggleAudio()">Audio: ON</button>
+    <button class="sec" onclick="openModal('modal-jpg')">JPG</button>
+    <button class="sec" onclick="openModal('modal-opt')">Opzioni</button>
+    <button onclick="startNewMatch()">Nuova</button>
+  </div>
+</header>
+
+<div class="table-wrap">
+  <div class="zone-top">
+    <div class="info-strip" id="cpu-stats">CPU: 0 carte | 0 denari | Scope: 0</div>
+    <div class="hand-row" id="cpu-hand"></div>
+  </div>
+
+  <div class="center-board">
+    <div class="board-cards" id="table-cards"></div>
+    <div class="action-bar" id="action-bar"></div>
+    <div id="status-bar">Tocca una tua carta per giocarla!</div>
+  </div>
+
+  <div class="zone-bottom">
+    <div class="hand-row" id="player-hand"></div>
+    <div class="info-strip" id="you-stats">Tu: 0 carte | 0 denari | Scope: 0</div>
+  </div>
+</div>
+
+<!-- Modale Fine Smazzata / Partita -->
+<div class="modal-bg" id="modal-round">
+  <div class="modal-card">
+    <h3 id="round-title">Riepilogo Smazzata</h3>
+    <table class="summary-table">
+      <thead>
+        <tr><th>Voce</th><th>Tu</th><th>CPU</th></tr>
+      </thead>
+      <tbody id="round-tbody"></tbody>
+    </table>
+    <div id="match-status-msg" style="text-align:center; font-weight:bold; margin:10px 0; color:#00e676;"></div>
+    <div style="text-align:center;">
+      <button id="btn-next-round" onclick="nextRoundAction()">Continua</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Opzioni -->
+<div class="modal-bg" id="modal-opt">
+  <div class="modal-card">
+    <h3>Opzioni Gioco</h3>
+    <div class="field-row">
+      <label>Modalita di Gioco:</label>
+      <select id="sel-variant" onchange="changeVariantFromSelect()">
+        <option value="asso">Asso Pigliatutto (Scopa d'Assi)</option>
+        <option value="scopa">Scopa Classica</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <label>Punteggio Vittoria Partita:</label>
+      <select id="sel-target" onchange="targetScore = parseInt(this.value)">
+        <option value="11">11 Punti</option>
+        <option value="16">16 Punti</option>
+        <option value="21">21 Punti</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <label>Difficolta CPU:</label>
+      <select id="sel-diff" onchange="cpuDifficulty = this.value">
+        <option value="facile">Facile</option>
+        <option value="media" selected>Media</option>
+        <option value="esperta">Esperta</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <label>Regola Asso su Tavolo Vuoto (Asso Pigliatutto):</label>
+      <select id="sel-ace-empty" onchange="aceEmptyScopa = (this.value === '1')">
+        <option value="0" selected>Non fa Scopa (Standard)</option>
+        <option value="1">Fa Scopa (+1 pt)</option>
+      </select>
+    </div>
+    <div style="text-align:center; margin-top:12px;">
+      <button onclick="closeModal('modal-opt')">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Caricamento Mazzo JPG -->
+<div class="modal-bg" id="modal-jpg">
+  <div class="modal-card">
+    <h3>Carica Carte JPG / PNG</h3>
+    <p style="font-size:0.78rem; margin:0 0 8px 0;">
+      Seleziona piu file dal telefono o PC (es. <b>denari_1.jpg</b>, <b>coppe_7.jpg</b>, <b>spade_10.jpg</b>, <b>bastoni_3.jpg</b>).
+    </p>
+    <div class="field-row">
+      <input type="file" id="multi-files" multiple onchange="handleMultiFiles(this.files)">
+    </div>
+    <div class="field-row" style="flex-direction:row; gap:6px;">
+      <select id="single-card-key" style="flex:1;"></select>
+      <input type="file" id="single-file" style="width:120px;" onchange="handleSingleFile(this.files)">
+    </div>
+    <div class="grid-preview" id="jpg-grid"></div>
+    <div style="display:flex; justify-content:center; gap:8px; margin-top:12px;">
+      <button class="sec" onclick="clearCustomCards()">Reset Carte</button>
+      <button onclick="closeModal('modal-jpg')">Applica e Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var SUITS = [
+  { name: 'Denari', sym: '🪙' },
+  { name: 'Coppe', sym: '🏆' },
+  { name: 'Spade', sym: '⚔️' },
+  { name: 'Bastoni', sym: '🪵' }
+];
+
+var RANKS = [
+  { val: 1, label: 'Asso', short: 'A', primiera: 16 },
+  { val: 2, label: '2', short: '2', primiera: 12 },
+  { val: 3, label: '3', short: '3', primiera: 13 },
+  { val: 4, label: '4', short: '4', primiera: 14 },
+  { val: 5, label: '5', short: '5', primiera: 15 },
+  { val: 6, label: '6', short: '6', primiera: 18 },
+  { val: 7, label: '7', short: '7', primiera: 21 },
+  { val: 8, label: 'Fante', short: 'F', primiera: 10 },
+  { val: 9, label: 'Cavallo', short: 'C', primiera: 10 },
+  { val: 10, label: 'Re', short: 'R', primiera: 10 }
+];
+
+var gameVariant = 'asso'; // 'asso' o 'scopa'
+var targetScore = 11;
+var cpuDifficulty = 'media';
+var aceEmptyScopa = false;
+var audioOn = true;
+var customImages = {};
+
+var totalScoreYou = 0;
+var totalScoreCpu = 0;
+var deck = [];
+var tableCards = [];
+var youHand = [];
+var cpuHand = [];
+var youCaptured = [];
+var cpuCaptured = [];
+var youScope = 0;
+var cpuScope = 0;
+var lastCapturer = null;
+var isPlayerTurn = true;
+var isLocked = false;
+var dealerIsYou = false;
+var sessionToken = 0;
+
+var selectedHandIdx = -1;
+var candidateCombos = [];
+var selectedTableIndices = [];
+
+var audioCtx = null;
+function playTone(freq, type, dur, delay) {
+  if (!audioOn) return;
+  try {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type || 'triangle';
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + dur);
+  } catch (e) {}
+}
+
+function sfx(kind) {
+  if (kind === 'play') playTone(310, 'triangle', 0.1, 0);
+  if (kind === 'take') { playTone(440, 'sine', 0.12, 0); playTone(580, 'sine', 0.15, 0.08); }
+  if (kind === 'scopa') { playTone(523, 'sine', 0.14, 0); playTone(659, 'sine', 0.14, 0.1); playTone(784, 'sine', 0.25, 0.2); }
+  if (kind === 'asso') { playTone(392, 'square', 0.12, 0); playTone(523, 'square', 0.12, 0.09); playTone(784, 'square', 0.25, 0.18); }
+  if (kind === 'win') { playTone(523, 'sine', 0.15, 0); playTone(659, 'sine', 0.15, 0.12); playTone(784, 'sine', 0.15, 0.24); playTone(1046, 'sine', 0.3, 0.36); }
+}
+
+function toggleAudio() {
+  audioOn = !audioOn;
+  document.getElementById('btn-audio').innerText = audioOn ? 'Audio: ON' : 'Audio: OFF';
+}
+
+function toggleGameMode() {
+  gameVariant = (gameVariant === 'asso') ? 'scopa' : 'asso';
+  document.getElementById('sel-variant').value = gameVariant;
+  updateModeButton();
+  startNewMatch();
+}
+
+function changeVariantFromSelect() {
+  gameVariant = document.getElementById('sel-variant').value;
+  updateModeButton();
+  startNewMatch();
+}
+
+function updateModeButton() {
+  var btn = document.getElementById('btn-mode');
+  if (gameVariant === 'asso') {
+    btn.innerText = 'Asso Pigliatutto';
+    btn.className = 'active-mode';
+  } else {
+    btn.innerText = 'Scopa Classica';
+    btn.className = '';
+  }
+}
+
+function openModal(id) {
+  if (id === 'modal-jpg') renderJpgGrid();
+  document.getElementById(id).style.display = 'flex';
+}
+function closeModal(id) {
+  document.getElementById(id).style.display = 'none';
+  renderAll();
+}
+
+function buildDeck() {
+  var d = [];
+  for (var s = 0; s < SUITS.length; s++) {
+    for (var r = 0; r < RANKS.length; r++) {
+      d.push({
+        key: SUITS[s].name + '_' + RANKS[r].val,
+        suit: SUITS[s].name,
+        sym: SUITS[s].sym,
+        val: RANKS[r].val,
+        label: RANKS[r].label,
+        short: RANKS[r].short,
+        primiera: RANKS[r].primiera
+      });
+    }
+  }
+  for (var i = d.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = d[i]; d[i] = d[j]; d[j] = tmp;
+  }
+  return d;
+}
+
+function startNewMatch() {
+  totalScoreYou = 0;
+  totalScoreCpu = 0;
+  dealerIsYou = false;
+  closeModal('modal-round');
+  startNewRound();
+}
+
+function startNewRound() {
+  sessionToken++;
+  var myToken = sessionToken;
+  deck = buildDeck();
+  tableCards = [];
+  youHand = [];
+  cpuHand = [];
+  youCaptured = [];
+  cpuCaptured = [];
+  youScope = 0;
+  cpuScope = 0;
+  lastCapturer = null;
+  selectedHandIdx = -1;
+  candidateCombos = [];
+  selectedTableIndices = [];
+
+  // Evita 3 o 4 Re sul tavolo iniziale
+  var validInit = false;
+  while (!validInit) {
+    deck = buildDeck();
+    var initFour = deck.slice(0, 4);
+    var kings = 0;
+    for (var k = 0; k < 4; k++) if (initFour[k].val === 10) kings++;
+    if (kings < 3) validInit = true;
+  }
+
+  for (var i = 0; i < 4; i++) tableCards.push(deck.pop());
+  dealHands();
+
+  dealerIsYou = !dealerIsYou;
+  isPlayerTurn = !dealerIsYou;
+  isLocked = !isPlayerTurn;
+
+  renderAll();
+  if (isPlayerTurn) {
+    setStatus('Tocca a te! Seleziona una carta dalla tua mano.');
+  } else {
+    setStatus('Turno della CPU...');
+    setTimeout(function() {
+      if (myToken === sessionToken) cpuPlayTurn(myToken);
+    }, 800);
+  }
+}
+
+function dealHands() {
+  if (deck.length === 0) return;
+  for (var i = 0; i < 3; i++) {
+    if (deck.length > 0) youHand.push(deck.pop());
+    if (deck.length > 0) cpuHand.push(deck.pop());
+  }
+}
+
+function findValidCaptures(card, board) {
+  // Regola Asso Pigliatutto
+  if (gameVariant === 'asso' && card.val === 1) {
+    if (board.length === 0) return [];
+    var allIdx = [];
+    for (var i = 0; i < board.length; i++) allIdx.push(i);
+    return [allIdx];
+  }
+
+  // Regola standard: se esiste almeno una carta singola dello stesso valore, obbligo di prendere quella
+  var singleMatches = [];
+  for (var i = 0; i < board.length; i++) {
+    if (board[i].val === card.val) {
+      singleMatches.push([i]);
+    }
+  }
+  if (singleMatches.length > 0) return singleMatches;
+
+  // Altrimenti cerca tutte le combinazioni di 2 o piu carte la cui somma e' uguale a card.val
+  var combos = [];
+  function backtrack(startIdx, currentSum, chosen) {
+    if (currentSum === card.val && chosen.length >= 2) {
+      combos.push(chosen.slice());
+      return;
+    }
+    if (currentSum >= card.val) return;
+    for (var idx = startIdx; idx < board.length; idx++) {
+      chosen.push(idx);
+      backtrack(idx + 1, currentSum + board[idx].val, chosen);
+      chosen.pop();
+    }
+  }
+  backtrack(0, 0, []);
+  return combos;
+}
+
+function onPlayerCardClick(idx) {
+  if (!isPlayerTurn || isLocked) return;
+
+  // Se l'utente riclicca la stessa carta, annulla eventuale selezione multipla
+  if (selectedHandIdx === idx) {
+    selectedHandIdx = -1;
+    candidateCombos = [];
+    selectedTableIndices = [];
+    setStatus('Selezione annullata. Tocca una carta da giocare.');
+    renderAll();
+    return;
+  }
+
+  var card = youHand[idx];
+  var combos = findValidCaptures(card, tableCards);
+
+  if (combos.length <= 1) {
+    // Nessuna scelta ambigua: esegui subito la giocata
+    selectedHandIdx = -1;
+    candidateCombos = [];
+    selectedTableIndices = [];
+    executeMove('you', idx, combos.length === 1 ? combos[0] : []);
+  } else {
+    // Piu combinazioni possibili: chiedi al giocatore quali carte sul tavolo vuole prendere
+    selectedHandIdx = idx;
+    candidateCombos = combos;
+    selectedTableIndices = combos[0].slice(); // pre-seleziona la prima opzione valida
+    setStatus('Piu prese possibili per ' + card.label + ' di ' + card.suit + ': tocca le carte sul tavolo e premi Prendi.');
+    renderAll();
+  }
+}
+
+function toggleTableCardSelection(tIdx) {
+  if (selectedHandIdx === -1) return;
+  var pos = selectedTableIndices.indexOf(tIdx);
+  if (pos !== -1) {
+    selectedTableIndices.splice(pos, 1);
+  } else {
+    selectedTableIndices.push(tIdx);
+  }
+  renderAll();
+}
+
+function isCurrentSelectionValid() {
+  if (selectedHandIdx === -1) return false;
+  var sortedSel = selectedTableIndices.slice().sort(function(a, b) { return a - b; });
+  for (var i = 0; i < candidateCombos.length; i++) {
+    var c = candidateCombos[i].slice().sort(function(a, b) { return a - b; });
+    if (c.length === sortedSel.length) {
+      var same = true;
+      for (var j = 0; j < c.length; j++) {
+        if (c[j] !== sortedSel[j]) { same = false; break; }
+      }
+      if (same) return true;
+    }
+  }
+  return false;
+}
+
+function confirmPlayerCombo() {
+  if (!isCurrentSelectionValid()) return;
+  var hIdx = selectedHandIdx;
+  var tIndices = selectedTableIndices.slice();
+  selectedHandIdx = -1;
+  candidateCombos = [];
+  selectedTableIndices = [];
+  executeMove('you', hIdx, tIndices);
+}
+
+function executeMove(who, handIdx, captureIndices) {
+  isLocked = true;
+  var myToken = sessionToken;
+  var hand = (who === 'you') ? youHand : cpuHand;
+  var card = hand.splice(handIdx, 1)[0];
+  var actorName = (who === 'you') ? 'Hai giocato' : 'La CPU ha giocato';
+
+  if (captureIndices && captureIndices.length > 0) {
+    // Ordina indici in senso decrescente per rimuoverli correttamente dal tavolo
+    var sortedDesc = captureIndices.slice().sort(function(a, b) { return b - a; });
+    var taken = [card];
+    for (var i = 0; i < sortedDesc.length; i++) {
+      taken.push(tableCards.splice(sortedDesc[i], 1)[0]);
+    }
+    if (who === 'you') {
+      youCaptured = youCaptured.concat(taken);
+    } else {
+      cpuCaptured = cpuCaptured.concat(taken);
+    }
+    lastCapturer = who;
+
+    var isLastTrickOfRound = (deck.length === 0 && youHand.length === 0 && cpuHand.length === 0);
+    var madeScopa = false;
+
+    if (tableCards.length === 0 && !isLastTrickOfRound) {
+      if (gameVariant === 'asso' && card.val === 1) {
+        // Nell'Asso Pigliatutto, l'Asso non fa scopa salvo opzione attiva su tavolo vuoto (qui tavolo non era vuoto)
+        madeScopa = false;
+      } else {
+        madeScopa = true;
+      }
+    }
+
+    if (madeScopa) {
+      if (who === 'you') youScope++; else cpuScope++;
+      sfx('scopa');
+      setStatus('SCOPA! ' + (who === 'you' ? 'Hai' : 'La CPU ha') + ' svuotato il tavolo con ' + card.label + ' di ' + card.suit + '!');
+    } else if (gameVariant === 'asso' && card.val === 1) {
+      sfx('asso');
+      setStatus('ASSO PIGLIATUTTO! ' + (who === 'you' ? 'Hai' : 'La CPU ha') + ' preso tutte le ' + (taken.length - 1) + ' carte!');
+    } else {
+      sfx('take');
+      setStatus(actorName + ' ' + card.label + ' di ' + card.suit + ' e prende ' + (taken.length - 1) + ' carte.');
+    }
+  } else {
+    // Nessuna presa: la carta resta sul tavolo
+    var wasTableEmpty = (tableCards.length === 0);
+    tableCards.push(card);
+    if (gameVariant === 'asso' && card.val === 1 && wasTableEmpty && aceEmptyScopa) {
+      if (who === 'you') youScope++; else cpuScope++;
+      sfx('scopa');
+      setStatus('Scopa d\'Asso su tavolo vuoto! (+1 punto)');
+    } else {
+      sfx('play');
+      setStatus(actorName + ' ' + card.label + ' di ' + card.suit + ' sul tavolo.');
+    }
+  }
+
+  renderAll();
+
+  setTimeout(function() {
+    if (myToken !== sessionToken) return;
+    advanceTurn(who, myToken);
+  }, 850);
+}
+
+function advanceTurn(lastActor, myToken) {
+  if (youHand.length === 0 && cpuHand.length === 0) {
+    if (deck.length > 0) {
+      dealHands();
+      renderAll();
+    } else {
+      finishRound();
+      return;
+    }
+  }
+
+  isPlayerTurn = (lastActor === 'cpu');
+  if (isPlayerTurn) {
+    isLocked = false;
+    setStatus('Tocca a te! Scegli una carta.');
+    renderAll();
+  } else {
+    isLocked = true;
+    setStatus('Turno della CPU...');
+    renderAll();
+    setTimeout(function() {
+      if (myToken === sessionToken) cpuPlayTurn(myToken);
+    }, 750);
+  }
+}
+
+function scoreCaptureOption(card, comboIndices) {
+  var score = comboIndices.length * 10;
+  var allCards = [card];
+  for (var i = 0; i < comboIndices.length; i++) allCards.push(tableCards[comboIndices[i]]);
+
+  for (var j = 0; j < allCards.length; j++) {
+    var c = allCards[j];
+    if (c.suit === 'Denari') score += 25;
+    if (c.suit === 'Denari' && c.val === 7) score += 120; // Settebello!
+    if (c.val === 7) score += 35;
+    if (c.val === 6) score += 18;
+    if (c.val === 1) score += 12;
+  }
+
+  var isLastTrick = (deck.length === 0 && youHand.length === 0 && cpuHand.length === 1);
+  if (tableCards.length === comboIndices.length && !isLastTrick) {
+    if (!(gameVariant === 'asso' && card.val === 1)) {
+      score += 150; // Scopa!
+    }
+  }
+
+  // Nell'Asso Pigliatutto penalizza lo spreco dell'Asso se prende solo 1 carta di poco valore
+  if (gameVariant === 'asso' && card.val === 1 && comboIndices.length <= 1 && score < 60) {
+    score -= 90;
+  }
+  return score;
+}
+
+function cpuPlayTurn(myToken) {
+  if (myToken !== sessionToken || cpuHand.length === 0) return;
+
+  var bestHandIdx = 0;
+  var bestCombo = [];
+  var bestEval = -99999;
+
+  for (var i = 0; i < cpuHand.length; i++) {
+    var card = cpuHand[i];
+    var combos = findValidCaptures(card, tableCards);
+
+    if (combos.length > 0) {
+      for (var cIdx = 0; cIdx < combos.length; cIdx++) {
+        var ev = scoreCaptureOption(card, combos[cIdx]);
+        if (cpuDifficulty === 'facile') ev += (Math.random() * 140 - 70);
+        if (ev > bestEval) {
+          bestEval = ev;
+          bestHandIdx = i;
+          bestCombo = combos[cIdx];
+        }
+      }
+    } else {
+      // Valuta lo scarto sul tavolo
+      var discardEval = -50;
+      if (card.suit === 'Denari') discardEval -= 20;
+      if (card.val === 7) discardEval -= 30;
+      if (gameVariant === 'asso' && card.val === 1) discardEval -= 80;
+
+      // In modalita media/esperta evita di lasciare somma <= 10 sul tavolo che favorisca scopa avversaria
+      if (cpuDifficulty !== 'facile') {
+        var sumAfter = card.val;
+        for (var t = 0; t < tableCards.length; t++) sumAfter += tableCards[t].val;
+        if (sumAfter <= 10) discardEval -= 65;
+      } else {
+        discardEval += (Math.random() * 80 - 40);
+      }
+
+      if (discardEval > bestEval) {
+        bestEval = discardEval;
+        bestHandIdx = i;
+        bestCombo = [];
+      }
+    }
+  }
+
+  executeMove('cpu', bestHandIdx, bestCombo);
+}
+
+function calcPrimiera(cards) {
+  var bestPerSuit = { Denari: 0, Coppe: 0, Spade: 0, Bastoni: 0 };
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i];
+    if (c.primiera > bestPerSuit[c.suit]) {
+      bestPerSuit[c.suit] = c.primiera;
+    }
+  }
+  if (!bestPerSuit.Denari || !bestPerSuit.Coppe || !bestPerSuit.Spade || !bestPerSuit.Bastoni) {
+    return 0;
+  }
+  return bestPerSuit.Denari + bestPerSuit.Coppe + bestPerSuit.Spade + bestPerSuit.Bastoni;
+}
+
+function finishRound() {
+  // Le eventuali carte rimaste sul tavolo vanno all'ultimo giocatore che ha effettuato una presa
+  if (tableCards.length > 0 && lastCapturer) {
+    if (lastCapturer === 'you') youCaptured = youCaptured.concat(tableCards);
+    else cpuCaptured = cpuCaptured.concat(tableCards);
+    tableCards = [];
+  }
+  renderAll();
+
+  var yCount = youCaptured.length;
+  var cCount = cpuCaptured.length;
+
+  var yDenari = 0, cDenari = 0;
+  var ySettebello = false, cSettebello = false;
+
+  for (var i = 0; i < yCount; i++) {
+    if (youCaptured[i].suit === 'Denari') {
+      yDenari++;
+      if (youCaptured[i].val === 7) ySettebello = true;
+    }
+  }
+  for (var j = 0; j < cCount; j++) {
+    if (cpuCaptured[j].suit === 'Denari') {
+      cDenari++;
+      if (cpuCaptured[j].val === 7) cSettebello = true;
+    }
+  }
+
+  var yPrim = calcPrimiera(youCaptured);
+  var cPrim = calcPrimiera(cpuCaptured);
+
+  var ptCarteYou = (yCount > cCount) ? 1 : 0;
+  var ptCarteCpu = (cCount > yCount) ? 1 : 0;
+
+  var ptDenariYou = (yDenari > cDenari) ? 1 : 0;
+  var ptDenariCpu = (cDenari > yDenari) ? 1 : 0;
+
+  var ptSetteYou = ySettebello ? 1 : 0;
+  var ptSetteCpu = cSettebello ? 1 : 0;
+
+  var ptPrimYou = (yPrim > cPrim) ? 1 : 0;
+  var ptPrimCpu = (cPrim > yPrim) ? 1 : 0;
+
+  var roundYou = ptCarteYou + ptDenariYou + ptSetteYou + ptPrimYou + youScope;
+  var roundCpu = ptCarteCpu + ptDenariCpu + ptSetteCpu + ptPrimCpu + cpuScope;
+
+  totalScoreYou += roundYou;
+  totalScoreCpu += roundCpu;
+
+  var tbody = document.getElementById('round-tbody');
+  tbody.innerHTML =
+    '<tr><td>Carte (' + yCount + ' vs ' + cCount + ')</td><td>+' + ptCarteYou + '</td><td>+' + ptCarteCpu + '</td></tr>' +
+    '<tr><td>Denari (' + yDenari + ' vs ' + cDenari + ')</td><td>+' + ptDenariYou + '</td><td>+' + ptDenariCpu + '</td></tr>' +
+    '<tr><td>Settebello (7 Denari)</td><td>+' + ptSetteYou + '</td><td>+' + ptSetteCpu + '</td></tr>' +
+    '<tr><td>Primiera (' + yPrim + ' vs ' + cPrim + ')</td><td>+' + ptPrimYou + '</td><td>+' + ptPrimCpu + '</td></tr>' +
+    '<tr><td>Scope</td><td>+' + youScope + '</td><td>+' + cpuScope + '</td></tr>' +
+    '<tr style="font-weight:bold; background:rgba(255,255,255,0.1);"><td>Punti Smazzata</td><td>' + roundYou + '</td><td>' + roundCpu + '</td></tr>' +
+    '<tr style="font-weight:bold; color:#ffd54f;"><td>Totale Partita</td><td>' + totalScoreYou + '</td><td>' + totalScoreCpu + '</td></tr>';
+
+  var msgEl = document.getElementById('match-status-msg');
+  var btnNext = document.getElementById('btn-next-round');
+
+  if ((totalScoreYou >= targetScore || totalScoreCpu >= targetScore) && totalScoreYou !== totalScoreCpu) {
+    if (totalScoreYou > totalScoreCpu) {
+      msgEl.innerText = 'HAI VINTO LA PARTITA! (' + totalScoreYou + ' a ' + totalScoreCpu + ')';
+      sfx('win');
+    } else {
+      msgEl.innerText = 'HA VINTO LA CPU! (' + totalScoreCpu + ' a ' + totalScoreYou + ')';
+    }
+    btnNext.innerText = 'Nuova Partita';
+    btnNext.onclick = startNewMatch;
+  } else {
+    msgEl.innerText = 'Traguardo a ' + targetScore + ' punti. Si continua!';
+    btnNext.innerText = 'Prossima Smazzata';
+    btnNext.onclick = function() {
+      closeModal('modal-round');
+      startNewRound();
+    };
+  }
+
+  renderAll();
+  openModal('modal-round');
+}
+
+function nextRoundAction() {
+  closeModal('modal-round');
+  startNewRound();
+}
+
+function createCardDOM(card, extraClass) {
+  var div = document.createElement('div');
+  var imgUrl = customImages[card.key];
+  div.className = 'card suit-' + card.suit + (extraClass ? ' ' + extraClass : '') + (imgUrl ? ' custom-img' : '');
+  if (imgUrl) {
+    div.style.backgroundImage = 'url("' + imgUrl + '")';
+    div.innerHTML = '<span class="custom-badge">' + card.short + ' ' + card.sym + '</span>';
+  } else {
+    div.innerHTML =
+      '<div class="c-top">' + card.label + '</div>' +
+      '<div class="c-mid">' + card.sym + '</div>' +
+      '<div class="c-bot">' + card.suit + '</div>';
+  }
+  return div;
+}
+
+function renderAll() {
+  document.getElementById('hdr-you').innerText = 'Tu: ' + totalScoreYou;
+  document.getElementById('hdr-cpu').innerText = 'CPU: ' + totalScoreCpu;
+  document.getElementById('hdr-deck').innerText = 'Mazzo: ' + deck.length;
+
+  var yDen = 0, cDen = 0;
+  for (var i = 0; i < youCaptured.length; i++) if (youCaptured[i].suit === 'Denari') yDen++;
+  for (var j = 0; j < cpuCaptured.length; j++) if (cpuCaptured[j].suit === 'Denari') cDen++;
+
+  document.getElementById('you-stats').innerText = 'Tu: ' + youCaptured.length + ' carte | ' + yDen + ' denari | Scope: ' + youScope;
+  document.getElementById('cpu-stats').innerText = 'CPU: ' + cpuCaptured.length + ' carte | ' + cDen + ' denari | Scope: ' + cpuScope;
+
+  // Mano CPU
+  var cpuEl = document.getElementById('cpu-hand');
+  cpuEl.innerHTML = '';
+  for (var c = 0; c < cpuHand.length; c++) {
+    var b = document.createElement('div');
+    b.className = 'card back small';
+    cpuEl.appendChild(b);
+  }
+
+  // Carte sul tavolo
+  var tblEl = document.getElementById('table-cards');
+  tblEl.innerHTML = '';
+  for (var t = 0; t < tableCards.length; t++) {
+    (function(tIdx) {
+      var extra = '';
+      if (selectedHandIdx !== -1) {
+        extra = 'table-selectable';
+        if (selectedTableIndices.indexOf(tIdx) !== -1) extra += ' table-selected';
+      }
+      var cEl = createCardDOM(tableCards[tIdx], extra);
+      if (selectedHandIdx !== -1) {
+        cEl.onclick = function() { toggleTableCardSelection(tIdx); };
+      }
+      tblEl.appendChild(cEl);
+    })(t);
+  }
+
+  // Barra azione per combinazioni multiple
+  var actEl = document.getElementById('action-bar');
+  actEl.innerHTML = '';
+  if (selectedHandIdx !== -1) {
+    var ok = isCurrentSelectionValid();
+    var btnConfirm = document.createElement('button');
+    btnConfirm.className = 'btn-confirm';
+    btnConfirm.innerText = ok ? 'Prendi Carte Selezionate' : 'Combinazione non valida';
+    btnConfirm.disabled = !ok;
+    btnConfirm.style.opacity = ok ? '1' : '0.5';
+    btnConfirm.onclick = confirmPlayerCombo;
+    actEl.appendChild(btnConfirm);
+  }
+
+  // Mano Giocatore
+  var youEl = document.getElementById('player-hand');
+  youEl.innerHTML = '';
+  for (var y = 0; y < youHand.length; y++) {
+    (function(yIdx) {
+      var canPlay = isPlayerTurn && !isLocked;
+      var extra = canPlay ? 'playable' : '';
+      if (selectedHandIdx === yIdx) extra += ' table-selected';
+      var cEl = createCardDOM(youHand[yIdx], extra);
+      if (canPlay) {
+        cEl.onclick = function() { onPlayerCardClick(yIdx); };
+      }
+      youEl.appendChild(cEl);
+    })(y);
+  }
+}
+
+function setStatus(txt) {
+  document.getElementById('status-bar').innerText = txt;
+}
+
+// Gestione caricamento file JPG/PNG
+function initJpgSelect() {
+  var sel = document.getElementById('single-card-key');
+  sel.innerHTML = '';
+  for (var s = 0; s < SUITS.length; s++) {
+    for (var r = 0; r < RANKS.length; r++) {
+      var opt = document.createElement('option');
+      opt.value = SUITS[s].name + '_' + RANKS[r].val;
+      opt.innerText = RANKS[r].label + ' di ' + SUITS[s].name;
+      sel.appendChild(opt);
+    }
+  }
+}
+
+function matchFileNameToKey(filename) {
+  var lower = filename.toLowerCase();
+  var suit = null;
+  if (lower.indexOf('denar') !== -1 || lower.indexOf('ori') !== -1 || lower.indexOf('coin') !== -1) suit = 'Denari';
+  else if (lower.indexOf('copp') !== -1 || lower.indexOf('cup') !== -1) suit = 'Coppe';
+  else if (lower.indexOf('spad') !== -1 || lower.indexOf('sword') !== -1) suit = 'Spade';
+  else if (lower.indexOf('baston') !== -1 || lower.indexOf('club') !== -1) suit = 'Bastoni';
+  if (!suit) return null;
+
+  var val = null;
+  if (lower.indexOf('asso') !== -1 || lower.indexOf('ace') !== -1) val = 1;
+  else if (lower.indexOf('fante') !== -1 || lower.indexOf('donna') !== -1) val = 8;
+  else if (lower.indexOf('cavall') !== -1) val = 9;
+  else if (lower.indexOf('re') !== -1 || lower.indexOf('king') !== -1) val = 10;
+  else {
+    var m = lower.match(/(10|[1-9])/);
+    if (m) val = parseInt(m[1], 10);
+  }
+  return val ? (suit + '_' + val) : null;
+}
+
+function loadFileAsImage(file, cardKey) {
+  try {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      customImages[cardKey] = e.target.result;
+      renderJpgGrid();
+      renderAll();
+    };
+    reader.onerror = function() {
+      customImages[cardKey] = URL.createObjectURL(file);
+      renderJpgGrid();
+      renderAll();
+    };
+    reader.readAsDataURL(file);
+  } catch (err) {
+    customImages[cardKey] = URL.createObjectURL(file);
+    renderJpgGrid();
+    renderAll();
+  }
+}
+
+function handleMultiFiles(files) {
+  for (var i = 0; i < files.length; i++) {
+    var key = matchFileNameToKey(files[i].name);
+    if (key) loadFileAsImage(files[i], key);
+  }
+}
+
+function handleSingleFile(files) {
+  if (!files || !files[0]) return;
+  var key = document.getElementById('single-card-key').value;
+  loadFileAsImage(files[0], key);
+}
+
+function clearCustomCards() {
+  customImages = {};
+  renderJpgGrid();
+  renderAll();
+}
+
+function renderJpgGrid() {
+  var grid = document.getElementById('jpg-grid');
+  grid.innerHTML = '';
+  for (var s = 0; s < SUITS.length; s++) {
+    for (var r = 0; r < RANKS.length; r++) {
+      var key = SUITS[s].name + '_' + RANKS[r].val;
+      var slot = document.createElement('div');
+      slot.className = 'mini-slot' + (customImages[key] ? ' loaded' : '');
+      slot.innerText = RANKS[r].short + ' ' + SUITS[s].sym;
+      grid.appendChild(slot);
+    }
+  }
+}
+
+window.onload = function() {
+  initJpgSelect();
+  startNewMatch();
+};
+</script>
+</body>
+</html>

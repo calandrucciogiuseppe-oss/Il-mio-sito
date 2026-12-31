@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gioco di Puzzle - Risolutore & Immagine Completa</title>
+<style>
+  :root {
+    --bg: #1e272e;
+    --panel: #2f3640;
+    --accent: #00a8ff;
+    --tile: #f5f6fa;
+    --tile-text: #2f3640;
+    --success: #4cd137;
+    --warn: #fbc531;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0; background: var(--bg); color: #fff;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 14px; user-select: none;
+  }
+  h1 { margin: 4px 0 10px; font-size: 22px; color: var(--accent); }
+  .controls {
+    display: flex; gap: 7px; flex-wrap: wrap; justify-content: center;
+    background: var(--panel); padding: 10px 14px; border-radius: 10px;
+    margin-bottom: 10px; max-width: 580px; width: 100%;
+  }
+  select, button, .file-label {
+    background: #353b48; color: #fff; border: 1px solid #718093;
+    padding: 7px 11px; border-radius: 6px; font-size: 13px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  button:hover:not(:disabled), .file-label:hover {
+    background: var(--accent); border-color: var(--accent); color: #000; font-weight: bold;
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-solve { background: #0097e6; border-color: #00a8ff; font-weight: bold; }
+  .btn-stop { background: #e84118; border-color: #ff5252; font-weight: bold; display: none; }
+  input[type="file"] { display: none; }
+
+  .stats {
+    display: flex; gap: 18px; font-size: 15px; font-weight: bold;
+    margin-bottom: 8px; background: rgba(0,0,0,0.35); padding: 6px 18px; border-radius: 20px;
+  }
+  .stats span { color: var(--accent); }
+
+  #status-msg {
+    min-height: 24px; font-size: 14px; font-weight: bold; color: var(--warn);
+    margin-bottom: 8px; text-align: center;
+  }
+
+  #board-wrapper {
+    position: relative;
+    width: 340px; height: 340px; max-width: 90vw; max-height: 90vw;
+    background: var(--panel); padding: 8px;
+    border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    transition: all 0.4s ease;
+  }
+  #board-wrapper.solved-state {
+    border: 3px solid var(--success);
+    box-shadow: 0 0 25px rgba(76, 209, 55, 0.6);
+    padding: 4px;
+  }
+
+  #board {
+    position: relative;
+    width: 100%; height: 100%;
+  }
+
+  .tile {
+    position: absolute;
+    background: var(--tile); color: var(--tile-text);
+    display: flex; justify-content: center; align-items: center;
+    font-size: 26px; font-weight: bold; border-radius: 8px;
+    cursor: pointer;
+    transition: left 0.16s ease, top 0.16s ease, border-radius 0.4s ease, box-shadow 0.3s ease;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.15), 0 2px 5px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+  .tile.correct-pos {
+    box-shadow: inset 0 0 0 2.5px var(--success), 0 2px 5px rgba(0,0,0,0.3);
+  }
+  .tile.hint-tile {
+    box-shadow: inset 0 0 0 4px var(--warn), 0 0 14px var(--warn);
+    z-index: 5;
+  }
+  .tile.has-image {
+    color: transparent; background-repeat: no-repeat;
+  }
+  .tile.has-image.show-num {
+    color: #fff; text-shadow: 1px 1px 3px #000, -1px -1px 3px #000;
+    font-size: 16px; align-items: flex-start; justify-content: flex-start; padding: 5px;
+  }
+
+  /* Stato completato: elimina i bordi interni per mostrare l'immagine intera */
+  #board-wrapper.solved-state .tile {
+    border-radius: 0px !important;
+    box-shadow: none !important;
+    cursor: default;
+  }
+  #board-wrapper.solved-state .tile.has-image {
+    color: transparent !important;
+    text-shadow: none !important;
+  }
+
+  #win-banner {
+    display: none;
+    margin-top: 14px;
+    background: var(--panel);
+    border: 2px solid var(--success);
+    border-radius: 12px;
+    padding: 14px 20px;
+    max-width: 360px;
+    width: 92%;
+    text-align: center;
+    animation: fadeIn 0.4s ease;
+  }
+  #win-banner h2 {
+    margin: 0 0 6px;
+    color: var(--success);
+    font-size: 19px;
+  }
+  #win-banner p {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #dcdde1;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+  <h1>🧩 Gioco di Puzzle</h1>
+
+  <div class="controls">
+    <select id="size-select" onchange="initGame()">
+      <option value="3">Griglia 3x3</option>
+      <option value="4" selected>Griglia 4x4</option>
+      <option value="5">Griglia 5x5</option>
+    </select>
+    <select id="theme-select" onchange="changeTheme()">
+      <option value="sunset">Tema: Tramonto Marino</option>
+      <option value="mountains">Tema: Paesaggio Alpino</option>
+      <option value="mosaic">Tema: Mosaico Geometrico</option>
+      <option value="numbers">Tema: Solo Numeri</option>
+    </select>
+    <label class="file-label">
+      📷 Carica Foto
+      <input type="file" id="img-upload" accept="image/*" onchange="handleImage(event)">
+    </label>
+    <button onclick="toggleHints()" id="hint-btn">🔢 Numeri: ON</button>
+    <button onclick="initGame()" id="shuffle-btn">🔀 Mescola</button>
+    <button onclick="suggestMove()" id="suggest-btn">💡 Suggerisci</button>
+    <button class="btn-solve" onclick="startAutoSolve()" id="solve-btn">🤖 Risolvi</button>
+    <button class="btn-stop" onclick="stopAutoSolve()" id="stop-btn">⏹ Ferma</button>
+  </div>
+
+  <div class="stats">
+    <div>Mosse: <span id="moves">0</span></div>
+    <div>Tempo: <span id="timer">00:00</span></div>
+  </div>
+
+  <div id="status-msg"></div>
+
+  <div id="board-wrapper">
+    <div id="board"></div>
+  </div>
+
+  <div id="win-banner">
+    <h2>🎉 Puzzle Completato!</h2>
+    <p id="win-summary"></p>
+    <button onclick="initGame()" style="background: var(--success); color: #000; font-weight: bold; border: none;">🔄 Gioca Ancora</button>
+  </div>
+
+<script>
+  let size = 4;
+  let tiles = [];
+  let emptyIndex = 0;
+  let moves = 0;
+  let seconds = 0;
+  let timerInterval = null;
+  let gameStarted = false;
+  let isSolved = false;
+  let customImage = null;
+  let currentTheme = 'sunset';
+  let showNumbersOnImage = true;
+  let isSolving = false;
+  let solveAbort = false;
+  let usedSolver = false;
+  let hintIndex = -1;
+
+  function generateThemeImage(theme) {
+    if (theme === 'numbers') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 600;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+
+    if (theme === 'sunset') {
+      const sky = ctx.createLinearGradient(0, 0, 0, 360);
+      sky.addColorStop(0, '#192a56');
+      sky.addColorStop(0.5, '#e84118');
+      sky.addColorStop(1, '#fbc531');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 600, 360);
+
+      ctx.fillStyle = '#fff200';
+      ctx.beginPath();
+      ctx.arc(300, 290, 75, 0, Math.PI * 2);
+      ctx.fill();
+
+      const sea = ctx.createLinearGradient(0, 360, 0, 600);
+      sea.addColorStop(0, '#0097e6');
+      sea.addColorStop(1, '#192a56');
+      ctx.fillStyle = sea;
+      ctx.fillRect(0, 360, 600, 240);
+
+      ctx.fillStyle = 'rgba(255, 242, 0, 0.45)';
+      for (let y = 370; y < 590; y += 22) {
+        const w = 130 - (y - 370) * 0.35;
+        ctx.fillRect(300 - w / 2, y, w, 8);
+      }
+    } else if (theme === 'mountains') {
+      const sky = ctx.createLinearGradient(0, 0, 0, 400);
+      sky.addColorStop(0, '#273c75');
+      sky.addColorStop(1, '#487eb0');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 600, 600);
+
+      ctx.fillStyle = '#f5f6fa';
+      ctx.beginPath();
+      ctx.arc(480, 110, 42, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#353b48';
+      ctx.beginPath();
+      ctx.moveTo(0, 450); ctx.lineTo(180, 170); ctx.lineTo(380, 450);
+      ctx.fill();
+
+      ctx.fillStyle = '#2f3640';
+      ctx.beginPath();
+      ctx.moveTo(200, 450); ctx.lineTo(410, 130); ctx.lineTo(600, 450);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(180, 170); ctx.lineTo(135, 240); ctx.lineTo(180, 225); ctx.lineTo(225, 240);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(410, 130); ctx.lineTo(360, 210); ctx.lineTo(410, 195); ctx.lineTo(460, 210);
+      ctx.fill();
+
+      ctx.fillStyle = '#44bd32';
+      ctx.fillRect(0, 450, 600, 150);
+    } else if (theme === 'mosaic') {
+      const colors = ['#e84118', '#00a8ff', '#fbc531', '#4cd137', '#9c88ff', '#e1b12c'];
+      const step = 100;
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          ctx.fillStyle = colors[(r * 3 + c) % colors.length];
+          ctx.fillRect(c * step, r * step, step, step);
+          ctx.fillStyle = colors[(r + c * 2 + 1) % colors.length];
+          ctx.beginPath();
+          ctx.arc(c * step + 50, r * step + 50, 32, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    return canvas.toDataURL();
+  }
+
+  function changeTheme() {
+    currentTheme = document.getElementById('theme-select').value;
+    if (currentTheme !== 'custom') {
+      customImage = generateThemeImage(currentTheme);
+    }
+    document.getElementById('hint-btn').style.display = customImage ? 'inline-block' : 'none';
+    renderBoard();
+  }
+
+  function initGame() {
+    stopAutoSolve();
+    size = parseInt(document.getElementById('size-select').value, 10);
+    const total = size * size;
+    tiles = Array.from({ length: total }, (_, i) => i + 1);
+    tiles[total - 1] = 0;
+    emptyIndex = total - 1;
+
+    moves = 0;
+    seconds = 0;
+    gameStarted = false;
+    isSolved = false;
+    usedSolver = false;
+    hintIndex = -1;
+    clearInterval(timerInterval);
+
+    document.getElementById('board-wrapper').classList.remove('solved-state');
+    document.getElementById('win-banner').style.display = 'none';
+    setStatus('');
+
+    if (currentTheme !== 'custom') {
+      customImage = generateThemeImage(currentTheme);
+    }
+    document.getElementById('hint-btn').style.display = customImage ? 'inline-block' : 'none';
+
+    updateStats();
+    shuffleBoard();
+    renderBoard();
+  }
+
+  function shuffleBoard() {
+    const steps = size === 3 ? 60 : (size === 4 ? 140 : 220);
+    let lastMove = -1;
+    for (let i = 0; i < steps; i++) {
+      const neighbors = getNeighbors(emptyIndex, size).filter(n => n !== lastMove);
+      const next = neighbors[Math.floor(Math.random() * neighbors.length)];
+      lastMove = emptyIndex;
+      [tiles[emptyIndex], tiles[next]] = [tiles[next], tiles[emptyIndex]];
+      emptyIndex = next;
+    }
+  }
+
+  function getNeighbors(idx, s) {
+    const r = Math.floor(idx / s);
+    const c = idx % s;
+    const list = [];
+    if (r > 0) list.push(idx - s);
+    if (r < s - 1) list.push(idx + s);
+    if (c > 0) list.push(idx - 1);
+    if (c < s - 1) list.push(idx + 1);
+    return list;
+  }
+
+  function handleTileClick(idx) {
+    if (isSolving || isSolved) return;
+
+    const emptyR = Math.floor(emptyIndex / size);
+    const emptyC = emptyIndex % size;
+    const clickR = Math.floor(idx / size);
+    const clickC = idx % size;
+
+    if (emptyR !== clickR && emptyC !== clickC) return;
+
+    startTimerIfNeeded();
+    hintIndex = -1;
+
+    if (emptyR === clickR) {
+      const step = clickC > emptyC ? 1 : -1;
+      for (let c = emptyC; c !== clickC; c += step) {
+        const curr = emptyR * size + c;
+        const next = emptyR * size + (c + step);
+        [tiles[curr], tiles[next]] = [tiles[next], tiles[curr]];
+        moves++;
+      }
+      emptyIndex = idx;
+    } else {
+      const step = clickR > emptyR ? 1 : -1;
+      for (let r = emptyR; r !== clickR; r += step) {
+        const curr = r * size + emptyC;
+        const next = (r + step) * size + emptyC;
+        [tiles[curr], tiles[next]] = [tiles[next], tiles[curr]];
+        moves++;
+      }
+      emptyIndex = idx;
+    }
+
+    updateStats();
+    renderBoard();
+    checkWin();
+  }
+
+  function startTimerIfNeeded() {
+    if (!gameStarted) {
+      gameStarted = true;
+      timerInterval = setInterval(() => {
+        seconds++;
+        updateStats();
+      }, 1000);
+    }
+  }
+
+  function renderBoard() {
+    const board = document.getElementById('board');
+    const boardPx = board.clientWidth || 324;
+    const gap = isSolved ? 0 : 4;
+    const tileSize = (boardPx - gap * (size - 1)) / size;
+
+    let domTiles = {};
+    board.querySelectorAll('.tile').forEach(el => {
+      domTiles[el.dataset.val] = el;
+    });
+
+    const total = size * size;
+    const activeValues = new Set();
+
+    tiles.forEach((val, idx) => {
+      // Se il puzzle e' completato, mostra anche l'ultimo tassello (val === 0 -> total)
+      const displayVal = (val === 0 && isSolved) ? total : val;
+      if (displayVal === 0) return;
+
+      activeValues.add(String(displayVal));
+      let el = domTiles[displayVal];
+      if (!el) {
+        el = document.createElement('div');
+        el.dataset.val = displayVal;
+        board.appendChild(el);
+      }
+
+      const r = Math.floor(idx / size);
+      const c = idx % size;
+      el.style.width = `${tileSize}px`;
+      el.style.height = `${tileSize}px`;
+      el.style.left = `${c * (tileSize + gap)}px`;
+      el.style.top = `${r * (tileSize + gap)}px`;
+      el.style.fontSize = `${Math.max(15, Math.floor(tileSize * 0.36))}px`;
+
+      el.className = 'tile';
+      if (!isSolved && displayVal === idx + 1) el.classList.add('correct-pos');
+      if (!isSolved && idx === hintIndex) el.classList.add('hint-tile');
+
+      el.innerText = displayVal;
+      el.onclick = () => handleTileClick(idx);
+
+      if (customImage) {
+        el.classList.add('has-image');
+        if (showNumbersOnImage && !isSolved) el.classList.add('show-num');
+        const origR = Math.floor((displayVal - 1) / size);
+        const origC = (displayVal - 1) % size;
+        const posX = (origC / (size - 1)) * 100;
+        const posY = (origR / (size - 1)) * 100;
+        el.style.backgroundImage = `url(${customImage})`;
+        el.style.backgroundSize = `${size * 100}% ${size * 100}%`;
+        el.style.backgroundPosition = `${posX}% ${posY}%`;
+      } else {
+        el.style.backgroundImage = 'none';
+      }
+    });
+
+    Object.keys(domTiles).forEach(k => {
+      if (!activeValues.has(k)) domTiles[k].remove();
+    });
+  }
+
+  function handleImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      customImage = e.target.result;
+      currentTheme = 'custom';
+      const sel = document.getElementById('theme-select');
+      if (!sel.querySelector('option[value="custom"]')) {
+        const opt = document.createElement('option');
+        opt.value = 'custom';
+        opt.text = 'Tema: Foto Personale';
+        sel.appendChild(opt);
+      }
+      sel.value = 'custom';
+      initGame();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function toggleHints() {
+    showNumbersOnImage = !showNumbersOnImage;
+    document.getElementById('hint-btn').innerText = showNumbersOnImage ? '🔢 Numeri: ON' : '🔢 Numeri: OFF';
+    renderBoard();
+  }
+
+  function updateStats() {
+    document.getElementById('moves').innerText = moves;
+    const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const secs = String(seconds % 60).padStart(2, '0');
+    document.getElementById('timer').innerText = `${mins}:${secs}`;
+  }
+
+  function isBoardSolved(arr) {
+    for (let i = 0; i < arr.length - 1; i++) {
+      if (arr[i] !== i + 1) return false;
+    }
+    return true;
+  }
+
+  function checkWin() {
+    if (!isBoardSolved(tiles)) return false;
+    isSolved = true;
+    clearInterval(timerInterval);
+    setStatus('');
+
+    document.getElementById('board-wrapper').classList.add('solved-state');
+    renderBoard();
+
+    const timeText = document.getElementById('timer').innerText;
+    const modeNote = usedSolver ? ' (con Risolutore Automatico)' : '';
+    document.getElementById('win-summary').innerText = `Completato in ${moves} mosse e ${timeText}${modeNote}.`;
+    document.getElementById('win-banner').style.display = 'block';
+    return true;
+  }
+
+  function setStatus(msg) {
+    document.getElementById('status-msg').innerText = msg;
+  }
+
+  // --- MOTORE RISOLUTORE AUTOMATICO ---
+  function computeSolutionPath() {
+    if (isBoardSolved(tiles)) return [];
+    if (size === 3) return solveIDAStar(tiles, 3, 1.0);
+    if (size === 4) return solveIDAStar(tiles, 4, 1.45);
+    return solve5x5Layered(tiles);
+  }
+
+  function heuristic(arr, s) {
+    let dist = 0;
+    for (let i = 0; i < arr.length; i++) {
+      const val = arr[i];
+      if (val === 0) continue;
+      const tr = Math.floor((val - 1) / s);
+      const tc = (val - 1) % s;
+      const r = Math.floor(i / s);
+      const c = i % s;
+      dist += Math.abs(tr - r) + Math.abs(tc - c);
+    }
+    return dist;
+  }
+
+  function solveIDAStar(startArr, s, weight) {
+    const startZero = startArr.indexOf(0);
+    let threshold = heuristic(startArr, s) * weight;
+    const path = [];
+    const board = [...startArr];
+    let nodes = 0;
+    const maxNodes = 600000;
+
+    function search(zeroIdx, g, prevZero, bound) {
+      nodes++;
+      if (nodes > maxNodes) return 'ABORT';
+      const h = heuristic(board, s);
+      if (h === 0) return 'FOUND';
+      const f = g + h * weight;
+      if (f > bound) return f;
+
+      let minNext = Infinity;
+      const neighbors = getNeighbors(zeroIdx, s);
+      neighbors.sort((a, b) => {
+        const valA = board[a];
+        const valB = board[b];
+        const trA = Math.floor((valA - 1) / s), tcA = (valA - 1) % s;
+        const trB = Math.floor((valB - 1) / s), tcB = (valB - 1) % s;
+        const zr = Math.floor(zeroIdx / s), zc = zeroIdx % s;
+        return (Math.abs(trA - zr) + Math.abs(tcA - zc)) - (Math.abs(trB - zr) + Math.abs(tcB - zc));
+      });
+
+      for (const nextIdx of neighbors) {
+        if (nextIdx === prevZero) continue;
+        [board[zeroIdx], board[nextIdx]] = [board[nextIdx], board[zeroIdx]];
+        path.push(nextIdx);
+        const res = search(nextIdx, g + 1, zeroIdx, bound);
+        if (res === 'FOUND') return 'FOUND';
+        if (res === 'ABORT') return 'ABORT';
+        if (res < minNext) minNext = res;
+        path.pop();
+        [board[zeroIdx], board[nextIdx]] = [board[nextIdx], board[zeroIdx]];
+      }
+      return minNext;
+    }
+
+    while (true) {
+      nodes = 0;
+      const res = search(startZero, 0, -1, threshold);
+      if (res === 'FOUND') return path;
+      if (res === 'ABORT' || res === Infinity) return null;
+      threshold = res;
+    }
+  }
+
+  // Risolutore a strati per griglia 5x5 (riduce a 3x3 e risolve esattamente)
+  function solve5x5Layered(startArr) {
+    const s = 5;
+    const b = [...startArr];
+    const locked = new Set();
+    const movesOut = [];
+
+    function moveBlankTo(targetIdx, avoidSet) {
+      const startZ = b.indexOf(0);
+      if (startZ === targetIdx) return true;
+      const queue = [[startZ, []]];
+      const visited = new Set([startZ]);
+      while (queue.length > 0) {
+        const [curr, p] = queue.shift();
+        if (curr === targetIdx) {
+          for (const step of p) {
+            const z = b.indexOf(0);
+            [b[z], b[step]] = [b[step], b[z]];
+            movesOut.push(step);
+          }
+          return true;
+        }
+        for (const n of getNeighbors(curr, s)) {
+          if (!visited.has(n) && !locked.has(n) && !avoidSet.has(n)) {
+            visited.add(n);
+            queue.push([n, [...p, n]]);
+          }
+        }
+      }
+      return false;
+    }
+
+    function placeTile(tileVal, destIdx) {
+      let guard = 0;
+      while (b.indexOf(tileVal) !== destIdx && guard < 120) {
+        guard++;
+        const currIdx = b.indexOf(tileVal);
+        const cr = Math.floor(currIdx / s), cc = currIdx % s;
+        const dr = Math.floor(destIdx / s), dc = destIdx % s;
+        let nextStep = -1;
+        if (cc < dc && !locked.has(currIdx + 1)) nextStep = currIdx + 1;
+        else if (cc > dc && !locked.has(currIdx - 1)) nextStep = currIdx - 1;
+        else if (cr < dr && !locked.has(currIdx + s)) nextStep = currIdx + s;
+        else if (cr > dr && !locked.has(currIdx - s)) nextStep = currIdx - s;
+        else {
+          const freeN = getNeighbors(currIdx, s).filter(n => !locked.has(n));
+          nextStep = freeN[0];
+        }
+        const avoid = new Set([currIdx]);
+        if (!moveBlankTo(nextStep, avoid)) {
+          const alt = getNeighbors(currIdx, s).filter(n => !locked.has(n) && n !== nextStep);
+          if (alt.length > 0) moveBlankTo(alt[0], avoid);
+          continue;
+        }
+        const z = b.indexOf(0);
+        [b[z], b[currIdx]] = [b[currIdx], b[z]];
+        movesOut.push(currIdx);
+      }
+    }
+
+    function solvePairRow(v1, v2, d1, d2) {
+      if (b.indexOf(v1) === d1 && b.indexOf(v2) === d2) {
+        locked.add(d1); locked.add(d2);
+        return;
+      }
+      placeTile(v1, d2);
+      if (b.indexOf(v2) === d1) {
+        placeTile(v2, d2 + s);
+        placeTile(v1, d2);
+      }
+      placeTile(v2, d2 + s);
+      locked.add(d2); locked.add(d2 + s);
+      moveBlankTo(d1, new Set());
+      locked.delete(d2); locked.delete(d2 + s);
+      [b[d1], b[d2]] = [b[d2], b[d1]];
+      movesOut.push(d2);
+      [b[d2], b[d2 + s]] = [b[d2 + s], b[d2]];
+      movesOut.push(d2 + s);
+      locked.add(d1); locked.add(d2);
+    }
+
+    function solvePairCol(v1, v2, d1, d2) {
+      if (b.indexOf(v1) === d1 && b.indexOf(v2) === d2) {
+        locked.add(d1); locked.add(d2);
+        return;
+      }
+      placeTile(v1, d2);
+      if (b.indexOf(v2) === d1) {
+        placeTile(v2, d2 + 1);
+        placeTile(v1, d2);
+      }
+      placeTile(v2, d2 + 1);
+      locked.add(d2); locked.add(d2 + 1);
+      moveBlankTo(d1, new Set());
+      locked.delete(d2); locked.delete(d2 + 1);
+      [b[d1], b[d2]] = [b[d2], b[d1]];
+      movesOut.push(d2);
+      [b[d2], b[d2 + 1]] = [b[d2 + 1], b[d2]];
+      movesOut.push(d2 + 1);
+      locked.add(d1); locked.add(d2);
+    }
+
+    // Riga 0 (1, 2, 3, [4,5])
+    for (let c = 0; c < 3; c++) { placeTile(c + 1, c); locked.add(c); }
+    solvePairRow(4, 5, 3, 4);
+
+    // Colonna 0 (6, 11, [16,21])
+    for (let r = 1; r < 3; r++) { placeTile(r * 5 + 1, r * 5); locked.add(r * 5); }
+    solvePairCol(16, 21, 15, 20);
+
+    // Riga 1 (7, 8, [9,10])
+    for (let c = 1; c < 3; c++) { placeTile(5 + c + 1, 5 + c); locked.add(5 + c); }
+    solvePairRow(9, 10, 8, 9);
+
+    // Colonna 1 (12, [17,22])
+    placeTile(12, 11); locked.add(11);
+    solvePairCol(17, 22, 16, 21);
+
+    // Estrai la sotto-griglia 3x3 rimanente (righe 2..4, colonne 2..4)
+    const subIdx = [12, 13, 14, 17, 18, 19, 22, 23, 24];
+    const valMap = { 13: 1, 14: 2, 15: 3, 18: 4, 19: 5, 20: 6, 23: 7, 24: 8, 0: 0 };
+    const subBoard = subIdx.map(i => valMap[b[i]]);
+    const subPath = solveIDAStar(subBoard, 3, 1.0);
+    if (!subPath) return null;
+
+    for (const subMove of subPath) {
+      movesOut.push(subIdx[subMove]);
+    }
+    return movesOut;
+  }
+
+  function suggestMove() {
+    if (isSolving || isSolved) return;
+    setStatus('Calcolo suggerimento...');
+    setTimeout(() => {
+      const path = computeSolutionPath();
+      if (path && path.length > 0) {
+        hintIndex = path[0];
+        setStatus(`Sposta la tessera evidenziata (${path.length} mosse alla fine).`);
+        renderBoard();
+      } else {
+        setStatus('Impossibile calcolare ora, fai una mossa e riprova.');
+      }
+    }, 20);
+  }
+
+  function startAutoSolve() {
+    if (isSolving || isSolved) return;
+    setStatus('Calcolo soluzione in corso...');
+    setUIEnabled(false);
+
+    setTimeout(() => {
+      const path = computeSolutionPath();
+      if (!path) {
+        setStatus('Configurazione complessa: fai 2 mosse manuali e ripremi Risolvi.');
+        setUIEnabled(true);
+        return;
+      }
+
+      isSolving = true;
+      solveAbort = false;
+      usedSolver = true;
+      hintIndex = -1;
+      document.getElementById('solve-btn').style.display = 'none';
+      document.getElementById('stop-btn').style.display = 'inline-block';
+      startTimerIfNeeded();
+
+      let step = 0;
+      const delay = size === 5 ? 65 : (size === 4 ? 110 : 160);
+
+      function executeStep() {
+        if (solveAbort || step >= path.length) {
+          finishAutoSolve(solveAbort);
+          return;
+        }
+        const targetIdx = path[step];
+        [tiles[emptyIndex], tiles[targetIdx]] = [tiles[targetIdx], tiles[emptyIndex]];
+        emptyIndex = targetIdx;
+        moves++;
+        step++;
+        setStatus(`Risoluzione automatica: passo ${step} di ${path.length}...`);
+        updateStats();
+        renderBoard();
+        setTimeout(executeStep, delay);
+      }
+      executeStep();
+    }, 30);
+  }
+
+  function stopAutoSolve() {
+    solveAbort = true;
+  }
+
+  function finishAutoSolve(aborted) {
+    isSolving = false;
+    document.getElementById('solve-btn').style.display = 'inline-block';
+    document.getElementById('stop-btn').style.display = 'none';
+    setUIEnabled(true);
+    if (aborted) {
+      setStatus('Risoluzione interrotta.');
+    } else {
+      checkWin();
+    }
+  }
+
+  function setUIEnabled(enabled) {
+    ['size-select', 'theme-select', 'shuffle-btn', 'suggest-btn', 'solve-btn'].forEach(id => {
+      document.getElementById(id).disabled = !enabled;
+    });
+  }
+
+  window.addEventListener('resize', renderBoard);
+  window.addEventListener('DOMContentLoaded', initGame);
+  if (document.readyState !== 'loading') initGame();
+</script>
+</body>
+</html>

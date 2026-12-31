@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archivio Bollette con Ricevute e Grafici - Il Mio Sito</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .bollette-wrapper {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --paid: #15803d;
+            --paid-bg: #dcfce7;
+            --unpaid: #b45309;
+            --unpaid-bg: #fef3c7;
+            --overdue: #b91c1c;
+            --overdue-bg: #fee2e2;
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 30px 20px 55px;
+            flex: 1;
+        }
+        .bollette-wrapper * {
+            box-sizing: border-box;
+        }
+        .bollette-container {
+            max-width: 1140px;
+            margin: 0 auto;
+        }
+        .bollette-header {
+            background: var(--card);
+            padding: 22px 26px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .bollette-header h1 {
+            margin: 0;
+            font-size: 1.55rem;
+            color: var(--text);
+        }
+        .bollette-header p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+        .bollette-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .bollette-wrapper button, .bollette-wrapper .btn-file-label {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: background-color 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .bollette-wrapper button:hover, .bollette-wrapper .btn-file-label:hover {
+            background-color: var(--primary-hover);
+        }
+        .bollette-wrapper button.secondary, .bollette-wrapper .btn-file-label.secondary {
+            background-color: #fff;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .bollette-wrapper button.secondary:hover, .bollette-wrapper .btn-file-label.secondary:hover {
+            background-color: #f8fafc;
+        }
+        .bollette-wrapper button.danger {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+        .bollette-wrapper button.danger:hover {
+            background-color: #fecaca;
+        }
+
+        /* Banner Notifiche Backup */
+        .toast-banner {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+
+        /* KPI Summary */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .kpi-box {
+            background: var(--card);
+            padding: 18px 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border-left: 5px solid var(--primary);
+        }
+        .kpi-box.unpaid { border-left-color: #f59e0b; }
+        .kpi-box.overdue { border-left-color: #dc2626; }
+        .kpi-box.paid { border-left-color: #16a34a; }
+        .kpi-box span {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+        .kpi-box strong {
+            display: block;
+            font-size: 1.65rem;
+            margin-top: 5px;
+            color: var(--text);
+        }
+        .kpi-box small {
+            display: block;
+            margin-top: 3px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        /* Sezione Grafico Spese per Utenza */
+        .chart-card {
+            background: var(--card);
+            padding: 22px 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+        .chart-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .chart-header h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: var(--text);
+        }
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 24px;
+            align-items: center;
+        }
+        @media (max-width: 720px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .donut-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .bars-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .bar-item-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .bar-cat-name {
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .color-dot-legend {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .bar-cat-val {
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+        }
+        .bar-cat-val span {
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 0.82rem;
+            margin-left: 4px;
+        }
+        .bar-track {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        /* Layout principale */
+        .bollette-grid {
+            display: grid;
+            grid-template-columns: 345px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 920px) {
+            .bollette-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .b-card {
+            background: var(--card);
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+        .b-card h2 {
+            margin-top: 0;
+            font-size: 1.15rem;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+        .b-field {
+            margin-bottom: 13px;
+        }
+        .b-field label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+        .b-field input, .b-field select {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #fff;
+            color: var(--text);
+            font-family: inherit;
+        }
+        .b-field input:focus, .b-field select:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+        .b-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* Area Foto / Fotocamera */
+        .photo-upload-box {
+            border: 2px dashed #94a3b8;
+            border-radius: 10px;
+            padding: 12px;
+            background: #f8fafc;
+            text-align: center;
+        }
+        .photo-btns {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .photo-btn-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .photo-btn-label:hover {
+            background: #bae6fd;
+        }
+        .photo-preview-wrap {
+            margin-top: 10px;
+            display: none;
+            position: relative;
+        }
+        .photo-preview-wrap img {
+            max-width: 100%;
+            max-height: 170px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            object-fit: contain;
+            background: #fff;
+        }
+        .remove-photo-btn {
+            margin-top: 6px;
+            padding: 4px 10px !important;
+            font-size: 0.78rem !important;
+            background: #fee2e2 !important;
+            color: #b91c1c !important;
+        }
+
+        /* Filtri e Ricerca */
+        .filters-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .filter-tabs {
+            display: flex;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 8px;
+            gap: 4px;
+        }
+        .filter-tab {
+            background: transparent !important;
+            color: #475569 !important;
+            padding: 6px 12px !important;
+            font-size: 0.84rem !important;
+            border-radius: 6px !important;
+        }
+        .filter-tab.active {
+            background: #ffffff !important;
+            color: var(--primary) !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+        }
+        .search-input {
+            flex: 1;
+            min-width: 170px;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .cat-filter {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #fff;
+        }
+
+        /* Tabella Bollette */
+        .table-wrap {
+            overflow-x: auto;
+        }
+        .bollette-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .bollette-table th, .bollette-table td {
+            padding: 11px 9px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: middle;
+        }
+        .bollette-table th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+        }
+        .bollette-table .num {
+            text-align: right;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .badge-stato {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .badge-stato.pagata {
+            background: var(--paid-bg);
+            color: var(--paid);
+        }
+        .badge-stato.da-pagare {
+            background: var(--unpaid-bg);
+            color: var(--unpaid);
+        }
+        .badge-stato.scaduta {
+            background: var(--overdue-bg);
+            color: var(--overdue);
+        }
+        .thumb-btn {
+            background: #f1f5f9 !important;
+            border: 1px solid #cbd5e1 !important;
+            padding: 3px !important;
+            border-radius: 6px !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .thumb-btn img {
+            width: 38px;
+            height: 38px;
+            object-fit: cover;
+            border-radius: 4px;
+            display: block;
+        }
+        .no-photo-tag {
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+        .row-actions {
+            display: flex;
+            gap: 5px;
+            justify-content: flex-end;
+        }
+        .btn-icon {
+            padding: 5px 8px !important;
+            font-size: 0.8rem !important;
+        }
+        .btn-toggle-pay {
+            background-color: #e0f2fe !important;
+            color: #0369a1 !important;
+        }
+        .btn-toggle-pay:hover {
+            background-color: #bae6fd !important;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: var(--muted);
+        }
+        .note-text {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* Modale Visualizzazione Ricevuta */
+        .receipt-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .receipt-modal.open {
+            display: flex;
+        }
+        .receipt-modal-content {
+            background: #fff;
+            border-radius: 12px;
+            max-width: 720px;
+            width: 100%;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .receipt-modal-header {
+            padding: 14px 18px;
+            background: #1e293b;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .receipt-modal-header h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+        .receipt-modal-body {
+            padding: 16px;
+            overflow: auto;
+            text-align: center;
+            background: #0f172a;
+            flex: 1;
+        }
+        .receipt-modal-body img {
+            max-width: 100%;
+            max-height: 68vh;
+            border-radius: 6px;
+            object-fit: contain;
+        }
+        .receipt-modal-footer {
+            padding: 12px 18px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        @media print {
+            header, footer, .bollette-actions, .no-print, .row-actions {
+                display: none !important;
+            }
+            .bollette-grid {
+                grid-template-columns: 1fr;
+            }
+            .bollette-wrapper {
+                background: #fff;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">IlMioSito</div>
+            <button class="hamburger" aria-label="Apri menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="chi-siamo.html">Chi Siamo</a></li>
+                <li class="dropdown">
+                    <a href="servizi.html" class="dropbtn">Servizi ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="web-design.html">Web Design</a></li>
+                        <li><a href="sviluppo.html">Sviluppo</a></li>
+                        <li><a href="consulenza.html">Consulenza</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#" class="dropbtn">App &amp; Strumenti ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                        <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                        <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                        <li><a href="archivio-bollette.html">Archivio Bollette</a></li>
+                    </ul>
+                </li>
+                <li><a href="galleria.html">Galleria</a></li>
+                <li><a href="contatti.html">Contatti</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="bollette-wrapper">
+        <div class="bollette-container">
+            <div class="bollette-header">
+                <div>
+                    <h1>📁 Archivio Bollette &amp; Ricevute Foto</h1>
+                    <p>Registra le scadenze, scatta la foto del bollettino pagato, analizza le spese ed esegui backup .json</p>
+                </div>
+                <div class="bollette-actions">
+                    <button type="button" onclick="esportaBackupJSON()">💾 Backup (.json)</button>
+                    <label class="btn-file-label secondary" for="inputRestoreJSON">📂 Ripristina (.json)</label>
+                    <input type="file" id="inputRestoreJSON" accept=".json,application/json" style="display: none;" onchange="ripristinaBackupJSON(this)">
+                    <button type="button" class="secondary" onclick="esportaCSV()">Esporta CSV</button>
+                    <button type="button" class="secondary" onclick="window.print()">Stampa</button>
+                    <button type="button" class="danger" onclick="svuotaArchivio()">Svuota</button>
+                </div>
+            </div>
+
+            <div class="toast-banner" id="toastBanner"></div>
+
+            <!-- Riepilogo Totali -->
+            <div class="kpi-row">
+                <div class="kpi-box unpaid">
+                    <span>Totale Da Pagare</span>
+                    <strong id="kpiDaPagare">€ 0,00</strong>
+                    <small id="countDaPagare">0 bollette in sospeso</small>
+                </div>
+                <div class="kpi-box overdue">
+                    <span>Di cui Scadute</span>
+                    <strong id="kpiScadute">€ 0,00</strong>
+                    <small id="countScadute">0 bollette oltre scadenza</small>
+                </div>
+                <div class="kpi-box paid">
+                    <span>Totale Pagate</span>
+                    <strong id="kpiPagate">€ 0,00</strong>
+                    <small id="countPagate">0 bollette saldate</small>
+                </div>
+                <div class="kpi-box">
+                    <span>Totale Complessivo</span>
+                    <strong id="kpiTotale">€ 0,00</strong>
+                    <small id="countTotale">0 bollette registrate</small>
+                </div>
+            </div>
+
+            <!-- Grafico Ripartizione Spese per Utenza -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h2>📊 Ripartizione Spese per Utenza</h2>
+                    <div class="filter-tabs no-print">
+                        <button type="button" class="filter-tab active" onclick="impostaFiltroGrafico('tutte', this)">Tutte</button>
+                        <button type="button" class="filter-tab" onclick="impostaFiltroGrafico('pagate', this)">Solo Pagate</button>
+                        <button type="button" class="filter-tab" onclick="impostaFiltroGrafico('da-pagare', this)">Solo Da Pagare</button>
+                    </div>
+                </div>
+                <div id="chartContent"></div>
+            </div>
+
+            <div class="bollette-grid">
+                <!-- Modulo Inserimento / Modifica -->
+                <div class="b-card no-print">
+                    <h2 id="formTitle">Nuova Bolletta</h2>
+                    <form id="bollettaForm">
+                        <input type="hidden" id="editId" value="">
+
+                        <div class="b-field">
+                            <label for="categoria">Utenza / Categoria</label>
+                            <select id="categoria" required>
+                                <option value="⚡ Luce">⚡ Luce / Energia Elettrica</option>
+                                <option value="🔥 Gas">🔥 Gas / Riscaldamento</option>
+                                <option value="💧 Acqua">💧 Acqua / Servizio Idrico</option>
+                                <option value="🌐 Internet / Telefono">🌐 Internet / Telefono</option>
+                                <option value="🗑️ TARI / Rifiuti">🗑️ TARI / Rifiuti</option>
+                                <option value="🏢 Condominio">🏢 Condominio / Affitto</option>
+                                <option value="📄 Altro">📄 Altro</option>
+                            </select>
+                        </div>
+
+                        <div class="b-field">
+                            <label for="fornitore">Fornitore / Descrizione</label>
+                            <input type="text" id="fornitore" placeholder="Es. Enel Energia - Bimestre Nov/Dic" required>
+                        </div>
+
+                        <div class="b-row-2">
+                            <div class="b-field">
+                                <label for="importo">Importo (€)</label>
+                                <input type="number" id="importo" placeholder="Es. 85.50" step="0.01" min="0.01" required>
+                            </div>
+                            <div class="b-field">
+                                <label for="scadenza">Data Scadenza</label>
+                                <input type="date" id="scadenza" required>
+                            </div>
+                        </div>
+
+                        <div class="b-row-2">
+                            <div class="b-field">
+                                <label for="stato">Stato</label>
+                                <select id="stato" onchange="toggleDataPagamento()">
+                                    <option value="da-pagare" selected>Da pagare</option>
+                                    <option value="pagata">Pagata</option>
+                                </select>
+                            </div>
+                            <div class="b-field" id="dataPagamentoBox" style="display: none;">
+                                <label for="dataPagamento">Data Pagamento</label>
+                                <input type="date" id="dataPagamento">
+                            </div>
+                        </div>
+
+                        <div class="b-field">
+                            <label for="note">Note / Metodo (opzionale)</label>
+                            <input type="text" id="note" placeholder="Es. Addebito SDD, PagoPA, Posta...">
+                        </div>
+
+                        <!-- Sezione Fotocamera / Allega Ricevuta -->
+                        <div class="b-field">
+                            <label>Foto Bollettino / Ricevuta Pagamento</label>
+                            <div class="photo-upload-box">
+                                <div class="photo-btns">
+                                    <label class="photo-btn-label" for="inputCamera">
+                                        📷 Scatta Foto
+                                    </label>
+                                    <input type="file" id="inputCamera" accept="image/*" capture="environment" style="display: none;" onchange="gestisciImmagine(this)">
+
+                                    <label class="photo-btn-label" for="inputGallery">
+                                        🖼️ Scegli File
+                                    </label>
+                                    <input type="file" id="inputGallery" accept="image/*" style="display: none;" onchange="gestisciImmagine(this)">
+                                </div>
+
+                                <div class="photo-preview-wrap" id="photoPreviewWrap">
+                                    <img id="photoPreviewImg" src="" alt="Anteprima ricevuta">
+                                    <div>
+                                        <button type="button" class="remove-photo-btn" onclick="rimuoviFotoCorrente()">🗑️ Rimuovi foto</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 8px; margin-top: 12px;">
+                            <button type="submit" id="submitBtn" style="flex: 1;">+ Aggiungi Bolletta</button>
+                            <button type="button" class="secondary" id="cancelEditBtn" style="display: none;" onclick="annullaModifica()">Annulla</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Elenco e Filtri -->
+                <div class="b-card">
+                    <h2>Elenco Bollette</h2>
+
+                    <div class="filters-bar no-print">
+                        <div class="filter-tabs">
+                            <button type="button" class="filter-tab active" onclick="impostaFiltroStato('tutte', this)">Tutte</button>
+                            <button type="button" class="filter-tab" onclick="impostaFiltroStato('da-pagare', this)">Da Pagare</button>
+                            <button type="button" class="filter-tab" onclick="impostaFiltroStato('scadute', this)">Scadute</button>
+                            <button type="button" class="filter-tab" onclick="impostaFiltroStato('pagate', this)">Pagate</button>
+                        </div>
+
+                        <select id="filtroCategoria" class="cat-filter" onchange="renderTabella()">
+                            <option value="tutte">Tutte le utenze</option>
+                            <option value="⚡ Luce">⚡ Luce</option>
+                            <option value="🔥 Gas">🔥 Gas</option>
+                            <option value="💧 Acqua">💧 Acqua</option>
+                            <option value="🌐 Internet / Telefono">🌐 Internet / Telefono</option>
+                            <option value="🗑️ TARI / Rifiuti">🗑️ TARI</option>
+                            <option value="🏢 Condominio">🏢 Condominio</option>
+                            <option value="📄 Altro">📄 Altro</option>
+                        </select>
+
+                        <input type="text" id="ricercaInput" class="search-input" placeholder="🔍 Cerca fornitore o nota..." oninput="renderTabella()">
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="bollette-table">
+                            <thead>
+                                <tr>
+                                    <th>Utenza</th>
+                                    <th>Fornitore / Dettagli</th>
+                                    <th>Scadenza</th>
+                                    <th class="num">Importo</th>
+                                    <th>Stato</th>
+                                    <th>Ricevuta</th>
+                                    <th class="num no-print">Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bolletteBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modale per ingrandire e scaricare la foto del bollettino -->
+    <div class="receipt-modal" id="receiptModal" onclick="if(event.target === this) chiudiModaleRicevuta()">
+        <div class="receipt-modal-content">
+            <div class="receipt-modal-header">
+                <h3 id="modalReceiptTitle">Ricevuta Bollettino</h3>
+                <button type="button" class="secondary" style="padding: 5px 10px;" onclick="chiudiModaleRicevuta()">✕ Chiudi</button>
+            </div>
+            <div class="receipt-modal-body">
+                <img id="modalReceiptImg" src="" alt="Foto bollettino ingrandita">
+            </div>
+            <div class="receipt-modal-footer">
+                <button type="button" onclick="scaricaFotoModale()">⬇️ Scarica Foto</button>
+                <button type="button" class="secondary" onclick="chiudiModaleRicevuta()">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>IlMioSito</h3>
+                <p>Soluzioni digitali, strumenti tecnici interattivi e applicazioni web su misura.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigazione</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="chi-siamo.html">Chi Siamo</a></li>
+                    <li><a href="galleria.html">Galleria</a></li>
+                    <li><a href="contatti.html">Contatti</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>App &amp; Strumenti</h4>
+                <ul>
+                    <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                    <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                    <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                    <li><a href="archivio-bollette.html">Archivio Bollette</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contatti</h4>
+                <p>Email: info@ilmiosito.it</p>
+                <p>Tel: +39 02 1234 5678</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 IlMioSito. Tutti i diritti riservati.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        const DB_NAME = 'ArchivioBolletteDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'bollette';
+
+        const COLORI_UTENZE = {
+            '⚡ Luce': '#f59e0b',
+            '🔥 Gas': '#ef4444',
+            '💧 Acqua': '#0ea5e9',
+            '🌐 Internet / Telefono': '#6366f1',
+            '🗑️ TARI / Rifiuti': '#10b981',
+            '🏢 Condominio': '#8b5cf6',
+            '📄 Altro': '#64748b'
+        };
+
+        let db = null;
+        let bollette = [];
+        let filtroStato = 'tutte';
+        let filtroGrafico = 'tutte';
+        let fotoCorrenteBase64 = '';
+        let fotoModaleCorrente = { dataUrl: '', filename: 'ricevuta-bollettino.jpg' };
+
+        function mostraNotifica(testo) {
+            const banner = document.getElementById('toastBanner');
+            banner.textContent = testo;
+            banner.style.display = 'block';
+            setTimeout(() => {
+                banner.style.display = 'none';
+            }, 5000);
+        }
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+                    if (!database.objectStoreNames.contains(STORE_NAME)) {
+                        database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = (e) => {
+                    db = e.target.result;
+                    resolve(db);
+                };
+                request.onerror = (e) => reject(e);
+            });
+        }
+
+        function caricaTutteDaDB() {
+            return new Promise((resolve) => {
+                if (!db) { resolve([]); return; }
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => resolve([]);
+            });
+        }
+
+        function salvaElementoInDB(item) {
+            return new Promise((resolve) => {
+                if (!db) { resolve(); return; }
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(item);
+                tx.oncomplete = () => resolve();
+            });
+        }
+
+        function eliminaElementoDaDB(id) {
+            return new Promise((resolve) => {
+                if (!db) { resolve(); return; }
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).delete(id);
+                tx.oncomplete = () => resolve();
+            });
+        }
+
+        function svuotaDB() {
+            return new Promise((resolve) => {
+                if (!db) { resolve(); return; }
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).clear();
+                tx.oncomplete = () => resolve();
+            });
+        }
+
+        function esportaBackupJSON() {
+            if (bollette.length === 0) {
+                alert('Nessuna bolletta presente da salvare nel backup.');
+                return;
+            }
+            const oggi = new Date().toISOString().split('T')[0];
+            const fotoCount = bollette.filter(b => b.foto).length;
+            const payload = {
+                app: 'ArchivioBollette',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                records: bollette
+            };
+
+            const jsonStr = JSON.stringify(payload, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-bollette-${oggi}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            mostraNotifica(`✅ Backup completato: salvate ${bollette.length} bollette e ${fotoCount} ricevute fotografiche.`);
+        }
+
+        function ripristinaBackupJSON(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const records = Array.isArray(parsed) ? parsed : (parsed.records || []);
+
+                    if (!Array.isArray(records) || records.length === 0) {
+                        alert('Il file selezionato non contiene bollette valide.');
+                        input.value = '';
+                        return;
+                    }
+
+                    const sostituisci = confirm(
+                        `Trovate ${records.length} bollette nel backup.\n\n` +
+                        `Premi OK per SOSTITUIRE completamente l'archivio attuale.\n` +
+                        `Premi ANNULLA per UNIRE le bollette del backup a quelle già presenti.`
+                    );
+
+                    if (sostituisci) {
+                        await svuotaDB();
+                        bollette = [];
+                    }
+
+                    let fotoImportate = 0;
+                    for (const item of records) {
+                        if (!item.fornitore || !item.importo) continue;
+                        const cleanRecord = {
+                            id: item.id || ('b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                            categoria: item.categoria || '📄 Altro',
+                            fornitore: String(item.fornitore),
+                            importo: parseFloat(item.importo) || 0,
+                            scadenza: item.scadenza || new Date().toISOString().split('T')[0],
+                            stato: item.stato === 'pagata' ? 'pagata' : 'da-pagare',
+                            dataPagamento: item.dataPagamento || '',
+                            note: item.note || '',
+                            foto: item.foto || ''
+                        };
+                        if (cleanRecord.foto) fotoImportate++;
+                        await salvaElementoInDB(cleanRecord);
+                    }
+
+                    bollette = await caricaTutteDaDB();
+                    renderTabella();
+                    mostraNotifica(`✅ Ripristino completato: importate ${records.length} bollette e ${fotoImportate} foto.`);
+                } catch (err) {
+                    alert('Errore durante la lettura del file di backup JSON. Assicurati che il file sia integro.');
+                } finally {
+                    input.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function gestisciImmagine(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 1100;
+                    let w = img.width;
+                    let h = img.height;
+
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    fotoCorrenteBase64 = canvas.toDataURL('image/jpeg', 0.78);
+                    mostraAnteprimaFoto(fotoCorrenteBase64);
+
+                    const statoSelect = document.getElementById('stato');
+                    if (statoSelect.value === 'da-pagare') {
+                        statoSelect.value = 'pagata';
+                        toggleDataPagamento();
+                    }
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function mostraAnteprimaFoto(dataUrl) {
+            const wrap = document.getElementById('photoPreviewWrap');
+            const img = document.getElementById('photoPreviewImg');
+            if (dataUrl) {
+                img.src = dataUrl;
+                wrap.style.display = 'block';
+            } else {
+                img.src = '';
+                wrap.style.display = 'none';
+            }
+        }
+
+        function rimuoviFotoCorrente() {
+            fotoCorrenteBase64 = '';
+            document.getElementById('inputCamera').value = '';
+            document.getElementById('inputGallery').value = '';
+            mostraAnteprimaFoto('');
+        }
+
+        function apriRicevuta(id) {
+            const b = bollette.find(item => item.id === id);
+            if (!b || !b.foto) return;
+
+            const titolo = `${b.categoria} - ${b.fornitore} (${formatEuro(b.importo)})`;
+            const nomePulito = b.fornitore.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            fotoModaleCorrente = {
+                dataUrl: b.foto,
+                filename: `ricevuta-${nomePulito || 'bollettino'}.jpg`
+            };
+
+            document.getElementById('modalReceiptTitle').textContent = titolo;
+            document.getElementById('modalReceiptImg').src = b.foto;
+            document.getElementById('receiptModal').classList.add('open');
+        }
+
+        function chiudiModaleRicevuta() {
+            document.getElementById('receiptModal').classList.remove('open');
+        }
+
+        function scaricaFotoModale() {
+            if (!fotoModaleCorrente.dataUrl) return;
+            const a = document.createElement('a');
+            a.href = fotoModaleCorrente.dataUrl;
+            a.download = fotoModaleCorrente.filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function formatEuro(val) {
+            return '€ ' + Number(val).toFixed(2).replace('.', ',');
+        }
+
+        function formatDataIt(isoDate) {
+            if (!isoDate) return '-';
+            const parti = isoDate.split('-');
+            if (parti.length !== 3) return isoDate;
+            return `${parti[2]}/${parti[1]}/${parti[0]}`;
+        }
+
+        function isScaduta(b) {
+            if (b.stato === 'pagata' || !b.scadenza) return false;
+            const oggiStr = new Date().toISOString().split('T')[0];
+            return b.scadenza < oggiStr;
+        }
+
+        function toggleDataPagamento() {
+            const stato = document.getElementById('stato').value;
+            const box = document.getElementById('dataPagamentoBox');
+            const inputData = document.getElementById('dataPagamento');
+            if (stato === 'pagata') {
+                box.style.display = 'block';
+                if (!inputData.value) {
+                    inputData.value = new Date().toISOString().split('T')[0];
+                }
+            } else {
+                box.style.display = 'none';
+                inputData.value = '';
+            }
+        }
+
+        function impostaFiltroStato(nuovoFiltro, btn) {
+            filtroStato = nuovoFiltro;
+            btn.parentElement.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            renderTabella();
+        }
+
+        function impostaFiltroGrafico(nuovoFiltro, btn) {
+            filtroGrafico = nuovoFiltro;
+            btn.parentElement.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            renderGrafico();
+        }
+
+        function aggiornaKPI() {
+            let totDaPagare = 0, cntDaPagare = 0;
+            let totScadute = 0, cntScadute = 0;
+            let totPagate = 0, cntPagate = 0;
+            let totGenerale = 0;
+
+            bollette.forEach(b => {
+                const imp = parseFloat(b.importo) || 0;
+                totGenerale += imp;
+                if (b.stato === 'pagata') {
+                    totPagate += imp;
+                    cntPagate++;
+                } else {
+                    totDaPagare += imp;
+                    cntDaPagare++;
+                    if (isScaduta(b)) {
+                        totScadute += imp;
+                        cntScadute++;
+                    }
+                }
+            });
+
+            document.getElementById('kpiDaPagare').textContent = formatEuro(totDaPagare);
+            document.getElementById('countDaPagare').textContent = `${cntDaPagare} bollett${cntDaPagare === 1 ? 'a' : 'e'} in sospeso`;
+
+            document.getElementById('kpiScadute').textContent = formatEuro(totScadute);
+            document.getElementById('countScadute').textContent = `${cntScadute} bollett${cntScadute === 1 ? 'a' : 'e'} oltre scadenza`;
+
+            document.getElementById('kpiPagate').textContent = formatEuro(totPagate);
+            document.getElementById('countPagate').textContent = `${cntPagate} bollett${cntPagate === 1 ? 'a' : 'e'} saldat${cntPagate === 1 ? 'a' : 'e'}`;
+
+            document.getElementById('kpiTotale').textContent = formatEuro(totGenerale);
+            document.getElementById('countTotale').textContent = `${bollette.length} bollett${bollette.length === 1 ? 'a' : 'e'} registrat${bollette.length === 1 ? 'a' : 'e'}`;
+        }
+
+        function renderGrafico() {
+            const container = document.getElementById('chartContent');
+            const filtrate = bollette.filter(b => {
+                if (filtroGrafico === 'pagate') return b.stato === 'pagata';
+                if (filtroGrafico === 'da-pagare') return b.stato !== 'pagata';
+                return true;
+            });
+
+            if (filtrate.length === 0) {
+                container.innerHTML = `<div class="empty-state" style="padding: 20px;">Nessun dato disponibile per il filtro selezionato.</div>`;
+                return;
+            }
+
+            const totaliPerCat = {};
+            let totaleComplessivo = 0;
+
+            filtrate.forEach(b => {
+                const imp = parseFloat(b.importo) || 0;
+                const cat = b.categoria || '📄 Altro';
+                totaliPerCat[cat] = (totaliPerCat[cat] || 0) + imp;
+                totaleComplessivo += imp;
+            });
+
+            if (totaleComplessivo <= 0) {
+                container.innerHTML = `<div class="empty-state" style="padding: 20px;">Totale pari a € 0,00.</div>`;
+                return;
+            }
+
+            const categorieOrdinate = Object.keys(totaliPerCat)
+                .map(cat => ({
+                    categoria: cat,
+                    valore: totaliPerCat[cat],
+                    percentuale: (totaliPerCat[cat] / totaleComplessivo) * 100,
+                    colore: COLORI_UTENZE[cat] || '#0284c7'
+                }))
+                .sort((a, b) => b.valore - a.valore);
+
+            // Costruzione grafico a ciambella SVG
+            const size = 210;
+            const cx = size / 2;
+            const cy = size / 2;
+            const radius = 78;
+            const strokeWidth = 28;
+            const circumference = 2 * Math.PI * radius;
+
+            let offset = 0;
+            let circlesSvg = '';
+
+            categorieOrdinate.forEach(item => {
+                const dashLen = (item.percentuale / 100) * circumference;
+                const gapLen = circumference - dashLen;
+                circlesSvg += `
+                    <circle cx="${cx}" cy="${cy}" r="${radius}"
+                        fill="transparent"
+                        stroke="${item.colore}"
+                        stroke-width="${strokeWidth}"
+                        stroke-dasharray="${dashLen.toFixed(2)} ${gapLen.toFixed(2)}"
+                        stroke-dashoffset="${(-offset).toFixed(2)}"
+                        transform="rotate(-90 ${cx} ${cy})" />
+                `;
+                offset += dashLen;
+            });
+
+            const donutSvg = `
+                <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+                    <circle cx="${cx}" cy="${cy}" r="${radius}" fill="transparent" stroke="#f1f5f9" stroke-width="${strokeWidth}" />
+                    ${circlesSvg}
+                    <text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">TOTALE</text>
+                    <text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">${formatEuro(totaleComplessivo)}</text>
+                </svg>
+            `;
+
+            const barsHtml = categorieOrdinate.map(item => `
+                <div class="bar-item">
+                    <div class="bar-item-header">
+                        <span class="bar-cat-name">
+                            <span class="color-dot-legend" style="background-color: ${item.colore};"></span>
+                            ${item.categoria}
+                        </span>
+                        <span class="bar-cat-val">${formatEuro(item.valore)} <span>(${item.percentuale.toFixed(1)}%)</span></span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: ${item.percentuale.toFixed(1)}%; background-color: ${item.colore};"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="chart-grid">
+                    <div class="donut-wrap">${donutSvg}</div>
+                    <div class="bars-list">${barsHtml}</div>
+                </div>
+            `;
+        }
+
+        function renderTabella() {
+            aggiornaKPI();
+            renderGrafico();
+            const tbody = document.getElementById('bolletteBody');
+            const catSel = document.getElementById('filtroCategoria').value;
+            const query = document.getElementById('ricercaInput').value.trim().toLowerCase();
+
+            const ordinate = bollette.slice().sort((a, b) => (a.scadenza || '').localeCompare(b.scadenza || ''));
+
+            const filtrate = ordinate.filter(b => {
+                if (filtroStato === 'pagate' && b.stato !== 'pagata') return false;
+                if (filtroStato === 'da-pagare' && b.stato !== 'da-pagare') return false;
+                if (filtroStato === 'scadute' && !isScaduta(b)) return false;
+
+                if (catSel !== 'tutte' && b.categoria !== catSel) return false;
+
+                if (query) {
+                    const testo = `${b.fornitore} ${b.note || ''} ${b.categoria}`.toLowerCase();
+                    if (!testo.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (filtrate.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Nessuna bolletta trovata con i filtri selezionati.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtrate.map(b => {
+                const scaduta = isScaduta(b);
+                let badgeHtml = '';
+                if (b.stato === 'pagata') {
+                    badgeHtml = `<span class="badge-stato pagata">✅ Pagata${b.dataPagamento ? ' (' + formatDataIt(b.dataPagamento) + ')' : ''}</span>`;
+                } else if (scaduta) {
+                    badgeHtml = `<span class="badge-stato scaduta">⚠️ Scaduta</span>`;
+                } else {
+                    badgeHtml = `<span class="badge-stato da-pagare">⏳ Da pagare</span>`;
+                }
+
+                const ricevutaHtml = b.foto
+                    ? `<button type="button" class="thumb-btn" onclick="apriRicevuta('${b.id}')" title="Clicca per ingrandire la foto"><img src="${b.foto}" alt="Ricevuta"></button>`
+                    : `<span class="no-photo-tag">Nessuna</span>`;
+
+                const toggleLabel = b.stato === 'pagata' ? 'Segna da pagare' : 'Segna pagata';
+
+                return `
+                    <tr>
+                        <td><strong>${b.categoria}</strong></td>
+                        <td>
+                            ${b.fornitore}
+                            ${b.note ? `<span class="note-text">${b.note}</span>` : ''}
+                        </td>
+                        <td>${formatDataIt(b.scadenza)}</td>
+                        <td class="num">${formatEuro(b.importo)}</td>
+                        <td>${badgeHtml}</td>
+                        <td>${ricevutaHtml}</td>
+                        <td class="num no-print">
+                            <div class="row-actions">
+                                <button type="button" class="btn-icon btn-toggle-pay" onclick="cambiaStato('${b.id}')" title="${toggleLabel}">
+                                    ${b.stato === 'pagata' ? '↩️' : '✔️'}
+                                </button>
+                                <button type="button" class="btn-icon secondary" onclick="modificaBolletta('${b.id}')" title="Modifica / Aggiungi foto">✏️</button>
+                                <button type="button" class="btn-icon danger" onclick="eliminaBolletta('${b.id}')" title="Elimina">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('bollettaForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editId').value;
+            const categoria = document.getElementById('categoria').value;
+            const fornitore = document.getElementById('fornitore').value.trim();
+            const importo = parseFloat(document.getElementById('importo').value);
+            const scadenza = document.getElementById('scadenza').value;
+            const stato = document.getElementById('stato').value;
+            const dataPagamento = stato === 'pagata' ? document.getElementById('dataPagamento').value : '';
+            const note = document.getElementById('note').value.trim();
+
+            if (!fornitore || isNaN(importo) || importo <= 0 || !scadenza) return;
+
+            const record = {
+                id: editId || ('b-' + Date.now()),
+                categoria,
+                fornitore,
+                importo,
+                scadenza,
+                stato,
+                dataPagamento,
+                note,
+                foto: fotoCorrenteBase64
+            };
+
+            await salvaElementoInDB(record);
+
+            if (editId) {
+                const idx = bollette.findIndex(item => item.id === editId);
+                if (idx !== -1) bollette[idx] = record;
+                annullaModifica();
+            } else {
+                bollette.push(record);
+                this.reset();
+                rimuoviFotoCorrente();
+                document.getElementById('scadenza').value = new Date().toISOString().split('T')[0];
+                toggleDataPagamento();
+            }
+
+            renderTabella();
+        });
+
+        async function cambiaStato(id) {
+            const b = bollette.find(item => item.id === id);
+            if (!b) return;
+            if (b.stato === 'pagata') {
+                b.stato = 'da-pagare';
+                b.dataPagamento = '';
+            } else {
+                b.stato = 'pagata';
+                b.dataPagamento = new Date().toISOString().split('T')[0];
+            }
+            await salvaElementoInDB(b);
+            renderTabella();
+        }
+
+        function modificaBolletta(id) {
+            const b = bollette.find(item => item.id === id);
+            if (!b) return;
+            document.getElementById('editId').value = b.id;
+            document.getElementById('categoria').value = b.categoria;
+            document.getElementById('fornitore').value = b.fornitore;
+            document.getElementById('importo').value = b.importo;
+            document.getElementById('scadenza').value = b.scadenza;
+            document.getElementById('stato').value = b.stato;
+            document.getElementById('dataPagamento').value = b.dataPagamento || '';
+            document.getElementById('note').value = b.note || '';
+            fotoCorrenteBase64 = b.foto || '';
+            mostraAnteprimaFoto(fotoCorrenteBase64);
+            toggleDataPagamento();
+
+            document.getElementById('formTitle').textContent = 'Modifica Bolletta / Allega Foto';
+            document.getElementById('submitBtn').textContent = 'Salva Modifiche';
+            document.getElementById('cancelEditBtn').style.display = 'inline-block';
+            document.getElementById('fornitore').focus();
+        }
+
+        function annullaModifica() {
+            document.getElementById('editId').value = '';
+            document.getElementById('bollettaForm').reset();
+            rimuoviFotoCorrente();
+            document.getElementById('scadenza').value = new Date().toISOString().split('T')[0];
+            toggleDataPagamento();
+            document.getElementById('formTitle').textContent = 'Nuova Bolletta';
+            document.getElementById('submitBtn').textContent = '+ Aggiungi Bolletta';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+        }
+
+        async function eliminaBolletta(id) {
+            if (!confirm('Vuoi eliminare definitivamente questa bolletta e la sua ricevuta dall\'archivio?')) return;
+            await eliminaElementoDaDB(id);
+            bollette = bollette.filter(item => item.id !== id);
+            renderTabella();
+        }
+
+        async function svuotaArchivio() {
+            if (bollette.length === 0) return;
+            if (!confirm('Sei sicuro di voler cancellare tutte le bollette e le foto salvate?')) return;
+            await svuotaDB();
+            bollette = [];
+            renderTabella();
+        }
+
+        function esportaCSV() {
+            if (bollette.length === 0) {
+                alert('Nessuna bolletta da esportare.');
+                return;
+            }
+            let csv = 'Categoria;Fornitore;Importo (EUR);Scadenza;Stato;Data Pagamento;Foto Allegata;Note\n';
+            bollette.forEach(b => {
+                const statoLabel = b.stato === 'pagata' ? 'Pagata' : (isScaduta(b) ? 'Scaduta' : 'Da pagare');
+                const impStr = Number(b.importo).toFixed(2).replace('.', ',');
+                const haFoto = b.foto ? 'Sì' : 'No';
+                csv += `"${b.categoria}";"${b.fornitore}";"${impStr}";"${formatDataIt(b.scadenza)}";"${statoLabel}";"${formatDataIt(b.dataPagamento)}";"${haFoto}";"${b.note || ''}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'archivio-bollette.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') chiudiModaleRicevuta();
+        });
+
+        // Avvio iniziale con IndexedDB
+        (async function avvia() {
+            document.getElementById('scadenza').value = new Date().toISOString().split('T')[0];
+            await initDB();
+            bollette = await caricaTutteDaDB();
+
+            if (bollette.length === 0) {
+                const oggi = new Date();
+                const tra10Giorni = new Date(oggi);
+                tra10Giorni.setDate(oggi.getDate() + 10);
+                const scorsaSettimana = new Date(oggi);
+                scorsaSettimana.setDate(oggi.getDate() - 5);
+
+                const demoRecords = [
+                    {
+                        id: 'demo-1',
+                        categoria: '⚡ Luce',
+                        fornitore: 'Servizio Elettrico - Bimestre corrente',
+                        importo: 94.50,
+                        scadenza: tra10Giorni.toISOString().split('T')[0],
+                        stato: 'da-pagare',
+                        dataPagamento: '',
+                        note: 'Usa 📷 Scatta Foto per allegare la ricevuta dopo il pagamento',
+                        foto: ''
+                    },
+                    {
+                        id: 'demo-2',
+                        categoria: '🌐 Internet / Telefono',
+                        fornitore: 'Fibra Casa - Mensilità',
+                        importo: 29.90,
+                        scadenza: scorsaSettimana.toISOString().split('T')[0],
+                        stato: 'pagata',
+                        dataPagamento: scorsaSettimana.toISOString().split('T')[0],
+                        note: 'Addebito diretto su conto',
+                        foto: ''
+                    }
+                ];
+                for (const r of demoRecords) {
+                    await salvaElementoInDB(r);
+                    bollette.push(r);
+                }
+            }
+
+            renderTabella();
+        })();
+    </script>
+
+</body>
+</html>

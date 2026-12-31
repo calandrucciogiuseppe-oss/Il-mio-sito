@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Album Fotografico - Il Mio Sito</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .album-wrapper {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 30px 20px 60px;
+            flex: 1;
+        }
+        .album-wrapper * {
+            box-sizing: border-box;
+        }
+        .album-container {
+            max-width: 1160px;
+            margin: 0 auto;
+        }
+        .album-header {
+            background: var(--card);
+            padding: 22px 26px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .album-header h1 {
+            margin: 0;
+            font-size: 1.55rem;
+            color: var(--text);
+        }
+        .album-header p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+        .album-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .album-wrapper button, .album-btn-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: background-color 0.15s;
+            text-decoration: none;
+        }
+        .album-wrapper button:hover, .album-btn-label:hover {
+            background-color: var(--primary-hover);
+        }
+        .album-wrapper button.secondary, .album-btn-label.secondary {
+            background-color: #fff;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .album-wrapper button.secondary:hover, .album-btn-label.secondary:hover {
+            background-color: #f8fafc;
+        }
+        .album-wrapper button.danger {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+        .album-wrapper button.danger:hover {
+            background-color: #fecaca;
+        }
+
+        /* Pannello Aggiungi Foto */
+        .upload-panel {
+            background: var(--card);
+            padding: 20px 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+            display: none;
+        }
+        .upload-panel.open {
+            display: block;
+        }
+        .upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+        .u-field label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+        .u-field input, .u-field select {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.92rem;
+            background: #fff;
+            color: var(--text);
+        }
+        .drop-zone {
+            border: 2px dashed #94a3b8;
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+            background: #f8fafc;
+            margin-top: 14px;
+            transition: all 0.2s;
+        }
+        .drop-zone.dragover {
+            border-color: var(--primary);
+            background: #e0f2fe;
+        }
+
+        /* Barra Filtri & Statistiche */
+        .toolbar {
+            background: var(--card);
+            padding: 14px 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .album-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .album-tab {
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+            padding: 7px 14px !important;
+            border-radius: 20px !important;
+            font-size: 0.85rem !important;
+        }
+        .album-tab.active {
+            background: var(--primary) !important;
+            color: #fff !important;
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-box input {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            min-width: 200px;
+        }
+        .photo-counter {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        /* Griglia Fotografica */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+            gap: 18px;
+        }
+        .photo-card {
+            background: var(--card);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+        .photo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 22px rgba(0,0,0,0.1);
+        }
+        .photo-thumb-wrap {
+            position: relative;
+            width: 100%;
+            height: 210px;
+            background: #e2e8f0;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .photo-thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+        .photo-card:hover .photo-thumb-wrap img {
+            transform: scale(1.05);
+        }
+        .fav-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.92) !important;
+            color: #64748b !important;
+            width: 34px;
+            height: 34px;
+            padding: 0 !important;
+            border-radius: 50% !important;
+            font-size: 1.05rem !important;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+            z-index: 2;
+        }
+        .fav-badge.is-fav {
+            color: #e11d48 !important;
+        }
+        .album-pill {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(15, 23, 42, 0.78);
+            color: #fff;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 12px;
+        }
+        .photo-info {
+            padding: 14px 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .photo-title {
+            margin: 0 0 4px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .photo-meta {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .photo-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid #f1f5f9;
+            gap: 6px;
+        }
+        .mini-act {
+            padding: 5px 9px !important;
+            font-size: 0.78rem !important;
+        }
+        .empty-album {
+            grid-column: 1 / -1;
+            background: var(--card);
+            border-radius: 12px;
+            padding: 50px 20px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        /* Lightbox a schermo intero con frecce */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.94);
+            z-index: 1200;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px 20px;
+            color: #fff;
+        }
+        .lightbox.open {
+            display: flex;
+        }
+        .lb-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .lb-title-area h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+        .lb-title-area span {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        .lb-controls {
+            display: flex;
+            gap: 8px;
+        }
+        .lb-center {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+        .lb-center img {
+            max-width: 82%;
+            max-height: 75vh;
+            margin: 0 auto;
+            border-radius: 8px;
+            object-fit: contain;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .lb-nav {
+            background: rgba(255,255,255,0.15) !important;
+            color: #fff !important;
+            width: 46px;
+            height: 46px;
+            border-radius: 50% !important;
+            font-size: 1.3rem !important;
+            padding: 0 !important;
+            flex-shrink: 0;
+        }
+        .lb-nav:hover {
+            background: rgba(255,255,255,0.3) !important;
+        }
+        .lb-bottom {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">IlMioSito</div>
+            <button class="hamburger" aria-label="Apri menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="chi-siamo.html">Chi Siamo</a></li>
+                <li class="dropdown">
+                    <a href="servizi.html" class="dropbtn">Servizi ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="web-design.html">Web Design</a></li>
+                        <li><a href="sviluppo.html">Sviluppo</a></li>
+                        <li><a href="consulenza.html">Consulenza</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#" class="dropbtn">App &amp; Strumenti ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                        <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                        <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                        <li><a href="archivio-bollette.html">Archivio Bollette</a></li>
+                        <li><a href="album-fotografico.html">Album Fotografico</a></li>
+                    </ul>
+                </li>
+                <li><a href="galleria.html">Galleria</a></li>
+                <li><a href="contatti.html">Contatti</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="album-wrapper">
+        <div class="album-container">
+            <div class="album-header">
+                <div>
+                    <h1>📸 Album Fotografico Personale</h1>
+                    <p>Organizza le tue foto in album, scatta con la fotocamera, aggiungi didascalie e guarda la presentazione</p>
+                </div>
+                <div class="album-actions">
+                    <button type="button" onclick="toggleUploadPanel()">➕ Aggiungi / Scatta Foto</button>
+                    <button type="button" class="secondary" onclick="avviaPresentazione()">▶️ Presentazione</button>
+                    <button type="button" class="secondary" onclick="esportaBackupAlbum()">💾 Backup (.json)</button>
+                    <label class="album-btn-label secondary" for="importBackupInput">📂 Ripristina</label>
+                    <input type="file" id="importBackupInput" accept=".json" style="display:none;" onchange="importaBackupAlbum(this)">
+                </div>
+            </div>
+
+            <!-- Pannello Aggiunta / Scatto Foto -->
+            <div class="upload-panel open" id="uploadPanel">
+                <div class="upload-grid">
+                    <div class="u-field">
+                        <label for="albumSelect">Album di destinazione</label>
+                        <select id="albumSelect">
+                            <option value="🏖️ Vacanze">🏖️ Vacanze</option>
+                            <option value="👨‍👩‍👧‍👦 Famiglia">👨‍👩‍👧‍👦 Famiglia</option>
+                            <option value="🏗️ Lavori & Progetti">🏗️ Lavori &amp; Progetti</option>
+                            <option value="🎉 Eventi">🎉 Eventi</option>
+                            <option value="📷 Ricordi Vari" selected>📷 Ricordi Vari</option>
+                        </select>
+                    </div>
+                    <div class="u-field">
+                        <label for="photoTitleInput">Titolo / Didascalia (opzionale)</label>
+                        <input type="text" id="photoTitleInput" placeholder="Es. Tramonto sul mare">
+                    </div>
+                    <div class="u-field">
+                        <label for="photoDateInput">Data scatto</label>
+                        <input type="date" id="photoDateInput">
+                    </div>
+                </div>
+
+                <div class="drop-zone" id="dropZone">
+                    <p style="margin: 0 0 12px; color: #475569; font-weight: 500;">
+                        Trascina qui una o più foto oppure usa i pulsanti qui sotto:
+                    </p>
+                    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                        <label class="album-btn-label" for="cameraInput">📷 Scatta con Fotocamera</label>
+                        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="caricaFileFoto(this.files)">
+
+                        <label class="album-btn-label secondary" for="multiFileInput">🖼️ Scegli più Foto dal dispositivo</label>
+                        <input type="file" id="multiFileInput" accept="image/*" multiple style="display:none;" onchange="caricaFileFoto(this.files)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra Filtri Album e Ricerca -->
+            <div class="toolbar">
+                <div class="album-tabs" id="albumTabs">
+                    <button type="button" class="album-tab active" onclick="selezionaAlbum('tutti', this)">Tutte</button>
+                    <button type="button" class="album-tab" onclick="selezionaAlbum('preferiti', this)">❤️ Preferiti</button>
+                    <button type="button" class="album-tab" onclick="selezionaAlbum('🏖️ Vacanze', this)">🏖️ Vacanze</button>
+                    <button type="button" class="album-tab" onclick="selezionaAlbum('👨‍👩‍👧‍👦 Famiglia', this)">👨‍👩‍👧‍👦 Famiglia</button>
+                    <button type="button" class="album-tab" onclick="selezionaAlbum('🏗️ Lavori & Progetti', this)">🏗️ Lavori</button>
+                    <button type="button" class="album-tab" onclick="selezionaAlbum('🎉 Eventi', this)">🎉 Eventi</button>
+                    <button type="button" class="album-tab" onclick="selezionaAlbum('📷 Ricordi Vari', this)">📷 Ricordi</button>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchPhotoInput" placeholder="🔍 Cerca titolo..." oninput="renderAlbum()">
+                    <span class="photo-counter" id="photoCounter">0 foto</span>
+                </div>
+            </div>
+
+            <!-- Griglia Foto -->
+            <div class="photo-grid" id="photoGrid"></div>
+        </div>
+    </main>
+
+    <!-- Lightbox a schermo intero -->
+    <div class="lightbox" id="albumLightbox" onclick="if(event.target === this) chiudiLightbox()">
+        <div class="lb-top">
+            <div class="lb-title-area">
+                <h3 id="lbTitle">Titolo Foto</h3>
+                <span id="lbMeta">Album • Data</span>
+            </div>
+            <div class="lb-controls">
+                <button type="button" class="secondary" id="lbSlideBtn" onclick="toggleSlideshow()">▶️ Avvia Slide</button>
+                <button type="button" onclick="scaricaFotoLightbox()">⬇️ Scarica</button>
+                <button type="button" class="secondary" onclick="chiudiLightbox()">✕ Chiudi</button>
+            </div>
+        </div>
+        <div class="lb-center">
+            <button type="button" class="lb-nav" onclick="navigaLightbox(-1)" aria-label="Foto precedente">❮</button>
+            <img id="lbImg" src="" alt="Foto ingrandita">
+            <button type="button" class="lb-nav" onclick="navigaLightbox(1)" aria-label="Foto successiva">❯</button>
+        </div>
+        <div class="lb-bottom" id="lbCounter">1 / 1</div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>IlMioSito</h3>
+                <p>Soluzioni digitali, strumenti tecnici interattivi e applicazioni web su misura.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigazione</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="chi-siamo.html">Chi Siamo</a></li>
+                    <li><a href="galleria.html">Galleria</a></li>
+                    <li><a href="contatti.html">Contatti</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>App &amp; Strumenti</h4>
+                <ul>
+                    <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                    <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                    <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                    <li><a href="archivio-bollette.html">Archivio Bollette</a></li>
+                    <li><a href="album-fotografico.html">Album Fotografico</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contatti</h4>
+                <p>Email: info@ilmiosito.it</p>
+                <p>Tel: +39 02 1234 5678</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 IlMioSito. Tutti i diritti riservati.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        const ALBUM_DB_NAME = 'AlbumFotograficoDB';
+        const ALBUM_DB_VER = 1;
+        const ALBUM_STORE = 'foto';
+
+        let albumDb = null;
+        let tutteLeFoto = [];
+        let fotoFiltrate = [];
+        let filtroAlbumCorrente = 'tutti';
+        let indiceLightbox = 0;
+        let timerSlideshow = null;
+
+        function initAlbumDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(ALBUM_DB_NAME, ALBUM_DB_VER);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(ALBUM_STORE)) {
+                        db.createObjectStore(ALBUM_STORE, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = (e) => {
+                    albumDb = e.target.result;
+                    resolve(albumDb);
+                };
+                req.onerror = (e) => reject(e);
+            });
+        }
+
+        function leggiFotoDB() {
+            return new Promise((resolve) => {
+                if (!albumDb) { resolve([]); return; }
+                const tx = albumDb.transaction(ALBUM_STORE, 'readonly');
+                const req = tx.objectStore(ALBUM_STORE).getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => resolve([]);
+            });
+        }
+
+        function salvaFotoDB(item) {
+            return new Promise((resolve) => {
+                if (!albumDb) { resolve(); return; }
+                const tx = albumDb.transaction(ALBUM_STORE, 'readwrite');
+                tx.objectStore(ALBUM_STORE).put(item);
+                tx.oncomplete = () => resolve();
+            });
+        }
+
+        function eliminaFotoDB(id) {
+            return new Promise((resolve) => {
+                if (!albumDb) { resolve(); return; }
+                const tx = albumDb.transaction(ALBUM_STORE, 'readwrite');
+                tx.objectStore(ALBUM_STORE).delete(id);
+                tx.oncomplete = () => resolve();
+            });
+        }
+
+        function creaFotoDemoSVG(titolo, colore1, colore2, icona) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="550" viewBox="0 0 800 550">
+                <defs>
+                    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="${colore1}"/>
+                        <stop offset="100%" stop-color="${colore2}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="800" height="550" fill="url(#g)"/>
+                <text x="400" y="250" font-size="110" text-anchor="middle">${icona}</text>
+                <text x="400" y="350" font-family="sans-serif" font-size="34" font-weight="bold" fill="#ffffff" text-anchor="middle">${titolo}</text>
+                <text x="400" y="395" font-family="sans-serif" font-size="20" fill="rgba(255,255,255,0.85)" text-anchor="middle">Foto segnaposto - Aggiungi i tuoi scatti</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        function comprimiImmagine(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxDim = 1400;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.82));
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function caricaFileFoto(fileList) {
+            if (!fileList || fileList.length === 0) return;
+            const album = document.getElementById('albumSelect').value;
+            const titoloBase = document.getElementById('photoTitleInput').value.trim();
+            const dataScatto = document.getElementById('photoDateInput').value || new Date().toISOString().split('T')[0];
+
+            const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const dataUrl = await comprimiImmagine(file);
+                const nomePulito = file.name.replace(/\.[^/.]+$/, '');
+                const titolo = titoloBase
+                    ? (files.length > 1 ? `${titoloBase} (${i + 1})` : titoloBase)
+                    : nomePulito;
+
+                const nuovaFoto = {
+                    id: 'ph-' + Date.now() + '-' + i,
+                    titolo: titolo,
+                    album: album,
+                    data: dataScatto,
+                    preferito: false,
+                    dataUrl: dataUrl
+                };
+                await salvaFotoDB(nuovaFoto);
+                tutteLeFoto.unshift(nuovaFoto);
+            }
+
+            document.getElementById('photoTitleInput').value = '';
+            document.getElementById('cameraInput').value = '';
+            document.getElementById('multiFileInput').value = '';
+            renderAlbum();
+        }
+
+        function toggleUploadPanel() {
+            document.getElementById('uploadPanel').classList.toggle('open');
+        }
+
+        function selezionaAlbum(albumName, btn) {
+            filtroAlbumCorrente = albumName;
+            document.querySelectorAll('.album-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderAlbum();
+        }
+
+        function formatDataIt(iso) {
+            if (!iso) return '';
+            const p = iso.split('-');
+            return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+        }
+
+        function renderAlbum() {
+            const grid = document.getElementById('photoGrid');
+            const query = document.getElementById('searchPhotoInput').value.trim().toLowerCase();
+
+            fotoFiltrate = tutteLeFoto.filter(f => {
+                if (filtroAlbumCorrente === 'preferiti' && !f.preferito) return false;
+                if (filtroAlbumCorrente !== 'tutti' && filtroAlbumCorrente !== 'preferiti' && f.album !== filtroAlbumCorrente) return false;
+                if (query && !`${f.titolo} ${f.album}`.toLowerCase().includes(query)) return false;
+                return true;
+            });
+
+            document.getElementById('photoCounter').textContent = `${fotoFiltrate.length} fot${fotoFiltrate.length === 1 ? 'o' : 'o'}`;
+
+            if (fotoFiltrate.length === 0) {
+                grid.innerHTML = `<div class="empty-album">
+                    <h3>Nessuna foto in questa sezione</h3>
+                    <p>Clicca su <strong>➕ Aggiungi / Scatta Foto</strong> in alto per inserire i tuoi scatti.</p>
+                </div>`;
+                return;
+            }
+
+            grid.innerHTML = fotoFiltrate.map((f, idx) => `
+                <article class="photo-card">
+                    <div class="photo-thumb-wrap" onclick="apriLightbox(${idx})">
+                        <img src="${f.dataUrl}" alt="${f.titolo}" loading="lazy">
+                        <button type="button" class="fav-badge ${f.preferito ? 'is-fav' : ''}" onclick="event.stopPropagation(); togglePreferito('${f.id}')" title="Aggiungi ai preferiti">
+                            ${f.preferito ? '❤️' : '🤍'}
+                        </button>
+                        <span class="album-pill">${f.album}</span>
+                    </div>
+                    <div class="photo-info">
+                        <div>
+                            <h3 class="photo-title">${f.titolo}</h3>
+                            <div class="photo-meta">📅 ${formatDataIt(f.data)}</div>
+                        </div>
+                        <div class="photo-card-footer">
+                            <button type="button" class="secondary mini-act" onclick="rinominaFoto('${f.id}')">✏️ Titolo</button>
+                            <button type="button" class="secondary mini-act" onclick="apriLightbox(${idx})">🔍 Apri</button>
+                            <button type="button" class="danger mini-act" onclick="eliminaFoto('${f.id}')">🗑️</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        async function togglePreferito(id) {
+            const f = tutteLeFoto.find(item => item.id === id);
+            if (!f) return;
+            f.preferito = !f.preferito;
+            await salvaFotoDB(f);
+            renderAlbum();
+        }
+
+        async function rinominaFoto(id) {
+            const f = tutteLeFoto.find(item => item.id === id);
+            if (!f) return;
+            const nuovo = prompt('Inserisci il nuovo titolo per la foto:', f.titolo);
+            if (nuovo !== null && nuovo.trim() !== '') {
+                f.titolo = nuovo.trim();
+                await salvaFotoDB(f);
+                renderAlbum();
+            }
+        }
+
+        async function eliminaFoto(id) {
+            if (!confirm('Vuoi eliminare definitivamente questa foto dall\'album?')) return;
+            await eliminaFotoDB(id);
+            tutteLeFoto = tutteLeFoto.filter(item => item.id !== id);
+            renderAlbum();
+        }
+
+        /* Lightbox e Presentazione */
+        function apriLightbox(idx) {
+            if (fotoFiltrate.length === 0) return;
+            indiceLightbox = idx;
+            aggiornaLightbox();
+            document.getElementById('albumLightbox').classList.add('open');
+        }
+
+        function chiudiLightbox() {
+            fermaSlideshow();
+            document.getElementById('albumLightbox').classList.remove('open');
+        }
+
+        function aggiornaLightbox() {
+            const f = fotoFiltrate[indiceLightbox];
+            if (!f) return;
+            document.getElementById('lbImg').src = f.dataUrl;
+            document.getElementById('lbTitle').textContent = f.titolo;
+            document.getElementById('lbMeta').textContent = `${f.album} • ${formatDataIt(f.data)}`;
+            document.getElementById('lbCounter').textContent = `${indiceLightbox + 1} di ${fotoFiltrate.length}`;
+        }
+
+        function navigaLightbox(delta) {
+            if (fotoFiltrate.length === 0) return;
+            indiceLightbox = (indiceLightbox + delta + fotoFiltrate.length) % fotoFiltrate.length;
+            aggiornaLightbox();
+        }
+
+        function avviaPresentazione() {
+            if (fotoFiltrate.length === 0) {
+                alert('Aggiungi almeno una foto per avviare la presentazione.');
+                return;
+            }
+            apriLightbox(0);
+            toggleSlideshow(true);
+        }
+
+        function toggleSlideshow(forceStart = false) {
+            const btn = document.getElementById('lbSlideBtn');
+            if (timerSlideshow && !forceStart) {
+                fermaSlideshow();
+            } else {
+                fermaSlideshow();
+                btn.textContent = '⏸️ Pausa Slide';
+                timerSlideshow = setInterval(() => {
+                    navigaLightbox(1);
+                }, 3000);
+            }
+        }
+
+        function fermaSlideshow() {
+            if (timerSlideshow) {
+                clearInterval(timerSlideshow);
+                timerSlideshow = null;
+            }
+            document.getElementById('lbSlideBtn').textContent = '▶️ Avvia Slide';
+        }
+
+        function scaricaFotoLightbox() {
+            const f = fotoFiltrate[indiceLightbox];
+            if (!f) return;
+            const a = document.createElement('a');
+            a.href = f.dataUrl;
+            const slug = f.titolo.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            a.download = `${slug || 'foto-album'}.jpg`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        /* Backup e Ripristino JSON */
+        function esportaBackupAlbum() {
+            if (tutteLeFoto.length === 0) {
+                alert('Nessuna foto da esportare nel backup.');
+                return;
+            }
+            const payload = {
+                app: 'AlbumFotografico',
+                dataExport: new Date().toISOString(),
+                foto: tutteLeFoto
+            };
+            const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-album-foto-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function importaBackupAlbum(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const lista = Array.isArray(parsed) ? parsed : (parsed.foto || []);
+                    if (lista.length === 0) {
+                        alert('Il file di backup non contiene foto valide.');
+                        return;
+                    }
+                    for (const item of lista) {
+                        if (item.id && item.dataUrl) {
+                            await salvaFotoDB(item);
+                        }
+                    }
+                    tutteLeFoto = await leggiFotoDB();
+                    renderAlbum();
+                    alert(`Ripristino completato: ${lista.length} foto caricate nell'album!`);
+                } catch (err) {
+                    alert('Errore durante la lettura del file di backup.');
+                }
+                input.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // Drag & Drop nell'area caricamento
+        const dropZone = document.getElementById('dropZone');
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            caricaFileFoto(e.dataTransfer.files);
+        });
+
+        // Navigazione da tastiera nel Lightbox
+        document.addEventListener('keydown', (e) => {
+            const lb = document.getElementById('albumLightbox');
+            if (!lb.classList.contains('open')) return;
+            if (e.key === 'Escape') chiudiLightbox();
+            if (e.key === 'ArrowRight') navigaLightbox(1);
+            if (e.key === 'ArrowLeft') navigaLightbox(-1);
+        });
+
+        // Avvio iniziale
+        (async function avviaAlbum() {
+            const oggi = new Date().toISOString().split('T')[0];
+            document.getElementById('photoDateInput').value = oggi;
+            await initAlbumDB();
+            tutteLeFoto = await leggiFotoDB();
+
+            if (tutteLeFoto.length === 0) {
+                const demoItems = [
+                    {
+                        id: 'demo-alb-1',
+                        titolo: 'Tramonto sul Mare',
+                        album: '🏖️ Vacanze',
+                        data: oggi,
+                        preferito: true,
+                        dataUrl: creaFotoDemoSVG('Tramonto sul Mare', '#0284c7', '#f59e0b', '🌅')
+                    },
+                    {
+                        id: 'demo-alb-2',
+                        titolo: 'Progetto Completato',
+                        album: '🏗️ Lavori & Progetti',
+                        data: oggi,
+                        preferito: false,
+                        dataUrl: creaFotoDemoSVG('Progetto Completato', '#1e293b', '#10b981', '🏗️')
+                    },
+                    {
+                        id: 'demo-alb-3',
+                        titolo: 'Festa in Famiglia',
+                        album: '👨‍👩‍👧‍👦 Famiglia',
+                        data: oggi,
+                        preferito: true,
+                        dataUrl: creaFotoDemoSVG('Festa in Famiglia', '#7c3aed', '#ec4899', '🎉')
+                    }
+                ];
+                for (const d of demoItems) {
+                    await salvaFotoDB(d);
+                }
+                tutteLeFoto = demoItems;
+            }
+
+            renderAlbum();
+        })();
+    </script>
+
+</body>
+</html>

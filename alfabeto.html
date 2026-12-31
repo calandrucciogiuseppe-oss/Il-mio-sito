@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alfabeto Facile - Il Mio Sito</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .alfabeto-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 15px 50px;
+            background-color: #eef6fc;
+            flex: 1;
+        }
+        .alfabeto-app {
+            width: 100%;
+            max-width: 500px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .alfabeto-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+        .alfabeto-header h1 {
+            margin: 0;
+            font-size: 19px;
+            color: #fff;
+        }
+        .alfabeto-header-right {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .alfabeto-app .stars {
+            font-size: 16px;
+            font-weight: bold;
+            background: rgba(0,0,0,0.22);
+            padding: 4px 11px;
+            border-radius: 20px;
+        }
+        .alfabeto-app .extra-toggle {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.5);
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 5px 9px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        .alfabeto-app .extra-toggle.active {
+            background: #f1c40f;
+            color: #2c3e50;
+            border-color: #f1c40f;
+        }
+
+        .alfabeto-app .tabs {
+            display: flex;
+            gap: 6px;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+        .alfabeto-app .tab-btn {
+            flex: 1;
+            padding: 11px 4px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            background: #d6eaf8;
+            color: #2471a3;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .alfabeto-app .tab-btn.active {
+            background: #2471a3;
+            color: #fff;
+            box-shadow: 0 4px 8px rgba(36, 113, 163, 0.3);
+        }
+
+        .alfabeto-app .panel {
+            display: none;
+            width: 100%;
+            background: #fff;
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+            flex-direction: column;
+            align-items: center;
+            color: #2c3e50;
+        }
+        .alfabeto-app .panel.active {
+            display: flex;
+        }
+
+        /* ESPLORA */
+        .alfabeto-app .flashcard {
+            width: 100%;
+            background: #fffdf2;
+            border: 3px solid #f1c40f;
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: transform 0.15s;
+            position: relative;
+        }
+        .alfabeto-app .flashcard:active {
+            transform: scale(0.97);
+        }
+        .alfabeto-app .big-letter {
+            font-size: 58px;
+            font-weight: bold;
+            color: #e67e22;
+            line-height: 1;
+        }
+        .alfabeto-app .big-emoji {
+            font-size: 64px;
+            margin: 6px 0;
+        }
+        .alfabeto-app .word-label {
+            font-size: 25px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .alfabeto-app .word-label span {
+            color: #e74c3c;
+            text-decoration: underline;
+        }
+        .alfabeto-app .card-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .alfabeto-app .mini-btn {
+            background: #fef5e7;
+            border: 1px solid #f39c12;
+            color: #d35400;
+            padding: 5px 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .alfabeto-app .letters-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 7px;
+            width: 100%;
+        }
+        .alfabeto-app .letter-btn {
+            padding: 12px 0;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 11px;
+            background: #ecf0f1;
+            color: #2c3e50;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #bdc3c7;
+            position: relative;
+        }
+        .alfabeto-app .letter-btn:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+        .alfabeto-app .letter-btn.vowel {
+            background: #fadbd8;
+            color: #c0392b;
+            box-shadow: 0 3px 0 #e6b0aa;
+        }
+        .alfabeto-app .letter-btn.foreign {
+            background: #e8daef;
+            color: #6c3483;
+            box-shadow: 0 3px 0 #d2b4de;
+        }
+        .alfabeto-app .letter-btn.selected {
+            background: #f1c40f;
+            color: #000;
+            box-shadow: 0 3px 0 #d4ac0d;
+        }
+        .alfabeto-app .letter-btn.mastered::after {
+            content: "✓";
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            font-size: 11px;
+            color: #27ae60;
+        }
+
+        /* QUIZ */
+        .alfabeto-app .quiz-mode-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            width: 100%;
+        }
+        .alfabeto-app .qmode-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 10px;
+            border: 2px solid #2ecc71;
+            background: #fff;
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .alfabeto-app .qmode-btn.active {
+            background: #2ecc71;
+            color: #fff;
+        }
+        .alfabeto-app .quiz-prompt {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin: 4px 0 12px;
+            color: #34495e;
+        }
+        .alfabeto-app .quiz-visual {
+            font-size: 64px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .alfabeto-app .audio-btn {
+            background: #2ecc71;
+            color: #fff;
+            border: none;
+            padding: 12px 22px;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 0 #27ae60;
+        }
+        .alfabeto-app .audio-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        .alfabeto-app .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+        }
+        .alfabeto-app .quiz-card {
+            padding: 20px 10px;
+            font-size: 42px;
+            font-weight: bold;
+            border: 3px solid #dfe6e9;
+            border-radius: 16px;
+            background: #f8f9fa;
+            color: #2d3436;
+            cursor: pointer;
+        }
+        .alfabeto-app .quiz-card.correct {
+            background: #d4efdf;
+            border-color: #2ecc71;
+            color: #1e8449;
+        }
+        .alfabeto-app .quiz-card.wrong {
+            background: #fadbd8;
+            border-color: #e74c3c;
+            color: #922b21;
+        }
+        .alfabeto-app .feedback-msg {
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 28px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        /* DISEGNA */
+        .alfabeto-app .draw-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 10px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .alfabeto-app select, .alfabeto-app .action-btn {
+            padding: 9px 12px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 10px;
+            border: 2px solid #3498db;
+            background: #fff;
+            color: #2980b9;
+            cursor: pointer;
+        }
+        .alfabeto-app .action-btn {
+            background: #e74c3c;
+            color: #fff;
+            border-color: #c0392b;
+        }
+        .alfabeto-app .color-dots {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .alfabeto-app .color-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+            cursor: pointer;
+        }
+        .alfabeto-app .color-dot.active {
+            transform: scale(1.2);
+            border-color: #2c3e50;
+        }
+        .alfabeto-app canvas {
+            border: 3px dashed #3498db;
+            border-radius: 16px;
+            background: #fafafa;
+            touch-action: none;
+            max-width: 100%;
+        }
+
+        /* BACHECA PREMI */
+        .alfabeto-app .trophy-summary {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #2c3e50;
+            text-align: center;
+        }
+        .alfabeto-app .trophy-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+        .alfabeto-app .trophy-item {
+            background: #f8f9f9;
+            border: 2px solid #e5e7e9;
+            border-radius: 12px;
+            padding: 8px 4px;
+            text-align: center;
+            opacity: 0.45;
+        }
+        .alfabeto-app .trophy-item.unlocked {
+            background: #fef9e7;
+            border-color: #f1c40f;
+            opacity: 1;
+            box-shadow: 0 3px 6px rgba(241, 196, 15, 0.25);
+        }
+        .alfabeto-app .trophy-emoji {
+            font-size: 28px;
+        }
+        .alfabeto-app .trophy-letter {
+            font-size: 16px;
+            font-weight: bold;
+            color: #d35400;
+        }
+        .alfabeto-app .reset-progress {
+            margin-top: 15px;
+            background: none;
+            border: 1px solid #bdc3c7;
+            color: #7f8c8d;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">IlMioSito</div>
+            <button class="hamburger" aria-label="Apri menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="chi-siamo.html">Chi Siamo</a></li>
+                <li class="dropdown">
+                    <a href="servizi.html" class="dropbtn">Servizi ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="web-design.html">Web Design</a></li>
+                        <li><a href="sviluppo.html">Sviluppo</a></li>
+                        <li><a href="consulenza.html">Consulenza</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#" class="dropbtn">App &amp; Strumenti ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                        <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                        <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                    </ul>
+                </li>
+                <li><a href="galleria.html">Galleria</a></li>
+                <li><a href="contatti.html">Contatti</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="alfabeto-wrapper">
+        <div class="alfabeto-app">
+            <div class="alfabeto-header">
+                <h1>🔤 Alfabeto Facile</h1>
+                <div class="alfabeto-header-right">
+                    <button type="button" class="extra-toggle" id="foreign-btn" onclick="toggleForeign()">+ J K W X Y</button>
+                    <div class="stars">⭐ <span id="star-count">0</span></div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button type="button" class="tab-btn active" onclick="switchTab('esplora', this)">📖 Esplora</button>
+                <button type="button" class="tab-btn" onclick="switchTab('quiz', this)">🎯 Gioca</button>
+                <button type="button" class="tab-btn" onclick="switchTab('disegna', this)">✏️ Scrivi</button>
+                <button type="button" class="tab-btn" onclick="switchTab('premi', this)">🏆 Premi</button>
+            </div>
+
+            <!-- ESPLORA -->
+            <div id="panel-esplora" class="panel active">
+                <div class="flashcard" onclick="speakCurrent()">
+                    <div class="big-letter" id="card-letter">A a</div>
+                    <div class="big-emoji" id="card-emoji">🐝</div>
+                    <div class="word-label" id="card-word"><span>A</span>PE</div>
+                    <div class="card-actions">
+                        <button type="button" class="mini-btn" onclick="event.stopPropagation(); speakCurrent();">🔊 Ascolta</button>
+                        <button type="button" class="mini-btn" onclick="event.stopPropagation(); nextWordExample();">🔄 Altra Parola</button>
+                    </div>
+                </div>
+                <div class="letters-grid" id="letters-grid"></div>
+            </div>
+
+            <!-- QUIZ -->
+            <div id="panel-quiz" class="panel">
+                <div class="quiz-mode-bar">
+                    <button type="button" class="qmode-btn active" id="qm-audio" onclick="setQuizMode('audio')">🔊 Ascolta Lettera</button>
+                    <button type="button" class="qmode-btn" id="qm-image" onclick="setQuizMode('image')">🖼️ Trova Iniziale</button>
+                </div>
+                <div class="quiz-prompt" id="quiz-prompt">Ascolta e tocca la lettera giusta!</div>
+                <div class="quiz-visual" id="quiz-visual">🐝</div>
+                <button type="button" class="audio-btn" onclick="repeatQuizAudio()">🔊 Ripeti Voce</button>
+                <div class="quiz-options" id="quiz-options"></div>
+                <div class="feedback-msg" id="quiz-feedback"></div>
+            </div>
+
+            <!-- DISEGNA -->
+            <div id="panel-disegna" class="panel">
+                <div class="draw-controls">
+                    <select id="draw-select" onchange="clearCanvas()"></select>
+                    <button type="button" class="action-btn" onclick="clearCanvas()">🗑️ Pulisci</button>
+                </div>
+                <div class="color-dots">
+                    <div class="color-dot active" style="background:#2980b9;" onclick="setBrushColor('#2980b9', this)"></div>
+                    <div class="color-dot" style="background:#e74c3c;" onclick="setBrushColor('#e74c3c', this)"></div>
+                    <div class="color-dot" style="background:#27ae60;" onclick="setBrushColor('#27ae60', this)"></div>
+                    <div class="color-dot" style="background:#8e44ad;" onclick="setBrushColor('#8e44ad', this)"></div>
+                    <div class="color-dot" style="background:#e67e22;" onclick="setBrushColor('#e67e22', this)"></div>
+                </div>
+                <canvas id="draw-canvas" width="280" height="280"></canvas>
+                <div style="font-size:13px; color:#7f8c8d; margin-top:8px;">Segui la traccia con il dito!</div>
+            </div>
+
+            <!-- PREMI -->
+            <div id="panel-premi" class="panel">
+                <div class="trophy-summary" id="trophy-summary">Lettere imparate: 0 / 21</div>
+                <div class="trophy-grid" id="trophy-grid"></div>
+                <button type="button" class="reset-progress" onclick="resetProgress()">Azzera progressi</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>IlMioSito</h3>
+                <p>Soluzioni digitali, strumenti tecnici interattivi e applicazioni web su misura.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigazione</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="chi-siamo.html">Chi Siamo</a></li>
+                    <li><a href="galleria.html">Galleria</a></li>
+                    <li><a href="contatti.html">Contatti</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>App &amp; Strumenti</h4>
+                <ul>
+                    <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                    <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                    <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contatti</h4>
+                <p>Email: info@ilmiosito.it</p>
+                <p>Tel: +39 02 1234 5678</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 IlMioSito. Tutti i diritti riservati.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    var BASE_ALPHABET = [
+        { l: 'A', type: 'vowel', words: [{w: 'APE', e: '🐝'}, {w: 'ALBERO', e: '🌳'}, {w: 'AEREO', e: '✈️'}] },
+        { l: 'B', type: 'cons', words: [{w: 'BALENA', e: '🐋'}, {w: 'BANANA', e: '🍌'}, {w: 'BARCA', e: '⛵'}] },
+        { l: 'C', type: 'cons', words: [{w: 'CANE', e: '🐶'}, {w: 'CASA', e: '🏠'}, {w: 'CAVALLO', e: '🐴'}] },
+        { l: 'D', type: 'cons', words: [{w: 'DELFINO', e: '🐬'}, {w: 'DADO', e: '🎲'}, {w: 'DRAGO', e: '🐉'}] },
+        { l: 'E', type: 'vowel', words: [{w: 'ELEFANTE', e: '🐘'}, {w: 'ELICOTTERO', e: '🚁'}, {w: 'ERBA', e: '🌱'}] },
+        { l: 'F', type: 'cons', words: [{w: 'FIORE', e: '🌸'}, {w: 'FARFALLA', e: '🦋'}, {w: 'FRAGOLA', e: '🍓'}] },
+        { l: 'G', type: 'cons', words: [{w: 'GATTO', e: '🐱'}, {w: 'GELATO', e: '🍦'}, {w: 'GIRAFFA', e: '🦒'}] },
+        { l: 'H', type: 'cons', words: [{w: 'HOTEL', e: '🏨'}, {w: 'HAMBURGER', e: '🍔'}] },
+        { l: 'I', type: 'vowel', words: [{w: 'ISOLA', e: '🏝️'}, {w: 'IGLOO', e: '🧊'}, {w: 'INSETTO', e: '🐞'}] },
+        { l: 'L', type: 'cons', words: [{w: 'LEONE', e: '🦁'}, {w: 'LUNA', e: '🌙'}, {w: 'LIBRO', e: '📖'}] },
+        { l: 'M', type: 'cons', words: [{w: 'MELA', e: '🍎'}, {w: 'MANO', e: '✋'}, {w: 'MARE', e: '🌊'}] },
+        { l: 'N', type: 'cons', words: [{w: 'NAVE', e: '🚢'}, {w: 'NUVOLA', e: '☁️'}, {w: 'NIDO', e: '🪺'}] },
+        { l: 'O', type: 'vowel', words: [{w: 'ORSO', e: '🐻'}, {w: 'OROLOGIO', e: '⏰'}, {w: 'OCCHIO', e: '👁️'}] },
+        { l: 'P', type: 'cons', words: [{w: 'PESCE', e: '🐠'}, {w: 'PALLA', e: '⚽'}, {w: 'PIZZA', e: '🍕'}] },
+        { l: 'Q', type: 'cons', words: [{w: 'QUADRO', e: '🖼️'}, {w: 'QUADERNO', e: '📓'}] },
+        { l: 'R', type: 'cons', words: [{w: 'RANA', e: '🐸'}, {w: 'RAZZO', e: '🚀'}, {w: 'ROSA', e: '🌹'}] },
+        { l: 'S', type: 'cons', words: [{w: 'SOLE', e: '☀️'}, {w: 'STELLA', e: '⭐'}, {w: 'SERPENTE', e: '🐍'}] },
+        { l: 'T', type: 'cons', words: [{w: 'TARTARUGA', e: '🐢'}, {w: 'TRENO', e: '🚂'}, {w: 'TIGRE', e: '🐯'}] },
+        { l: 'U', type: 'vowel', words: [{w: 'UVA', e: '🍇'}, {w: 'UCCELLO', e: '🐦'}, {w: 'UNICORNO', e: '🦄'}] },
+        { l: 'V', type: 'cons', words: [{w: 'VOLPE', e: '🦊'}, {w: 'VASO', e: '🏺'}, {w: 'VIOLINO', e: '🎻'}] },
+        { l: 'Z', type: 'cons', words: [{w: 'ZEBRA', e: '🦓'}, {w: 'ZUCCA', e: '🎃'}, {w: 'ZAINO', e: '🎒'}] }
+    ];
+
+    var FOREIGN_ALPHABET = [
+        { l: 'J', type: 'foreign', words: [{w: 'JEEP', e: '🚙'}, {w: 'JUDO', e: '🥋'}] },
+        { l: 'K', type: 'foreign', words: [{w: 'KOALA', e: '🐨'}, {w: 'KIWI', e: '🥝'}] },
+        { l: 'W', type: 'foreign', words: [{w: 'WAFER', e: '🧇'}, {w: 'WATERPOLO', e: '🤽'}] },
+        { l: 'X', type: 'foreign', words: [{w: 'XILOFONO', e: '🎶'}] },
+        { l: 'Y', type: 'foreign', words: [{w: 'YOGURT', e: '🥛'}, {w: 'YACHT', e: '🛥️'}] }
+    ];
+
+    var includeForeign = false;
+    var activeAlphabet = BASE_ALPHABET.slice();
+    var currentIndex = 0;
+    var wordExampleIndex = 0;
+    var quizMode = 'audio';
+    var quizTarget = null;
+    var quizTargetWord = null;
+    var quizLocked = false;
+    var brushColor = '#2980b9';
+
+    var savedData = { stars: 0, mastered: {} };
+    try {
+        var raw = localStorage.getItem('alfabeto_pro_data');
+        if (raw) savedData = JSON.parse(raw);
+    } catch (e) {}
+
+    function saveProgress() {
+        try {
+            localStorage.setItem('alfabeto_pro_data', JSON.stringify(savedData));
+        } catch (e) {}
+    }
+
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            var msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'it-IT';
+            msg.rate = 0.85;
+            window.speechSynthesis.speak(msg);
+        }
+    }
+
+    function toggleForeign() {
+        includeForeign = !includeForeign;
+        var btn = document.getElementById('foreign-btn');
+        btn.classList.toggle('active', includeForeign);
+        activeAlphabet = includeForeign ? BASE_ALPHABET.concat(FOREIGN_ALPHABET) : BASE_ALPHABET.slice();
+        currentIndex = 0;
+        wordExampleIndex = 0;
+        buildGrid();
+        updateFlashcard();
+        renderTrophies();
+    }
+
+    function buildGrid() {
+        var grid = document.getElementById('letters-grid');
+        var drawSelect = document.getElementById('draw-select');
+        grid.innerHTML = '';
+        drawSelect.innerHTML = '';
+
+        for (var i = 0; i < activeAlphabet.length; i++) {
+            (function(idx) {
+                var item = activeAlphabet[idx];
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                var cls = 'letter-btn';
+                if (item.type === 'vowel') cls += ' vowel';
+                if (item.type === 'foreign') cls += ' foreign';
+                if (idx === currentIndex) cls += ' selected';
+                if (savedData.mastered[item.l]) cls += ' mastered';
+
+                btn.className = cls;
+                btn.innerText = item.l;
+                btn.onclick = function() {
+                    currentIndex = idx;
+                    wordExampleIndex = 0;
+                    buildGrid();
+                    updateFlashcard();
+                    speakCurrent();
+                };
+                grid.appendChild(btn);
+
+                var opt = document.createElement('option');
+                opt.value = item.l;
+                opt.innerText = 'Lettera ' + item.l + ' ' + item.l.toLowerCase();
+                drawSelect.appendChild(opt);
+            })(i);
+        }
+    }
+
+    function updateFlashcard() {
+        var item = activeAlphabet[currentIndex];
+        var example = item.words[wordExampleIndex % item.words.length];
+        document.getElementById('card-letter').innerText = item.l + ' ' + item.l.toLowerCase();
+        document.getElementById('card-emoji').innerText = example.e;
+        var firstChar = example.w.charAt(0);
+        var rest = example.w.slice(1);
+        document.getElementById('card-word').innerHTML = '<span>' + firstChar + '</span>' + rest;
+    }
+
+    function nextWordExample() {
+        wordExampleIndex++;
+        updateFlashcard();
+        speakCurrent();
+    }
+
+    function speakCurrent() {
+        var item = activeAlphabet[currentIndex];
+        var example = item.words[wordExampleIndex % item.words.length];
+        speak(item.l + ', come ' + example.w.toLowerCase());
+    }
+
+    function switchTab(tabName, btn) {
+        var tabs = document.querySelectorAll('.alfabeto-app .tab-btn');
+        var panels = document.querySelectorAll('.alfabeto-app .panel');
+        for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+        for (var j = 0; j < panels.length; j++) panels[j].classList.remove('active');
+
+        btn.classList.add('active');
+        document.getElementById('panel-' + tabName).classList.add('active');
+
+        if (tabName === 'quiz') {
+            newQuizRound();
+        } else if (tabName === 'disegna') {
+            clearCanvas();
+        } else if (tabName === 'premi') {
+            renderTrophies();
+        }
+    }
+
+    function setQuizMode(mode) {
+        quizMode = mode;
+        document.getElementById('qm-audio').classList.toggle('active', mode === 'audio');
+        document.getElementById('qm-image').classList.toggle('active', mode === 'image');
+        newQuizRound();
+    }
+
+    function newQuizRound() {
+        quizLocked = false;
+        document.getElementById('quiz-feedback').innerText = '';
+        var shuffled = activeAlphabet.slice().sort(function() { return 0.5 - Math.random(); });
+        var choices = shuffled.slice(0, 4);
+        quizTarget = choices[Math.floor(Math.random() * 4)];
+        quizTargetWord = quizTarget.words[Math.floor(Math.random() * quizTarget.words.length)];
+
+        var visualEl = document.getElementById('quiz-visual');
+        var promptEl = document.getElementById('quiz-prompt');
+
+        if (quizMode === 'image') {
+            visualEl.style.display = 'block';
+            visualEl.innerText = quizTargetWord.e;
+            promptEl.innerText = 'Con quale lettera inizia ' + quizTargetWord.w + '?';
+        } else {
+            visualEl.style.display = 'none';
+            promptEl.innerText = 'Ascolta e tocca la lettera giusta!';
+        }
+
+        var container = document.getElementById('quiz-options');
+        container.innerHTML = '';
+
+        for (var i = 0; i < choices.length; i++) {
+            (function(item) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'quiz-card';
+                btn.innerText = item.l;
+                btn.onclick = function() {
+                    checkQuizAnswer(item, btn);
+                };
+                container.appendChild(btn);
+            })(choices[i]);
+        }
+        repeatQuizAudio();
+    }
+
+    function repeatQuizAudio() {
+        if (!quizTarget) return;
+        if (quizMode === 'image') {
+            speak('Con quale lettera inizia ' + quizTargetWord.w.toLowerCase() + '?');
+        } else {
+            speak('Trova la lettera ' + quizTarget.l + ', come ' + quizTargetWord.w.toLowerCase());
+        }
+    }
+
+    function checkQuizAnswer(chosen, btn) {
+        if (quizLocked) return;
+        if (chosen.l === quizTarget.l) {
+            quizLocked = true;
+            btn.classList.add('correct');
+            savedData.stars++;
+            savedData.mastered[quizTarget.l] = true;
+            saveProgress();
+            document.getElementById('star-count').innerText = savedData.stars;
+            buildGrid();
+
+            document.getElementById('quiz-feedback').innerText = '🎉 Esatto! ' + quizTarget.l + ' come ' + quizTargetWord.w + '!';
+            speak('Bravissimo! ' + quizTarget.l + ' come ' + quizTargetWord.w.toLowerCase());
+            setTimeout(newQuizRound, 1800);
+        } else {
+            btn.classList.add('wrong');
+            document.getElementById('quiz-feedback').innerText = '❌ Riprova! Questa è la ' + chosen.l;
+            speak('No, questa è la ' + chosen.l + '. Riprova!');
+        }
+    }
+
+    /* LAVAGNA */
+    var canvas, ctx, isDrawing = false;
+
+    function setupCanvas() {
+        canvas = document.getElementById('draw-canvas');
+        ctx = canvas.getContext('2d');
+        clearCanvas();
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', endDraw);
+        canvas.addEventListener('mouseout', endDraw);
+
+        canvas.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            startDraw(e.touches[0]);
+        }, { passive: false });
+        canvas.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+            draw(e.touches[0]);
+        }, { passive: false });
+        canvas.addEventListener('touchend', endDraw);
+    }
+
+    function setBrushColor(color, dotEl) {
+        brushColor = color;
+        var dots = document.querySelectorAll('.alfabeto-app .color-dot');
+        for (var i = 0; i < dots.length; i++) dots[i].classList.remove('active');
+        dotEl.classList.add('active');
+    }
+
+    function getPos(e) {
+        var rect = canvas.getBoundingClientRect();
+        return {
+            x: (e.clientX - rect.left) * (canvas.width / rect.width),
+            y: (e.clientY - rect.top) * (canvas.height / rect.height)
+        };
+    }
+
+    function startDraw(e) {
+        isDrawing = true;
+        var pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+    }
+
+    function draw(e) {
+        if (!isDrawing) return;
+        var pos = getPos(e);
+        ctx.lineWidth = 15;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = brushColor;
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+    }
+
+    function endDraw() {
+        isDrawing = false;
+    }
+
+    function clearCanvas() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var letter = document.getElementById('draw-select').value || 'A';
+        ctx.font = 'bold 200px sans-serif';
+        ctx.fillStyle = '#e5e8e8';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(letter, canvas.width / 2, canvas.height / 2 + 10);
+        speak('Disegna la lettera ' + letter);
+    }
+
+    /* BACHECA PREMI */
+    function renderTrophies() {
+        var grid = document.getElementById('trophy-grid');
+        grid.innerHTML = '';
+        var unlockedCount = 0;
+
+        for (var i = 0; i < activeAlphabet.length; i++) {
+            var item = activeAlphabet[i];
+            var isUnlocked = !!savedData.mastered[item.l];
+            if (isUnlocked) unlockedCount++;
+
+            var div = document.createElement('div');
+            div.className = 'trophy-item' + (isUnlocked ? ' unlocked' : '');
+            div.innerHTML = '<div class="trophy-emoji">' + (isUnlocked ? item.words[0].e : '🔒') + '</div>' +
+                            '<div class="trophy-letter">' + item.l + '</div>';
+            grid.appendChild(div);
+        }
+        document.getElementById('trophy-summary').innerText = 'Lettere sbloccate: ' + unlockedCount + ' su ' + activeAlphabet.length;
+    }
+
+    function resetProgress() {
+        savedData = { stars: 0, mastered: {} };
+        saveProgress();
+        document.getElementById('star-count').innerText = '0';
+        buildGrid();
+        renderTrophies();
+    }
+
+    document.getElementById('star-count').innerText = savedData.stars;
+    buildGrid();
+    updateFlashcard();
+    setupCanvas();
+    </script>
+
+</body>
+</html>

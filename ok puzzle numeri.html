@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puzzle Pro - 15, Foto, Suoni & Record</title>
+<style>
+  :root {
+    --bg: #141a20;
+    --panel: #1f2833;
+    --accent: #00d2ff;
+    --tile: #f5f6fa;
+    --tile-text: #1f2833;
+    --correct: #2ecc71;
+    --success: #4cd137;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0; background: radial-gradient(circle at top, #1f2833, var(--bg)); color: #fff;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 14px; user-select: none;
+  }
+  h1 { margin: 4px 0 10px; font-size: 24px; color: var(--accent); letter-spacing: 0.5px; }
+  .controls {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    background: var(--panel); padding: 10px 14px; border-radius: 12px;
+    margin-bottom: 10px; max-width: 560px; width: 100%;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+  select, button, .file-label {
+    background: #2c3a47; color: #fff; border: 1px solid #4b6584;
+    padding: 7px 11px; border-radius: 7px; font-size: 13px; cursor: pointer;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 4px;
+  }
+  button:hover, .file-label:hover {
+    background: var(--accent); border-color: var(--accent); color: #000; font-weight: bold;
+  }
+  input[type="file"] { display: none; }
+  .stats-bar {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    font-size: 14px; font-weight: bold; margin-bottom: 12px;
+    background: rgba(0,0,0,0.35); padding: 8px 18px; border-radius: 20px;
+  }
+  .stats-bar span { color: var(--accent); }
+  .record-tag { color: #fbc531 !important; }
+  
+  #board {
+    position: relative; background: var(--panel); padding: 8px;
+    border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+    width: 350px; height: 350px; max-width: 92vw; max-height: 92vw;
+    touch-action: manipulation;
+  }
+  .tile {
+    position: absolute;
+    background: var(--tile); color: var(--tile-text);
+    display: flex; justify-content: center; align-items: center;
+    font-size: 26px; font-weight: bold; border-radius: 9px;
+    cursor: pointer;
+    transition: left 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18), 0 3px 6px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+  .tile.in-place {
+    box-shadow: inset 0 0 0 2.5px var(--correct), 0 3px 6px rgba(0,0,0,0.3);
+    background: #eafaf1;
+  }
+  .tile.has-image {
+    color: transparent; background-repeat: no-repeat;
+  }
+  .tile.has-image.in-place {
+    box-shadow: inset 0 0 0 2px var(--correct);
+  }
+  .tile.has-image.show-num {
+    color: #fff; text-shadow: 1px 1px 3px #000, -1px -1px 3px #000;
+    font-size: 16px; align-items: flex-start; justify-content: flex-start; padding: 5px;
+  }
+  
+  .bottom-bar {
+    margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .hint-text { font-size: 12px; color: #a4b0be; }
+  #preview-box {
+    display: none; flex-direction: column; align-items: center; gap: 4px;
+  }
+  #preview-img {
+    width: 85px; height: 85px; object-fit: cover; border-radius: 8px; border: 2px solid var(--accent);
+  }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    display: none; justify-content: center; align-items: center; z-index: 20;
+  }
+  .modal-card {
+    background: var(--panel); padding: 24px; border-radius: 14px;
+    text-align: center; border: 2px solid var(--accent); max-width: 350px; width: 90%;
+  }
+  .modal-card h2 { color: var(--success); margin-top: 0; }
+  .record-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  .record-table th, .record-table td { padding: 8px; border-bottom: 1px solid #353b48; }
+  .record-table th { color: var(--accent); }
+</style>
+</head>
+<body>
+
+  <h1>🧩 Puzzle Pro</h1>
+
+  <div class="controls">
+    <select id="size-select" onchange="initGame()">
+      <option value="3">Griglia 3x3</option>
+      <option value="4" selected>Griglia 4x4</option>
+      <option value="5">Griglia 5x5</option>
+    </select>
+    <select id="theme-select" onchange="selectPresetTheme()">
+      <option value="numbers">Tema: Numeri Classici</option>
+      <option value="sunset">Tema: Tramonto Marino</option>
+      <option value="geo">Tema: Mosaico Geometrico</option>
+      <option value="custom" id="custom-opt" disabled>Tema: Tua Foto</option>
+    </select>
+    <label class="file-label">
+      📷 Tua Foto
+      <input type="file" id="img-upload" accept="image/*" onchange="handleImage(event)">
+    </label>
+    <button onclick="toggleHints()" id="hint-btn" style="display:none;">🔢 Numeri: ON</button>
+    <button onclick="toggleSound()" id="sound-btn">🔊 Audio</button>
+    <button onclick="openRecords()">🏆 Record</button>
+    <button onclick="initGame()">🔀 Mescola</button>
+  </div>
+
+  <div class="stats-bar">
+    <div>Mosse: <span id="moves">0</span></div>
+    <div>Tempo: <span id="timer">00:00</span></div>
+    <div>Record: <span id="best-score" class="record-tag">--</span></div>
+  </div>
+
+  <div id="board"></div>
+
+  <div class="bottom-bar">
+    <div class="hint-text">💡 Puoi cliccare intere righe/colonne o usare le <strong>Frecce della tastiera</strong>.</div>
+    <div id="preview-box">
+      <small>Immagine di riferimento:</small>
+      <img id="preview-img" alt="Anteprima">
+    </div>
+  </div>
+
+  <!-- Modale Vittoria -->
+  <div id="win-modal" class="modal-overlay">
+    <div class="modal-card">
+      <h2>🎉 Puzzle Completato!</h2>
+      <p id="win-summary"></p>
+      <button onclick="closeWinModal()">Gioca Ancora</button>
+    </div>
+  </div>
+
+  <!-- Modale Record -->
+  <div id="records-modal" class="modal-overlay">
+    <div class="modal-card">
+      <h2 style="color: #fbc531;">🏆 I Tuoi Record</h2>
+      <table class="record-table">
+        <thead>
+          <tr><th>Griglia</th><th>Miglior Tempo</th><th>Meno Mosse</th></tr>
+        </thead>
+        <tbody id="records-body"></tbody>
+      </table>
+      <button onclick="closeRecords()">Chiudi</button>
+      <button onclick="clearRecords()" style="background:#c23616; border-color:#c23616; margin-left:6px;">Azzera</button>
+    </div>
+  </div>
+
+<script>
+  let size = 4;
+  let tiles = [];
+  let tileElements = {};
+  let emptyIndex = 0;
+  let moves = 0;
+  let seconds = 0;
+  let timerInterval = null;
+  let gameStarted = false;
+  let currentImage = null;
+  let uploadedImage = null;
+  let showNumbersOnImage = true;
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  let records = JSON.parse(localStorage.getItem('puzzle_pro_records')) || {
+    3: { time: null, moves: null },
+    4: { time: null, moves: null },
+    5: { time: null, moves: null }
+  };
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('sound-btn').innerText = soundEnabled ? '🔊 Audio' : '🔇 Muto';
+    if (soundEnabled) { initAudio(); playSlideSound(true); }
+  }
+
+  function playSlideSound(inPlace = false) {
+    if (!soundEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(inPlace ? 620 : 340, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(inPlace ? 880 : 180, audioCtx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.08);
+  }
+
+  function playWinSound() {
+    if (!soundEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.11);
+      gain.gain.setValueAtTime(0.16, audioCtx.currentTime + i * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.11 + 0.25);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + i * 0.11);
+      osc.stop(audioCtx.currentTime + i * 0.11 + 0.25);
+    });
+  }
+
+  function generatePresetDataURL(type) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 400; canvas.height = 400;
+    const ctx = canvas.getContext('2d');
+    if (type === 'sunset') {
+      const grad = ctx.createLinearGradient(0, 0, 0, 400);
+      grad.addColorStop(0, '#1e3799');
+      grad.addColorStop(0.45, '#e55039');
+      grad.addColorStop(0.65, '#f6b93b');
+      grad.addColorStop(0.66, '#0a3d62');
+      grad.addColorStop(1, '#3c6382');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 400, 400);
+      ctx.fillStyle = '#fad390';
+      ctx.beginPath(); ctx.arc(200, 220, 55, 0, Math.PI * 2); ctx.fill();
+    } else if (type === 'geo') {
+      const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#1dd1a1', '#5f27cd', '#ff9ff3'];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          ctx.fillStyle = colors[(r * 5 + c) % colors.length];
+          ctx.fillRect(c * 80, r * 80, 80, 80);
+          ctx.fillStyle = 'rgba(255,255,255,0.25)';
+          ctx.beginPath();
+          ctx.arc(c * 80 + 40, r * 80 + 40, 26, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    return canvas.toDataURL();
+  }
+
+  function selectPresetTheme() {
+    const val = document.getElementById('theme-select').value;
+    if (val === 'numbers') {
+      currentImage = null;
+      document.getElementById('preview-box').style.display = 'none';
+      document.getElementById('hint-btn').style.display = 'none';
+    } else if (val === 'custom' && uploadedImage) {
+      currentImage = uploadedImage;
+      showImageUI();
+    } else {
+      currentImage = generatePresetDataURL(val);
+      showImageUI();
+    }
+    initGame();
+  }
+
+  function showImageUI() {
+    document.getElementById('preview-img').src = currentImage;
+    document.getElementById('preview-box').style.display = 'flex';
+    document.getElementById('hint-btn').style.display = 'inline-flex';
+  }
+
+  function handleImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      uploadedImage = e.target.result;
+      currentImage = uploadedImage;
+      const opt = document.getElementById('custom-opt');
+      opt.disabled = false;
+      document.getElementById('theme-select').value = 'custom';
+      showImageUI();
+      initGame();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function toggleHints() {
+    showNumbersOnImage = !showNumbersOnImage;
+    document.getElementById('hint-btn').innerText = showNumbersOnImage ? '🔢 Numeri: ON' : '🔢 Numeri: OFF';
+    updateTilePositions();
+  }
+
+  function initGame() {
+    size = parseInt(document.getElementById('size-select').value, 10);
+    const total = size * size;
+    tiles = Array.from({ length: total }, (_, i) => i + 1);
+    tiles[total - 1] = 0;
+    emptyIndex = total - 1;
+
+    moves = 0;
+    seconds = 0;
+    gameStarted = false;
+    clearInterval(timerInterval);
+    updateStats();
+    updateBestDisplay();
+
+    shuffleBoard();
+    buildBoardDOM();
+    updateTilePositions();
+  }
+
+  function shuffleBoard() {
+    const steps = size * size * 30;
+    let lastMove = -1;
+    for (let i = 0; i < steps; i++) {
+      const neighbors = getNeighbors(emptyIndex).filter(n => n !== lastMove);
+      const next = neighbors[Math.floor(Math.random() * neighbors.length)];
+      lastMove = emptyIndex;
+      [tiles[emptyIndex], tiles[next]] = [tiles[next], tiles[emptyIndex]];
+      emptyIndex = next;
+    }
+  }
+
+  function getNeighbors(idx) {
+    const r = Math.floor(idx / size), c = idx % size, res = [];
+    if (r > 0) res.push(idx - size);
+    if (r < size - 1) res.push(idx + size);
+    if (c > 0) res.push(idx - 1);
+    if (c < size - 1) res.push(idx + 1);
+    return res;
+  }
+
+  function buildBoardDOM() {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+    tileElements = {};
+
+    for (let val = 1; val < size * size; val++) {
+      const div = document.createElement('div');
+      div.className = 'tile';
+      div.innerText = val;
+      div.onclick = () => handleTileClickByValue(val);
+
+      if (currentImage) {
+        div.classList.add('has-image');
+        const origRow = Math.floor((val - 1) / size);
+        const origCol = (val - 1) % size;
+        const posX = (origCol / (size - 1)) * 100;
+        const posY = (origRow / (size - 1)) * 100;
+        div.style.backgroundImage = `url(${currentImage})`;
+        div.style.backgroundSize = `${size * 100}% ${size * 100}%`;
+        div.style.backgroundPosition = `${posX}% ${posY}%`;
+      }
+      board.appendChild(div);
+      tileElements[val] = div;
+    }
+  }
+
+  function updateTilePositions() {
+    const board = document.getElementById('board');
+    const pad = 8;
+    const gap = 4;
+    const innerSize = board.clientWidth - pad * 2;
+    const tileSize = (innerSize - gap * (size - 1)) / size;
+
+    tiles.forEach((val, idx) => {
+      if (val === 0) return;
+      const el = tileElements[val];
+      if (!el) return;
+      const r = Math.floor(idx / size);
+      const c = idx % size;
+      el.style.width = `${tileSize}px`;
+      el.style.height = `${tileSize}px`;
+      el.style.left = `${pad + c * (tileSize + gap)}px`;
+      el.style.top = `${pad + r * (tileSize + gap)}px`;
+      el.style.fontSize = size === 5 ? '20px' : '26px';
+
+      el.classList.toggle('in-place', val === idx + 1);
+      if (currentImage) {
+        el.classList.toggle('show-num', showNumbersOnImage);
+      }
+    });
+  }
+
+  function handleTileClickByValue(val) {
+    const idx = tiles.indexOf(val);
+    if (idx === -1) return;
+    moveFromIndex(idx);
+  }
+
+  function moveFromIndex(idx) {
+    const r = Math.floor(idx / size), c = idx % size;
+    const er = Math.floor(emptyIndex / size), ec = emptyIndex % size;
+
+    if (r !== er && c !== ec) return; // Non allineato con lo spazio vuoto
+
+    startTimerIfNeeded();
+
+    // Spostamento multiplo di riga o colonna
+    if (r === er) {
+      const step = c < ec ? 1 : -1;
+      for (let curr = ec; curr !== c; curr -= step) {
+        const fromIdx = r * size + (curr - step);
+        const toIdx = r * size + curr;
+        tiles[toIdx] = tiles[fromIdx];
+      }
+    } else {
+      const step = r < er ? 1 : -1;
+      for (let curr = er; curr !== r; curr -= step) {
+        const fromIdx = (curr - step) * size + c;
+        const toIdx = curr * size + c;
+        tiles[toIdx] = tiles[fromIdx];
+      }
+    }
+
+    tiles[idx] = 0;
+    emptyIndex = idx;
+    moves++;
+
+    const anyInPlace = tiles.some((v, i) => v !== 0 && v === i + 1);
+    playSlideSound(anyInPlace);
+    updateStats();
+    updateTilePositions();
+    checkWin();
+  }
+
+  function startTimerIfNeeded() {
+    if (!gameStarted) {
+      gameStarted = true;
+      timerInterval = setInterval(() => {
+        seconds++;
+        updateStats();
+      }, 1000);
+    }
+  }
+
+  // Controllo da tastiera (Frecce)
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('win-modal').style.display === 'flex') return;
+    const er = Math.floor(emptyIndex / size), ec = emptyIndex % size;
+    let targetIdx = -1;
+    if (e.key === 'ArrowUp' && er < size - 1) targetIdx = (er + 1) * size + ec;
+    if (e.key === 'ArrowDown' && er > 0) targetIdx = (er - 1) * size + ec;
+    if (e.key === 'ArrowLeft' && ec < size - 1) targetIdx = er * size + (ec + 1);
+    if (e.key === 'ArrowRight' && ec > 0) targetIdx = er * size + (ec - 1);
+    if (targetIdx !== -1) {
+      e.preventDefault();
+      moveFromIndex(targetIdx);
+    }
+  });
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function updateStats() {
+    document.getElementById('moves').innerText = moves;
+    document.getElementById('timer').innerText = formatTime(seconds);
+  }
+
+  function updateBestDisplay() {
+    const rec = records[size];
+    if (rec && rec.time !== null) {
+      document.getElementById('best-score').innerText = `${formatTime(rec.time)} (${rec.moves}m)`;
+    } else {
+      document.getElementById('best-score').innerText = '--';
+    }
+  }
+
+  function checkWin() {
+    for (let i = 0; i < size * size - 1; i++) {
+      if (tiles[i] !== i + 1) return;
+    }
+    clearInterval(timerInterval);
+    playWinSound();
+
+    let isNewRecord = false;
+    const rec = records[size];
+    if (rec.time === null || seconds < rec.time) { rec.time = seconds; isNewRecord = true; }
+    if (rec.moves === null || moves < rec.moves) { rec.moves = moves; isNewRecord = true; }
+    localStorage.setItem('puzzle_pro_records', JSON.stringify(records));
+    updateBestDisplay();
+
+    let msg = `Hai completato la griglia <strong>${size}x${size}</strong> in <strong>${moves} mosse</strong> e <strong>${formatTime(seconds)}</strong>.`;
+    if (isNewRecord) msg += `<br><br><span style="color:#fbc531; font-weight:bold;">🏆 Nuovo Record Personale!</span>`;
+    document.getElementById('win-summary').innerHTML = msg;
+    document.getElementById('win-modal').style.display = 'flex';
+  }
+
+  function closeWinModal() {
+    document.getElementById('win-modal').style.display = 'none';
+    initGame();
+  }
+
+  function openRecords() {
+    const tbody = document.getElementById('records-body');
+    tbody.innerHTML = [3, 4, 5].map(s => {
+      const r = records[s];
+      return `<tr>
+        <td><strong>${s}x${s}</strong></td>
+        <td>${r.time !== null ? formatTime(r.time) : '-'}</td>
+        <td>${r.moves !== null ? r.moves + ' mosse' : '-'}</td>
+      </tr>`;
+    }).join('');
+    document.getElementById('records-modal').style.display = 'flex';
+  }
+
+  function closeRecords() {
+    document.getElementById('records-modal').style.display = 'none';
+  }
+
+  function clearRecords() {
+    records = { 3: { time: null, moves: null }, 4: { time: null, moves: null }, 5: { time: null, moves: null } };
+    localStorage.setItem('puzzle_pro_records', JSON.stringify(records));
+    updateBestDisplay();
+    openRecords();
+  }
+
+  window.addEventListener('resize', updateTilePositions);
+  initGame();
+</script>
+</body>
+</html>

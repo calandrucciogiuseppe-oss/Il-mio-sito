@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Scala a Chiocciola Pro - Il Mio Sito</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .scala-wrapper {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --primary: #1d4ed8;
+            --primary-light: #eff6ff;
+            --primary-hover: #1e40af;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --ok: #15803d;
+            --ok-bg: #dcfce7;
+            --warn: #b45309;
+            --warn-bg: #fef3c7;
+            --err: #b91c1c;
+            --err-bg: #fee2e2;
+            background: var(--bg);
+            color: var(--text);
+            padding: 25px 20px 50px;
+            line-height: 1.5;
+            flex: 1;
+        }
+        .scala-wrapper * {
+            box-sizing: border-box;
+        }
+        .scala-container {
+            max-width: 1140px;
+            margin: 0 auto;
+        }
+        .scala-header {
+            background: var(--card);
+            padding: 22px 28px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .scala-header h1 {
+            margin: 0;
+            font-size: 1.45rem;
+            color: var(--text);
+        }
+        .scala-subtitle {
+            margin: 4px 0 0 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .scala-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .scala-wrapper button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .scala-wrapper button:hover {
+            background: var(--primary-hover);
+        }
+        .scala-wrapper button.secondary {
+            background: #fff;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .scala-wrapper button.secondary:hover {
+            background: #f8fafc;
+        }
+        .scala-wrapper button.step-btn {
+            padding: 6px 12px;
+            font-size: 0.95rem;
+        }
+        .scala-main-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .scala-main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .scala-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+        .scala-card h2 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+        .scala-field {
+            margin-bottom: 14px;
+        }
+        .scala-wrapper label {
+            display: block;
+            font-size: 0.83rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+        .scala-wrapper input, .scala-wrapper select {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #fff;
+            color: var(--text);
+        }
+        .scala-wrapper input:focus, .scala-wrapper select:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+        .scala-wrapper small {
+            display: block;
+            color: var(--muted);
+            font-size: 0.76rem;
+            margin-top: 3px;
+        }
+        .scala-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .alzate-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--primary-light);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+            margin-bottom: 16px;
+        }
+        .alzate-control span {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .kpi {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .kpi-label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .kpi-val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 2px;
+        }
+        .kpi-sub {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+        .alert {
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 10px;
+        }
+        .alert.ok { background: var(--ok-bg); color: var(--ok); }
+        .alert.warn { background: var(--warn-bg); color: var(--warn); }
+        .alert.err { background: var(--err-bg); color: var(--err); }
+        .svg-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 10px;
+        }
+        @media (max-width: 680px) {
+            .svg-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .svg-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            background: #fafafa;
+            text-align: center;
+        }
+        .svg-box h3 {
+            margin: 0 0 8px 0;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        .svg-box svg {
+            max-width: 100%;
+            height: auto;
+            background: #ffffff;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        .scala-wrapper table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+        .scala-wrapper th, .scala-wrapper td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+        .scala-wrapper th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .scala-wrapper .num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .scala-wrapper .total-row td {
+            font-weight: 800;
+            font-size: 0.98rem;
+            background: #f1f5f9;
+            border-top: 2px solid #cbd5e1;
+        }
+        @media print {
+            header, footer, .scala-actions, .no-print {
+                display: none !important;
+            }
+            .scala-wrapper {
+                background: #fff;
+                padding: 0;
+            }
+            .scala-main-grid {
+                grid-template-columns: 1fr;
+            }
+            .scala-card {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">IlMioSito</div>
+            <button class="hamburger" aria-label="Apri menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="chi-siamo.html">Chi Siamo</a></li>
+                <li class="dropdown">
+                    <a href="servizi.html" class="dropbtn">Servizi ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="web-design.html">Web Design</a></li>
+                        <li><a href="sviluppo.html">Sviluppo</a></li>
+                        <li><a href="consulenza.html">Consulenza</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#" class="dropbtn">App &amp; Strumenti ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                        <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                        <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                    </ul>
+                </li>
+                <li><a href="galleria.html">Galleria</a></li>
+                <li><a href="contatti.html">Contatti</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="scala-wrapper">
+        <div class="scala-container">
+            <div class="scala-header">
+                <div>
+                    <h1>Calcolatore Tecnico Scala a Chiocciola Pro</h1>
+                    <p class="scala-subtitle">Dimensionamento completo, pianta e prospetto SVG, distinta quote e computo materiali</p>
+                </div>
+                <div class="scala-actions">
+                    <button type="button" class="secondary" onclick="scaricaSVG('svgPianta', 'pianta-scala-chiocciola.svg')">Scarica Pianta SVG</button>
+                    <button type="button" class="secondary" onclick="scaricaSVG('svgProspetto', 'prospetto-scala-chiocciola.svg')">Scarica Prospetto SVG</button>
+                    <button type="button" class="secondary" onclick="scaricaCSV()">Esporta Quote CSV</button>
+                    <button type="button" onclick="window.print()">Stampa / Salva PDF</button>
+                </div>
+            </div>
+
+            <div class="scala-main-grid">
+                <div class="no-print">
+                    <div class="scala-card">
+                        <h2>1. Geometria &amp; Vano</h2>
+                        <div class="scala-row-2">
+                            <div class="scala-field">
+                                <label for="altezza">Altezza totale (cm)</label>
+                                <input type="number" id="altezza" value="375" min="80" max="1200" step="0.5" oninput="resetAlzateAuto()">
+                            </div>
+                            <div class="scala-field">
+                                <label for="diametro">Diametro / Lato (cm)</label>
+                                <input type="number" id="diametro" value="135" min="100" max="320" step="1" oninput="aggiorna()">
+                            </div>
+                        </div>
+
+                        <div class="scala-row-2">
+                            <div class="scala-field">
+                                <label for="forma">Forma pianta</label>
+                                <select id="forma" onchange="aggiorna()">
+                                    <option value="tonda" selected>Pianta Tonda (Ø)</option>
+                                    <option value="quadra">Pianta Quadra (L×L)</option>
+                                </select>
+                            </div>
+                            <div class="scala-field">
+                                <label for="senso">Senso di salita</label>
+                                <select id="senso" onchange="aggiorna()">
+                                    <option value="orario" selected>Orario (uscita dx)</option>
+                                    <option value="antiorario">Antiorario (uscita sx)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="scala-row-2">
+                            <div class="scala-field">
+                                <label for="solaio">Spessore solaio (cm)</label>
+                                <input type="number" id="solaio" value="30" min="10" max="100" step="1" oninput="aggiorna()">
+                            </div>
+                            <div class="scala-field">
+                                <label for="angoloSbarco">Posizione sbarco</label>
+                                <select id="angoloSbarco" onchange="aggiorna()">
+                                    <option value="auto">Automatico (12-13 gr/giro)</option>
+                                    <option value="90" selected>A 90° (450° / 1 giro + ¼)</option>
+                                    <option value="180">A 180° (540° / 1 giro e ½)</option>
+                                    <option value="270">A 270° (630° / 1 giro + ¾)</option>
+                                    <option value="360">Allineato (360° o 720°)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="scala-field">
+                            <label for="palo">Diametro palo centrale (cm)</label>
+                            <input type="number" id="palo" value="11" min="6" max="25" step="0.5" oninput="aggiorna()">
+                        </div>
+
+                        <div class="alzate-control">
+                            <button type="button" class="step-btn" onclick="cambiaAlzate(-1)">− 1</button>
+                            <div>
+                                <span id="labelAlzate">18 Alzate</span>
+                                <small id="subAlzate" style="margin:0; text-align:center;">(17 gradini + sbarco)</small>
+                            </div>
+                            <button type="button" class="step-btn" onclick="cambiaAlzate(1)">+ 1</button>
+                        </div>
+                    </div>
+
+                    <div class="scala-card">
+                        <h2>2. Materiali &amp; Costi Stimati</h2>
+                        <div class="scala-field">
+                            <label for="materiale">Finitura gradini</label>
+                            <select id="materiale" onchange="applicaPresetMateriale()">
+                                <option value="faggio" selected>Legno di Faggio massello</option>
+                                <option value="rovere">Legno di Rovere massello</option>
+                                <option value="acciaio">Acciaio verniciato / lamiera</option>
+                                <option value="vetro">Vetro stratificato temperato</option>
+                            </select>
+                        </div>
+                        <div class="scala-row-2">
+                            <div class="scala-field">
+                                <label for="costoGradino">Costo gradino (€)</label>
+                                <input type="number" id="costoGradino" value="115" min="0" step="5" oninput="aggiorna()">
+                            </div>
+                            <div class="scala-field">
+                                <label for="costoSbarco">Pianerottolo (€)</label>
+                                <input type="number" id="costoSbarco" value="240" min="0" step="10" oninput="aggiorna()">
+                            </div>
+                        </div>
+                        <div class="scala-row-2">
+                            <div class="scala-field">
+                                <label for="costoStruttura">Kit palo/struttura (€)</label>
+                                <input type="number" id="costoStruttura" value="650" min="0" step="25" oninput="aggiorna()">
+                            </div>
+                            <div class="scala-field">
+                                <label for="costoCorrimano">Corrimano (€/ml)</label>
+                                <input type="number" id="costoCorrimano" value="95" min="0" step="5" oninput="aggiorna()">
+                            </div>
+                        </div>
+                        <div class="scala-field">
+                            <label for="costoPosa">Posa in opera (€)</label>
+                            <input type="number" id="costoPosa" value="550" min="0" step="25" oninput="aggiorna()">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="scala-card">
+                        <h2>Risultati Tecnici e Verifiche</h2>
+                        <div class="kpi-grid" id="kpiContainer"></div>
+                        <div id="alertsContainer"></div>
+
+                        <div class="svg-grid">
+                            <div class="svg-box">
+                                <h3>Pianta Tecnica (Vista dall'alto)</h3>
+                                <svg id="svgPianta" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360"></svg>
+                            </div>
+                            <div class="svg-box">
+                                <h3>Prospetto / Alzato Quotato</h3>
+                                <svg id="svgProspetto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360"></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="scala-card">
+                        <h2>Computo Materiali &amp; Stima Budget</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Voce</th>
+                                    <th class="num">Quantità</th>
+                                    <th class="num">Prezzo Unit.</th>
+                                    <th class="num">Totale</th>
+                                </tr>
+                            </thead>
+                            <tbody id="preventivoBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="scala-card">
+                        <h2>Distinta Quote di Montaggio (Gradino per Gradino)</h2>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Elemento</th>
+                                        <th class="num">Quota da terra</th>
+                                        <th class="num">Angolo</th>
+                                        <th class="num">Giri</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="quoteBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>IlMioSito</h3>
+                <p>Soluzioni digitali, strumenti tecnici interattivi e applicazioni web su misura.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigazione</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="chi-siamo.html">Chi Siamo</a></li>
+                    <li><a href="galleria.html">Galleria</a></li>
+                    <li><a href="contatti.html">Contatti</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>App &amp; Strumenti</h4>
+                <ul>
+                    <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                    <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                    <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contatti</h4>
+                <p>Email: info@ilmiosito.it</p>
+                <p>Tel: +39 02 1234 5678</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 IlMioSito. Tutti i diritti riservati.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    let alzateCorrenti = 18;
+    let datiQuoteExport = [];
+
+    function resetAlzateAuto() {
+        const H = parseFloat(document.getElementById('altezza').value) || 375;
+        alzateCorrenti = Math.max(4, Math.round(H / 20.5));
+        aggiorna();
+    }
+
+    function cambiaAlzate(delta) {
+        alzateCorrenti = Math.max(4, Math.min(45, alzateCorrenti + delta));
+        aggiorna();
+    }
+
+    function applicaPresetMateriale() {
+        const mat = document.getElementById('materiale').value;
+        const presets = {
+            faggio:  { grad: 115, sbarco: 240, str: 650, corr: 95 },
+            rovere:  { grad: 155, sbarco: 320, str: 720, corr: 120 },
+            acciaio: { grad: 130, sbarco: 270, str: 780, corr: 110 },
+            vetro:   { grad: 260, sbarco: 490, str: 950, corr: 165 }
+        };
+        const p = presets[mat];
+        document.getElementById('costoGradino').value = p.grad;
+        document.getElementById('costoSbarco').value = p.sbarco;
+        document.getElementById('costoStruttura').value = p.str;
+        document.getElementById('costoCorrimano').value = p.corr;
+        aggiorna();
+    }
+
+    function aggiorna() {
+        const H = parseFloat(document.getElementById('altezza').value) || 375;
+        const D = parseFloat(document.getElementById('diametro').value) || 135;
+        const forma = document.getElementById('forma').value;
+        const senso = document.getElementById('senso').value;
+        const solaio = parseFloat(document.getElementById('solaio').value) || 30;
+        const angoloSbarcoMode = document.getElementById('angoloSbarco').value;
+        const dPalo = parseFloat(document.getElementById('palo').value) || 11;
+
+        const numAlzate = alzateCorrenti;
+        const numGradini = numAlzate - 1;
+        const alzata = H / numAlzate;
+
+        document.getElementById('labelAlzate').textContent = `${numAlzate} Alzate`;
+        document.getElementById('subAlzate').textContent = `(${numGradini} gradini + sbarco)`;
+
+        let angoloGradino, angoloPianerottolo, rotazioneTotale;
+        if (angoloSbarcoMode === 'auto') {
+            const grPerGiro = D <= 125 ? 12 : (D <= 155 ? 13 : 14);
+            angoloGradino = 360 / grPerGiro;
+            angoloPianerottolo = 60;
+            rotazioneTotale = numGradini * angoloGradino + angoloPianerottolo / 2;
+        } else {
+            const target = parseFloat(angoloSbarcoMode);
+            let giriBase = Math.max(1, Math.round((numGradini * 26) / 360));
+            let rotazioneTarget = giriBase * 360 + target;
+            if (rotazioneTarget / numGradini > 33 && target < 360) {
+                rotazioneTarget = (giriBase - 1) * 360 + target;
+            }
+            angoloPianerottolo = 55;
+            angoloGradino = (rotazioneTarget - angoloPianerottolo / 2) / numGradini;
+            rotazioneTotale = rotazioneTarget;
+        }
+
+        const rEsterno = D / 2;
+        const rPalo = dPalo / 2;
+        const larghezzaUtile = rEsterno - rPalo - 3;
+        const rCammino = rPalo + larghezzaUtile * 0.66;
+        const angoloRad = (angoloGradino * Math.PI) / 180;
+        const pedataUtile = rCammino * angoloRad;
+        const blondel = 2 * alzata + pedataUtile;
+
+        const gradiniIn360 = 360 / angoloGradino;
+        const passaggioTesta = (gradiniIn360 * alzata) - solaio;
+        const foroMinimo = D + 6;
+
+        document.getElementById('kpiContainer').innerHTML = `
+            <div class="kpi">
+                <div class="kpi-label">Alzata Esatta</div>
+                <div class="kpi-val">${alzata.toFixed(2)} cm</div>
+                <div class="kpi-sub">${numAlzate} alzate / ${numGradini} gradini</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Pedata Utile (a 2/3)</div>
+                <div class="kpi-val">${pedataUtile.toFixed(1)} cm</div>
+                <div class="kpi-sub">Spicchio ${angoloGradino.toFixed(1)}°</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Passaggio Testa</div>
+                <div class="kpi-val">${passaggioTesta.toFixed(0)} cm</div>
+                <div class="kpi-sub">Con solaio ${solaio} cm</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Foro Minimo Solaio</div>
+                <div class="kpi-val">${foroMinimo} cm</div>
+                <div class="kpi-sub">Passaggio utile ${larghezzaUtile.toFixed(1)} cm</div>
+            </div>
+        `;
+
+        let alertsHtml = '';
+        if (alzata >= 17 && alzata <= 21) {
+            alertsHtml += `<div class="alert ok"><strong>Alzata regolare (${alzata.toFixed(2)} cm):</strong> rientra nel range ottimale per scale a chiocciola (17 – 21 cm).</div>`;
+        } else if (alzata > 21) {
+            alertsHtml += `<div class="alert warn"><strong>Alzata ripida (${alzata.toFixed(2)} cm):</strong> valuta di aumentare di +1 alzata se il passaggio testa lo consente.</div>`;
+        } else {
+            alertsHtml += `<div class="alert warn"><strong>Alzata molto bassa (${alzata.toFixed(2)} cm):</strong> richiede più gradini e riduce lo spazio testa.</div>`;
+        }
+
+        if (passaggioTesta < 195) {
+            alertsHtml += `<div class="alert err"><strong>Attenzione passaggio testa (${passaggioTesta.toFixed(1)} cm):</strong> inferiore ai 195–200 cm consigliati. Riduci il numero di alzate o aumenta il diametro.</div>`;
+        } else {
+            alertsHtml += `<div class="alert ok"><strong>Passaggio testa sicuro (${passaggioTesta.toFixed(1)} cm):</strong> spazio libero adeguato sotto il solaio al giro completo (360°). Formula Blondel (2A+P): <strong>${blondel.toFixed(1)} cm</strong>.</div>`;
+        }
+        document.getElementById('alertsContainer').innerHTML = alertsHtml;
+
+        datiQuoteExport = [];
+        let quoteHtml = '';
+        for (let i = 1; i <= numGradini; i++) {
+            const q = i * alzata;
+            const ang = i * angoloGradino;
+            const giri = (ang / 360).toFixed(2);
+            datiQuoteExport.push({ elemento: `Gradino ${i}`, quota: q.toFixed(2), angolo: ang.toFixed(1), giri });
+            quoteHtml += `<tr>
+                <td>Gradino ${i}</td>
+                <td class="num">${q.toFixed(1)} cm</td>
+                <td class="num">${ang.toFixed(1)}°</td>
+                <td class="num">${giri}</td>
+            </tr>`;
+        }
+        datiQuoteExport.push({ elemento: 'Pianerottolo Sbarco', quota: H.toFixed(2), angolo: rotazioneTotale.toFixed(1), giri: (rotazioneTotale / 360).toFixed(2) });
+        quoteHtml += `<tr style="font-weight:700; background:#eff6ff;">
+            <td>Pianerottolo Sbarco (Alzata ${numAlzate})</td>
+            <td class="num">${H.toFixed(1)} cm</td>
+            <td class="num">${rotazioneTotale.toFixed(1)}°</td>
+            <td class="num">${(rotazioneTotale / 360).toFixed(2)}</td>
+        </tr>`;
+        document.getElementById('quoteBody').innerHTML = quoteHtml;
+
+        const circonferenza = Math.PI * (D - 4);
+        const mlCorrimano = (Math.sqrt(Math.pow((rotazioneTotale / 360) * circonferenza, 2) + Math.pow(H, 2)) / 100) + 0.5;
+        const cGrad = parseFloat(document.getElementById('costoGradino').value) || 0;
+        const cSbarco = parseFloat(document.getElementById('costoSbarco').value) || 0;
+        const cStr = parseFloat(document.getElementById('costoStruttura').value) || 0;
+        const cCorr = parseFloat(document.getElementById('costoCorrimano').value) || 0;
+        const cPosa = parseFloat(document.getElementById('costoPosa').value) || 0;
+
+        const totGrad = numGradini * cGrad;
+        const totCorr = mlCorrimano * cCorr;
+        const totaleGenerale = totGrad + cSbarco + cStr + totCorr + cPosa;
+
+        document.getElementById('preventivoBody').innerHTML = `
+            <tr>
+                <td>Gradini sagomati (${document.getElementById('materiale').selectedOptions[0].text})</td>
+                <td class="num">${numGradini} pz</td>
+                <td class="num">€ ${cGrad.toFixed(2)}</td>
+                <td class="num">€ ${totGrad.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td>Pianerottolo di sbarco sagomato (${angoloPianerottolo}°)</td>
+                <td class="num">1 pz</td>
+                <td class="num">€ ${cSbarco.toFixed(2)}</td>
+                <td class="num">€ ${cSbarco.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td>Kit palo centrale Ø ${dPalo} cm, distanziali e viteria</td>
+                <td class="num">1 kit</td>
+                <td class="num">€ ${cStr.toFixed(2)}</td>
+                <td class="num">€ ${cStr.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td>Corrimano elicoidale e colonnine</td>
+                <td class="num">${mlCorrimano.toFixed(2)} ml</td>
+                <td class="num">€ ${cCorr.toFixed(2)}</td>
+                <td class="num">€ ${totCorr.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td>Trasporto e posa in opera</td>
+                <td class="num">1 corpo</td>
+                <td class="num">€ ${cPosa.toFixed(2)}</td>
+                <td class="num">€ ${cPosa.toFixed(2)}</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="3">TOTALE STIMATO (IVA esclusa)</td>
+                <td class="num">€ ${totaleGenerale.toFixed(2)}</td>
+            </tr>
+        `;
+
+        disegnaPiantaSVG(D, dPalo, numGradini, angoloGradino, angoloPianerottolo, forma, senso);
+        disegnaProspettoSVG(H, D, dPalo, solaio, numAlzate, alzata, passaggioTesta);
+    }
+
+    function disegnaPiantaSVG(D, dPalo, numGradini, angoloGradino, angoloSbarco, forma, senso) {
+        const svg = document.getElementById('svgPianta');
+        const cx = 180, cy = 180;
+        const R = 135;
+        const rPalo = Math.max(10, (dPalo / D) * R);
+        const dir = senso === 'orario' ? 1 : -1;
+
+        let out = `<defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+            </marker>
+        </defs>`;
+
+        if (forma === 'tonda') {
+            out += `<circle cx="${cx}" cy="${cy}" r="${R + 8}" fill="none" stroke="#94a3b8" stroke-dasharray="5,4" stroke-width="1.5"/>`;
+            out += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#f8fafc" stroke="#334155" stroke-width="2"/>`;
+        } else {
+            const L = R * 2;
+            out += `<rect x="${cx - R - 8}" y="${cy - R - 8}" width="${L + 16}" height="${L + 16}" fill="none" stroke="#94a3b8" stroke-dasharray="5,4" stroke-width="1.5"/>`;
+            out += `<rect x="${cx - R}" y="${cy - R}" width="${L}" height="${L}" fill="#f8fafc" stroke="#334155" stroke-width="2"/>`;
+        }
+
+        const visibili = Math.min(numGradini, Math.floor(330 / angoloGradino));
+        const startBase = 90;
+
+        for (let i = 0; i < visibili; i++) {
+            const a1 = (startBase + dir * i * angoloGradino) * Math.PI / 180;
+            const a2 = (startBase + dir * (i + 1) * angoloGradino) * Math.PI / 180;
+            const x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+            const x2 = cx + R * Math.cos(a2), y2 = cy + R * Math.sin(a2);
+            const largeArc = angoloGradino > 180 ? 1 : 0;
+            const sweep = dir === 1 ? 1 : 0;
+            const fill = i % 2 === 0 ? '#e2e8f0' : '#f1f5f9';
+
+            out += `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${R} ${R} 0 ${largeArc} ${sweep} ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${fill}" stroke="#64748b" stroke-width="1"/>`;
+        }
+
+        const endGradAngle = startBase + dir * numGradini * angoloGradino;
+        const s1 = endGradAngle * Math.PI / 180;
+        const s2 = (endGradAngle + dir * angoloSbarco) * Math.PI / 180;
+        const sx1 = cx + R * Math.cos(s1), sy1 = cy + R * Math.sin(s1);
+        const sx2 = cx + R * Math.cos(s2), sy2 = cy + R * Math.sin(s2);
+        const sweepS = dir === 1 ? 1 : 0;
+        out += `<path d="M ${cx} ${cy} L ${sx1.toFixed(1)} ${sy1.toFixed(1)} A ${R} ${R} 0 0 ${sweepS} ${sx2.toFixed(1)} ${sy2.toFixed(1)} Z" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>`;
+
+        const rStep = R * 0.68;
+        const p1 = (startBase + dir * 10) * Math.PI / 180;
+        const p2 = (endGradAngle + dir * (angoloSbarco / 2)) * Math.PI / 180;
+        out += `<path d="M ${(cx + rStep * Math.cos(p1)).toFixed(1)} ${(cy + rStep * Math.sin(p1)).toFixed(1)} A ${rStep} ${rStep} 0 1 ${sweepS} ${(cx + rStep * Math.cos(p2)).toFixed(1)} ${(cy + rStep * Math.sin(p2)).toFixed(1)}" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>`;
+
+        out += `<circle cx="${cx}" cy="${cy}" r="${rPalo}" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>`;
+
+        out += `<text x="${cx}" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Ingombro Ø ${D} cm (Foro ${D + 6} cm)</text>`;
+        out += `<text x="${cx}" y="346" text-anchor="middle" font-size="11" font-weight="600" fill="#15803d">▲ INGRESSO (Partenza)</text>`;
+        out += `<text x="${cx}" y="358" text-anchor="middle" font-size="10" fill="#1d4ed8">Area blu = Pianerottolo di sbarco</text>`;
+
+        svg.innerHTML = out;
+    }
+
+    function disegnaProspettoSVG(H, D, dPalo, solaio, numAlzate, alzata, passaggioTesta) {
+        const svg = document.getElementById('svgProspetto');
+        const bottomY = 315;
+        const topY = 55;
+        const drawH = bottomY - topY;
+        const scaleY = drawH / H;
+        const solaioPx = Math.max(8, solaio * scaleY);
+        const cx = 175;
+        const halfW = 82;
+        const paloW = Math.max(8, (dPalo / D) * (halfW * 2));
+
+        let out = '';
+
+        out += `<line x1="20" y1="${bottomY}" x2="340" y2="${bottomY}" stroke="#0f172a" stroke-width="3"/>`;
+        out += `<text x="25" y="${bottomY + 14}" font-size="10" fill="#475569">Quota 0,0 cm (Pavimento inferiore)</text>`;
+
+        out += `<rect x="20" y="${topY}" width="${cx - halfW - 28}" height="${solaioPx}" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>`;
+        out += `<rect x="${cx + halfW + 8}" y="${topY}" width="${340 - (cx + halfW + 8)}" height="${solaioPx}" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>`;
+        out += `<line x1="20" y1="${topY}" x2="340" y2="${topY}" stroke="#0f172a" stroke-width="2"/>`;
+        out += `<text x="25" y="${topY - 6}" font-size="10" font-weight="700" fill="#0f172a">Quota +${H} cm (Sbarco superiore)</text>`;
+
+        out += `<rect x="${cx - paloW / 2}" y="${topY - 25}" width="${paloW}" height="${drawH + 25}" fill="#334155"/>`;
+
+        const numGradini = numAlzate - 1;
+        for (let i = 1; i <= numGradini; i++) {
+            const gy = bottomY - i * alzata * scaleY;
+            const fase = Math.sin((i / 6) * Math.PI);
+            const xStart = fase >= 0 ? cx : cx - halfW * Math.abs(fase);
+            const wGrad = halfW * Math.max(0.35, Math.abs(fase));
+            out += `<rect x="${xStart.toFixed(1)}" y="${(gy - 3).toFixed(1)}" width="${wGrad.toFixed(1)}" height="5" rx="1.5" fill="#d97706" stroke="#92400e" stroke-width="0.8"/>`;
+        }
+
+        out += `<rect x="${cx}" y="${topY}" width="${halfW + 8}" height="7" fill="#2563eb" stroke="#1e40af" stroke-width="1"/>`;
+
+        out += `<line x1="42" y1="${topY}" x2="42" y2="${bottomY}" stroke="#1d4ed8" stroke-width="1.5"/>`;
+        out += `<line x1="37" y1="${topY}" x2="47" y2="${topY}" stroke="#1d4ed8" stroke-width="1.5"/>`;
+        out += `<line x1="37" y1="${bottomY}" x2="47" y2="${bottomY}" stroke="#1d4ed8" stroke-width="1.5"/>`;
+        out += `<text x="36" y="${(topY + bottomY) / 2}" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8" transform="rotate(-90, 36, ${(topY + bottomY) / 2})">H = ${H} cm</text>`;
+
+        const intradossoY = topY + solaioPx;
+        const gradinoSottoY = Math.min(bottomY - 10, intradossoY + passaggioTesta * scaleY);
+        const colorTesta = passaggioTesta < 195 ? '#dc2626' : '#15803d';
+        out += `<line x1="305" y1="${intradossoY}" x2="305" y2="${gradinoSottoY}" stroke="${colorTesta}" stroke-width="1.5" stroke-dasharray="3,2"/>`;
+        out += `<line x1="300" y1="${intradossoY}" x2="310" y2="${intradossoY}" stroke="${colorTesta}" stroke-width="1.5"/>`;
+        out += `<line x1="300" y1="${gradinoSottoY}" x2="310" y2="${gradinoSottoY}" stroke="${colorTesta}" stroke-width="1.5"/>`;
+        out += `<text x="313" y="${(intradossoY + gradinoSottoY) / 2}" font-size="10" font-weight="700" fill="${colorTesta}">Testa</text>`;
+        out += `<text x="313" y="${(intradossoY + gradinoSottoY) / 2 + 12}" font-size="10" font-weight="700" fill="${colorTesta}">${passaggioTesta.toFixed(0)} cm</text>`;
+
+        svg.innerHTML = out;
+    }
+
+    function scaricaSVG(svgId, filename) {
+        const svgEl = document.getElementById(svgId);
+        const clone = svgEl.cloneNode(true);
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+        clone.style.backgroundColor = '#ffffff';
+
+        const serializer = new XMLSerializer();
+        const source = '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n' + serializer.serializeToString(clone);
+        const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+
+        setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }, 500);
+    }
+
+    function scaricaCSV() {
+        let csv = 'Elemento;Quota da terra (cm);Angolo cumulativo (gradi);Giri\n';
+        datiQuoteExport.forEach(r => {
+            csv += `${r.elemento};${r.quota};${r.angolo};${r.giri}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'quote-scala-chiocciola.csv';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }, 500);
+    }
+
+    aggiorna();
+    </script>
+
+</body>
+</html>
