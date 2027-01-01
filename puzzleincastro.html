@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Puzzle a Incastro Pro - Rotazione, Gruppi e Bordi</title>
+<style>
+  :root {
+    --bg: #1e272e;
+    --panel: #2f3640;
+    --accent: #00a8ff;
+    --success: #4cd137;
+    --warn: #fbc531;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0; background: var(--bg); color: #fff;
+    display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 14px; background: var(--panel); box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    flex-wrap: wrap; gap: 8px; z-index: 100;
+  }
+  .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  select, button, .file-label {
+    background: #353b48; color: #fff; border: 1px solid #718093;
+    padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    transition: all 0.2s; font-weight: 600;
+  }
+  button:hover, .file-label:hover { background: var(--accent); border-color: var(--accent); color: #000; }
+  button.active { background: var(--warn); border-color: var(--warn); color: #000; }
+  input[type="file"] { display: none; }
+  .stats {
+    display: flex; gap: 14px; font-size: 13px; font-weight: bold;
+    background: rgba(0,0,0,0.35); padding: 5px 12px; border-radius: 20px;
+  }
+  .stats span { color: var(--accent); }
+  #workspace {
+    flex: 1; position: relative; overflow: hidden;
+    background: radial-gradient(circle at center, #2c3a47 0%, #18222b 100%);
+    touch-action: none;
+  }
+  #board-guide {
+    position: absolute; border: 2px dashed rgba(255,255,255,0.28);
+    background: rgba(0,0,0,0.25); border-radius: 4px;
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.4);
+    pointer-events: none; transition: opacity 0.2s;
+  }
+  #ghost-img {
+    width: 100%; height: 100%; opacity: 0.2; display: none; pointer-events: none;
+  }
+  .piece-canvas {
+    position: absolute; cursor: grab;
+    filter: drop-shadow(2px 4px 5px rgba(0,0,0,0.55));
+    transition: filter 0.15s, opacity 0.2s;
+    touch-action: none;
+  }
+  .piece-canvas.dragging {
+    cursor: grabbing;
+    filter: drop-shadow(6px 12px 14px rgba(0,0,0,0.75));
+  }
+  .piece-canvas.locked {
+    cursor: default;
+    filter: none;
+  }
+  .piece-canvas.flash {
+    filter: drop-shadow(0 0 14px var(--success)) brightness(1.25);
+  }
+  #hint-bar {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.65); padding: 5px 14px; border-radius: 15px;
+    font-size: 12px; color: #dcdde1; pointer-events: none; z-index: 90;
+    white-space: nowrap;
+  }
+  #win-modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    display: none; justify-content: center; align-items: center; z-index: 200;
+  }
+  .modal-card {
+    background: var(--panel); padding: 26px; border-radius: 14px;
+    text-align: center; border: 2px solid var(--success); max-width: 340px; width: 90%;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+  }
+  .modal-card h2 { color: var(--success); margin-top: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="controls">
+    <select id="count-select" onchange="initGame()">
+      <option value="3">9 Pezzi (3x3)</option>
+      <option value="4" selected>16 Pezzi (4x4)</option>
+      <option value="5">25 Pezzi (5x5)</option>
+      <option value="6">36 Pezzi (6x6)</option>
+    </select>
+    <select id="theme-select" onchange="selectTheme()">
+      <option value="sunset">🌅 Tramonto Marino</option>
+      <option value="alpine">🏔️ Paesaggio Alpino</option>
+      <option value="geo">🎨 Arte Geometrica</option>
+    </select>
+    <label class="file-label">
+      📷 Foto
+      <input type="file" id="img-upload" accept="image/*" onchange="handleImageUpload(event)">
+    </label>
+    <button id="rot-mode-btn" class="active" onclick="toggleRotationMode()">🔄 Rotazione: ON</button>
+    <button id="edge-btn" onclick="toggleEdgeFilter()">🔲 Solo Bordi: OFF</button>
+    <button id="ghost-btn" onclick="toggleGhost()">👁️ Guida: OFF</button>
+    <button onclick="scatterPieces()">🔀 Spargi</button>
+  </div>
+  <div class="stats">
+    <div>Gruppi: <span id="groups-count">16</span></div>
+    <div>Tempo: <span id="timer">00:00</span></div>
+  </div>
+</header>
+
+<div id="workspace">
+  <div id="board-guide">
+    <img id="ghost-img" alt="Guida">
+  </div>
+  <div id="hint-bar">Trascina per unire i pezzi • Clic / Tocco rapido per ruotare di 90°</div>
+</div>
+
+<div id="win-modal">
+  <div class="modal-card">
+    <h2>🎉 Puzzle Completato!</h2>
+    <p id="win-summary"></p>
+    <button onclick="closeModal()">Nuova Partita</button>
+  </div>
+</div>
+
+<script>
+  const workspace = document.getElementById('workspace');
+  const boardGuide = document.getElementById('board-guide');
+  const ghostImg = document.getElementById('ghost-img');
+
+  let gridSize = 4;
+  let boardW = 360, boardH = 360;
+  let boardX = 0, boardY = 0;
+  let pieceW = 90, pieceH = 90, tabSize = 20;
+
+  let sourceCanvas = document.createElement('canvas');
+  let pieces = [];
+  let groups = [];
+  let rotationEnabled = true;
+  let edgeFilterActive = false;
+  let ghostVisible = false;
+
+  let seconds = 0;
+  let timerInterval = null;
+  let gameStarted = false;
+  let audioCtx = null;
+
+  // Variabili trascinamento
+  let activeGroup = null;
+  let dragStartX = 0, dragStartY = 0;
+  let initialGroupPositions = [];
+  let hasMoved = false;
+  let maxZ = 10;
+
+  function playSnapSound(isWin = false) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (isWin) {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+        osc.frequency.setValueAtTime(1046.5, audioCtx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.55);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.55);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(680, audioCtx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.1);
+      }
+    } catch (e) {}
+  }
+
+  function generateBuiltInArt(type, w, h) {
+    sourceCanvas.width = w;
+    sourceCanvas.height = h;
+    const ctx = sourceCanvas.getContext('2d');
+
+    if (type === 'sunset') {
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+      sky.addColorStop(0, '#1e3799');
+      sky.addColorStop(0.5, '#e55039');
+      sky.addColorStop(1, '#f6b93b');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h * 0.65);
+
+      ctx.fillStyle = '#fff200';
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.55, w * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+
+      const sea = ctx.createLinearGradient(0, h * 0.65, 0, h);
+      sea.addColorStop(0, '#0a3d62');
+      sea.addColorStop(1, '#0c2461');
+      ctx.fillStyle = sea;
+      ctx.fillRect(0, h * 0.65, w, h * 0.35);
+
+      ctx.fillStyle = 'rgba(246, 185, 59, 0.5)';
+      for (let i = 0; i < 8; i++) {
+        ctx.fillRect(w * 0.35 + (i % 2) * 15, h * 0.67 + i * (h * 0.04), w * 0.3 - i * 10, 4);
+      }
+    } else if (type === 'alpine') {
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#4a69bd');
+      sky.addColorStop(1, '#82ccdd');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(w * 0.8, h * 0.2, w * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Montagne
+      ctx.fillStyle = '#576574';
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.75);
+      ctx.lineTo(w * 0.3, h * 0.28);
+      ctx.lineTo(w * 0.65, h * 0.75);
+      ctx.fill();
+
+      ctx.fillStyle = '#222f3e';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.35, h * 0.75);
+      ctx.lineTo(w * 0.72, h * 0.22);
+      ctx.lineTo(w, h * 0.75);
+      ctx.fill();
+
+      // Cime innevate
+      ctx.fillStyle = '#f5f6fa';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.3, h * 0.28);
+      ctx.lineTo(w * 0.21, h * 0.42);
+      ctx.lineTo(w * 0.3, h * 0.39);
+      ctx.lineTo(w * 0.39, h * 0.42);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(w * 0.72, h * 0.22);
+      ctx.lineTo(w * 0.61, h * 0.38);
+      ctx.lineTo(w * 0.72, h * 0.35);
+      ctx.lineTo(w * 0.82, h * 0.38);
+      ctx.fill();
+
+      // Prato
+      ctx.fillStyle = '#10ac84';
+      ctx.fillRect(0, h * 0.75, w, h * 0.25);
+    } else {
+      const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#1dd1a1', '#5f27cd', '#ff9ff3'];
+      const step = w / 4;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          ctx.fillStyle = colors[(r * 3 + c) % colors.length];
+          ctx.fillRect(c * step, r * step, step, step);
+          ctx.fillStyle = colors[(r + c * 2 + 1) % colors.length];
+          ctx.beginPath();
+          ctx.arc(c * step + step / 2, r * step + step / 2, step * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ghostImg.src = sourceCanvas.toDataURL();
+  }
+
+  function selectTheme() {
+    const theme = document.getElementById('theme-select').value;
+    generateBuiltInArt(theme, 600, 600);
+    initGame();
+  }
+
+  function handleImageUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const minDim = Math.min(img.width, img.height);
+        const sx = (img.width - minDim) / 2;
+        const sy = (img.height - minDim) / 2;
+        sourceCanvas.width = 600;
+        sourceCanvas.height = 600;
+        const ctx = sourceCanvas.getContext('2d');
+        ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, 600, 600);
+        ghostImg.src = sourceCanvas.toDataURL();
+        initGame();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function calculateDimensions() {
+    const wsW = workspace.clientWidth;
+    const wsH = workspace.clientHeight;
+    const minSide = Math.min(wsW * 0.58, wsH * 0.68, 420);
+    boardW = Math.floor(minSide / gridSize) * gridSize;
+    boardH = boardW;
+    boardX = Math.floor((wsW - boardW) / 2);
+    boardY = Math.floor((wsH - boardH) / 2);
+
+    boardGuide.style.width = boardW + 'px';
+    boardGuide.style.height = boardH + 'px';
+    boardGuide.style.left = boardX + 'px';
+    boardGuide.style.top = boardY + 'px';
+
+    pieceW = boardW / gridSize;
+    pieceH = boardH / gridSize;
+    tabSize = Math.floor(pieceW * 0.22);
+  }
+
+  function drawPiecePath(ctx, w, h, tab, top, right, bottom, left, offsetX, offsetY) {
+    ctx.beginPath();
+    ctx.moveTo(offsetX, offsetY);
+
+    // Lato superiore
+    if (top === 0) {
+      ctx.lineTo(offsetX + w, offsetY);
+    } else {
+      ctx.lineTo(offsetX + w * 0.35, offsetY);
+      ctx.bezierCurveTo(offsetX + w * 0.35, offsetY - tab * top, offsetX + w * 0.65, offsetY - tab * top, offsetX + w * 0.65, offsetY);
+      ctx.lineTo(offsetX + w, offsetY);
+    }
+
+    // Lato destro
+    if (right === 0) {
+      ctx.lineTo(offsetX + w, offsetY + h);
+    } else {
+      ctx.lineTo(offsetX + w, offsetY + h * 0.35);
+      ctx.bezierCurveTo(offsetX + w + tab * right, offsetY + h * 0.35, offsetX + w + tab * right, offsetY + h * 0.65, offsetX + w, offsetY + h * 0.65);
+      ctx.lineTo(offsetX + w, offsetY + h);
+    }
+
+    // Lato inferiore
+    if (bottom === 0) {
+      ctx.lineTo(offsetX, offsetY + h);
+    } else {
+      ctx.lineTo(offsetX + w * 0.65, offsetY + h);
+      ctx.bezierCurveTo(offsetX + w * 0.65, offsetY + h + tab * bottom, offsetX + w * 0.35, offsetY + h + tab * bottom, offsetX + w * 0.35, offsetY + h);
+      ctx.lineTo(offsetX, offsetY + h);
+    }
+
+    // Lato sinistro
+    if (left === 0) {
+      ctx.lineTo(offsetX, offsetY);
+    } else {
+      ctx.lineTo(offsetX, offsetY + h * 0.65);
+      ctx.bezierCurveTo(offsetX - tab * left, offsetY + h * 0.65, offsetX - tab * left, offsetY + h * 0.35, offsetX, offsetY + h * 0.35);
+      ctx.lineTo(offsetX, offsetY);
+    }
+    ctx.closePath();
+  }
+
+  function initGame() {
+    clearInterval(timerInterval);
+    seconds = 0;
+    gameStarted = false;
+    updateTimer();
+
+    document.querySelectorAll('.piece-canvas').forEach(el => el.remove());
+    pieces = [];
+    groups = [];
+
+    gridSize = parseInt(document.getElementById('count-select').value, 10);
+    calculateDimensions();
+
+    // Genera incastri orizzontali e verticali
+    const hTabs = Array.from({ length: gridSize }, () => Array.from({ length: gridSize - 1 }, () => Math.random() > 0.5 ? 1 : -1));
+    const vTabs = Array.from({ length: gridSize - 1 }, () => Array.from({ length: gridSize }, () => Math.random() > 0.5 ? 1 : -1));
+
+    const pad = tabSize + 4;
+    const canvasW = pieceW + pad * 2;
+    const canvasH = pieceH + pad * 2;
+    const scaleSrc = sourceCanvas.width / boardW;
+
+    for (let r = 0; r < gridSize; r++) {
+      for (let c = 0; c < gridSize; c++) {
+        const top = r === 0 ? 0 : -vTabs[r - 1][c];
+        const bottom = r === gridSize - 1 ? 0 : vTabs[r][c];
+        const left = c === 0 ? 0 : -hTabs[r][c - 1];
+        const right = c === gridSize - 1 ? 0 : hTabs[r][c];
+
+        const cvs = document.createElement('canvas');
+        cvs.width = canvasW;
+        cvs.height = canvasH;
+        cvs.className = 'piece-canvas';
+        const ctx = cvs.getContext('2d');
+
+        ctx.save();
+        drawPiecePath(ctx, pieceW, pieceH, tabSize, top, right, bottom, left, pad, pad);
+        ctx.clip();
+
+        // Disegna porzione immagine sorgente
+        const sx = (c * pieceW - pad) * scaleSrc;
+        const sy = (r * pieceH - pad) * scaleSrc;
+        const sw = canvasW * scaleSrc;
+        const sh = canvasH * scaleSrc;
+        ctx.drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, canvasW, canvasH);
+        ctx.restore();
+
+        // Bordo incastro
+        drawPiecePath(ctx, pieceW, pieceH, tabSize, top, right, bottom, left, pad, pad);
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const isEdge = (r === 0 || r === gridSize - 1 || c === 0 || c === gridSize - 1);
+        const initialRot = rotationEnabled ? [0, 90, 180, 270][Math.floor(Math.random() * 4)] : 0;
+
+        const piece = {
+          id: r * gridSize + c,
+          r, c,
+          el: cvs,
+          pad,
+          x: 0,
+          y: 0,
+          rotation: initialRot,
+          isEdge,
+          locked: false,
+          groupId: r * gridSize + c
+        };
+
+        cvs.style.transform = `rotate(${piece.rotation}deg)`;
+        cvs.addEventListener('pointerdown', (e) => onPointerDown(e, piece));
+
+        workspace.appendChild(cvs);
+        pieces.push(piece);
+        groups.push({ id: piece.groupId, pieces: [piece], locked: false });
+      }
+    }
+
+    scatterPieces(true);
+    applyEdgeFilter();
+    updateGroupsCounter();
+  }
+
+  function scatterPieces(initial = false) {
+    const wsW = workspace.clientWidth;
+    const wsH = workspace.clientHeight;
+    const margin = 15;
+
+    groups.forEach(group => {
+      if (group.locked) return;
+      // Calcola ingombro del gruppo
+      let minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity;
+      group.pieces.forEach(p => {
+        if (p.r < minR) minR = p.r;
+        if (p.r > maxR) maxR = p.r;
+        if (p.c < minC) minC = p.c;
+        if (p.c > maxC) maxC = p.c;
+      });
+      const gW = (maxC - minC + 1) * pieceW;
+      const gH = (maxR - minR + 1) * pieceH;
+
+      let targetX, targetY;
+      let attempts = 0;
+      do {
+        targetX = margin + Math.random() * Math.max(10, wsW - gW - margin * 2);
+        targetY = margin + Math.random() * Math.max(10, wsH - gH - margin * 2);
+        attempts++;
+        // Evita il centro della tavola
+      } while (
+        attempts < 25 &&
+        targetX + gW > boardX + 20 &&
+        targetX < boardX + boardW - 20 &&
+        targetY + gH > boardY + 20 &&
+        targetY < boardY + boardH - 20
+      );
+
+      group.pieces.forEach(p => {
+        p.x = targetX + (p.c - minC) * pieceW - p.pad;
+        p.y = targetY + (p.r - minR) * pieceH - p.pad;
+        p.el.style.left = p.x + 'px';
+        p.el.style.top = p.y + 'px';
+      });
+    });
+  }
+
+  function onPointerDown(e, piece) {
+    if (piece.locked) return;
+    e.preventDefault();
+
+    if (!gameStarted) {
+      gameStarted = true;
+      timerInterval = setInterval(() => {
+        seconds++;
+        updateTimer();
+      }, 1000);
+    }
+
+    activeGroup = groups.find(g => g.id === piece.groupId);
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    hasMoved = false;
+
+    maxZ++;
+    initialGroupPositions = activeGroup.pieces.map(p => {
+      p.el.style.zIndex = maxZ;
+      p.el.classList.add('dragging');
+      return { piece: p, x: p.x, y: p.y };
+    });
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+  }
+
+  function onPointerMove(e) {
+    if (!activeGroup) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) hasMoved = true;
+
+    initialGroupPositions.forEach(item => {
+      item.piece.x = item.x + dx;
+      item.piece.y = item.y + dy;
+      item.piece.el.style.left = item.piece.x + 'px';
+      item.piece.el.style.top = item.piece.y + 'px';
+    });
+  }
+
+  function onPointerUp(e) {
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    if (!activeGroup) return;
+
+    activeGroup.pieces.forEach(p => p.el.classList.remove('dragging'));
+
+    // Se è stato un clic rapido (senza trascinamento), ruota il gruppo di 90 gradi
+    if (!hasMoved && rotationEnabled) {
+      rotateGroup(activeGroup);
+    }
+
+    checkSnapAndMerge(activeGroup);
+    activeGroup = null;
+  }
+
+  function rotateGroup(group) {
+    // Ruota attorno al baricentro del gruppo
+    let sumX = 0, sumY = 0;
+    group.pieces.forEach(p => {
+      sumX += p.x + p.pad + pieceW / 2;
+      sumY += p.y + p.pad + pieceH / 2;
+    });
+    const cx = sumX / group.pieces.length;
+    const cy = sumY / group.pieces.length;
+
+    group.pieces.forEach(p => {
+      p.rotation = (p.rotation + 90) % 360;
+      p.el.style.transform = `rotate(${p.rotation}deg)`;
+
+      const px = p.x + p.pad + pieceW / 2;
+      const py = p.y + p.pad + pieceH / 2;
+      // Rotazione oraria di 90 gradi delle coordinate relative al centro del gruppo
+      const relX = px - cx;
+      const relY = py - cy;
+      const newPx = cx - relY;
+      const newPy = cy + relX;
+
+      p.x = newPx - pieceW / 2 - p.pad;
+      p.y = newPy - pieceH / 2 - p.pad;
+      p.el.style.left = p.x + 'px';
+      p.el.style.top = p.y + 'px';
+    });
+  }
+
+  function flashPieces(pieceList) {
+    pieceList.forEach(p => {
+      p.el.classList.add('flash');
+      setTimeout(() => p.el.classList.remove('flash'), 350);
+    });
+  }
+
+  function checkSnapAndMerge(currentGroup) {
+    const snapDist = Math.max(22, pieceW * 0.28);
+    let mergedSomething = false;
+
+    // 1. Controlla aggancio con la tavola centrale (solo se rotazione è 0)
+    const refPiece = currentGroup.pieces[0];
+    if (refPiece.rotation === 0) {
+      const targetX = boardX + refPiece.c * pieceW - refPiece.pad;
+      const targetY = boardY + refPiece.r * pieceH - refPiece.pad;
+      if (Math.hypot(refPiece.x - targetX, refPiece.y - targetY) < snapDist) {
+        currentGroup.locked = true;
+        currentGroup.pieces.forEach(p => {
+          p.locked = true;
+          p.x = boardX + p.c * pieceW - p.pad;
+          p.y = boardY + p.r * pieceH - p.pad;
+          p.el.style.left = p.x + 'px';
+          p.el.style.top = p.y + 'px';
+          p.el.style.zIndex = 1;
+          p.el.classList.add('locked');
+        });
+        flashPieces(currentGroup.pieces);
+        playSnapSound(false);
+        mergedSomething = true;
+      }
+    }
+
+    // 2. Controlla unione con altri gruppi (anche fuori dalla tavola, purché abbiano la stessa rotazione)
+    let keepChecking = true;
+    while (keepChecking) {
+      keepChecking = false;
+      for (let i = 0; i < groups.length; i++) {
+        const otherGroup = groups[i];
+        if (otherGroup.id === currentGroup.id) continue;
+
+        let matchFound = false;
+        let offsetX = 0, offsetY = 0;
+
+        for (const p1 of currentGroup.pieces) {
+          for (const p2 of otherGroup.pieces) {
+            if (p1.rotation !== p2.rotation) continue;
+            const dr = p2.r - p1.r;
+            const dc = p2.c - p1.c;
+            if (Math.abs(dr) + Math.abs(dc) !== 1) continue;
+
+            // Calcola vettore atteso da p1 a p2 in base all'angolo di rotazione condiviso
+            let expectedDx = dc * pieceW;
+            let expectedDy = dr * pieceH;
+            if (p1.rotation === 90) {
+              expectedDx = -dr * pieceH;
+              expectedDy = dc * pieceW;
+            } else if (p1.rotation === 180) {
+              expectedDx = -dc * pieceW;
+              expectedDy = -dr * pieceH;
+            } else if (p1.rotation === 270) {
+              expectedDx = dr * pieceH;
+              expectedDy = -dc * pieceW;
+            }
+
+            const actualDx = p2.x - p1.x;
+            const actualDy = p2.y - p1.y;
+
+            if (Math.hypot(actualDx - expectedDx, actualDy - expectedDy) < snapDist) {
+              matchFound = true;
+              offsetX = (p2.x - expectedDx) - p1.x;
+              offsetY = (p2.y - expectedDy) - p1.y;
+              break;
+            }
+          }
+          if (matchFound) break;
+        }
+
+        if (matchFound) {
+          if (otherGroup.locked) {
+            // Aggancia currentGroup al gruppo già bloccato sulla tavola
+            currentGroup.locked = true;
+            currentGroup.pieces.forEach(p => {
+              p.locked = true;
+              p.x = boardX + p.c * pieceW - p.pad;
+              p.y = boardY + p.r * pieceH - p.pad;
+              p.el.style.left = p.x + 'px';
+              p.el.style.top = p.y + 'px';
+              p.el.style.zIndex = 1;
+              p.el.classList.add('locked');
+              p.groupId = otherGroup.id;
+              otherGroup.pieces.push(p);
+            });
+            groups = groups.filter(g => g.id !== currentGroup.id);
+            currentGroup = otherGroup;
+          } else if (currentGroup.locked) {
+            otherGroup.locked = true;
+            otherGroup.pieces.forEach(p => {
+              p.locked = true;
+              p.x = boardX + p.c * pieceW - p.pad;
+              p.y = boardY + p.r * pieceH - p.pad;
+              p.el.style.left = p.x + 'px';
+              p.el.style.top = p.y + 'px';
+              p.el.style.zIndex = 1;
+              p.el.classList.add('locked');
+              p.groupId = currentGroup.id;
+              currentGroup.pieces.push(p);
+            });
+            groups = groups.filter(g => g.id !== otherGroup.id);
+          } else {
+            // Unione libera di due gruppi sullo schermo
+            currentGroup.pieces.forEach(p => {
+              p.x += offsetX;
+              p.y += offsetY;
+              p.el.style.left = p.x + 'px';
+              p.el.style.top = p.y + 'px';
+            });
+            otherGroup.pieces.forEach(p => {
+              p.groupId = currentGroup.id;
+              p.el.style.zIndex = maxZ;
+              currentGroup.pieces.push(p);
+            });
+            groups = groups.filter(g => g.id !== otherGroup.id);
+          }
+
+          flashPieces(currentGroup.pieces);
+          playSnapSound(false);
+          mergedSomething = true;
+          keepChecking = true;
+          break;
+        }
+      }
+    }
+
+    if (mergedSomething) {
+      applyEdgeFilter();
+      updateGroupsCounter();
+      checkWin();
+    }
+  }
+
+  function toggleRotationMode() {
+    rotationEnabled = !rotationEnabled;
+    const btn = document.getElementById('rot-mode-btn');
+    btn.innerText = rotationEnabled ? '🔄 Rotazione: ON' : '🔄 Rotazione: OFF';
+    btn.classList.toggle('active', rotationEnabled);
+    initGame();
+  }
+
+  function toggleEdgeFilter() {
+    edgeFilterActive = !edgeFilterActive;
+    const btn = document.getElementById('edge-btn');
+    btn.innerText = edgeFilterActive ? '🔲 Solo Bordi: ON' : '🔲 Solo Bordi: OFF';
+    btn.classList.toggle('active', edgeFilterActive);
+    applyEdgeFilter();
+  }
+
+  function applyEdgeFilter() {
+    pieces.forEach(p => {
+      if (p.locked) {
+        p.el.style.opacity = '1';
+        p.el.style.pointerEvents = 'none';
+        return;
+      }
+      const grp = groups.find(g => g.id === p.groupId);
+      const groupHasEdge = grp && grp.pieces.some(gp => gp.isEdge);
+      if (edgeFilterActive && !groupHasEdge) {
+        p.el.style.opacity = '0.12';
+        p.el.style.pointerEvents = 'none';
+      } else {
+        p.el.style.opacity = '1';
+        p.el.style.pointerEvents = 'auto';
+      }
+    });
+  }
+
+  function toggleGhost() {
+    ghostVisible = !ghostVisible;
+    ghostImg.style.display = ghostVisible ? 'block' : 'none';
+    const btn = document.getElementById('ghost-btn');
+    btn.innerText = ghostVisible ? '👁️ Guida: ON' : '👁️ Guida: OFF';
+    btn.classList.toggle('active', ghostVisible);
+  }
+
+  function updateGroupsCounter() {
+    document.getElementById('groups-count').innerText = groups.length;
+  }
+
+  function updateTimer() {
+    const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const secs = String(seconds % 60).padStart(2, '0');
+    document.getElementById('timer').innerText = `${mins}:${secs}`;
+  }
+
+  function checkWin() {
+    if (groups.length === 1 && groups[0].locked) {
+      clearInterval(timerInterval);
+      if (edgeFilterActive) {
+        edgeFilterActive = false;
+        document.getElementById('edge-btn').innerText = '🔲 Solo Bordi: OFF';
+        document.getElementById('edge-btn').classList.remove('active');
+        applyEdgeFilter();
+      }
+      playSnapSound(true);
+      const timeStr = document.getElementById('timer').innerText;
+      document.getElementById('win-summary').innerText = `Hai completato il puzzle da ${gridSize * gridSize} pezzi in ${timeStr}!`;
+      document.getElementById('win-modal').style.display = 'flex';
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('win-modal').style.display = 'none';
+    initGame();
+  }
+
+  window.addEventListener('resize', () => {
+    const prevX = boardX;
+    const prevY = boardY;
+    const prevW = boardW;
+    calculateDimensions();
+    if (prevW === boardW) {
+      const dx = boardX - prevX;
+      const dy = boardY - prevY;
+      pieces.forEach(p => {
+        if (p.locked) {
+          p.x += dx;
+          p.y += dy;
+          p.el.style.left = p.x + 'px';
+          p.el.style.top = p.y + 'px';
+        }
+      });
+    }
+  });
+
+  generateBuiltInArt('sunset', 600, 600);
+  initGame();
+</script>
+</body>
+</html>

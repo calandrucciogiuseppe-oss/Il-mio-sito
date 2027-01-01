@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Impara le Sillabe Pro</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: #fff7ed; color: #2c3e50;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 10px; user-select: none;
+  }
+  header {
+    width: 100%; max-width: 500px; display: flex; justify-content: space-between;
+    align-items: center; background: linear-gradient(135deg, #e67e22, #d35400); color: #fff;
+    padding: 10px 14px; border-radius: 14px; margin-bottom: 10px;
+    box-shadow: 0 4px 10px rgba(211, 84, 0, 0.25);
+  }
+  h1 { margin: 0; font-size: 19px; }
+  .header-right { display: flex; gap: 8px; align-items: center; }
+  .stars {
+    font-size: 16px; font-weight: bold; background: rgba(0,0,0,0.25);
+    padding: 4px 10px; border-radius: 20px;
+  }
+  .sound-btn {
+    background: rgba(255,255,255,0.2); border: 1.5px solid #fff; color: #fff;
+    font-size: 15px; padding: 4px 8px; border-radius: 10px; cursor: pointer;
+  }
+
+  .tabs {
+    display: flex; gap: 6px; width: 100%; max-width: 500px; margin-bottom: 10px;
+  }
+  .tab-btn {
+    flex: 1; padding: 10px 4px; border: none; border-radius: 12px;
+    font-size: 13px; font-weight: bold; background: #fdebd0; color: #d35400;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn.active { background: #d35400; color: #fff; box-shadow: 0 3px 8px rgba(211, 84, 0, 0.3); }
+
+  .panel {
+    display: none; width: 100%; max-width: 500px; background: #fff;
+    border-radius: 18px; padding: 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    flex-direction: column; align-items: center;
+  }
+  .panel.active { display: flex; }
+
+  /* ESPLORA SILLABE */
+  .cons-bar {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    margin-bottom: 12px; width: 100%;
+  }
+  .cons-btn {
+    width: 38px; height: 38px; border-radius: 10px; border: none;
+    background: #ecf0f1; color: #2c3e50; font-size: 18px; font-weight: bold;
+    cursor: pointer; box-shadow: 0 3px 0 #bdc3c7;
+  }
+  .cons-btn.active { background: #e67e22; color: #fff; box-shadow: 0 3px 0 #a04000; }
+
+  .syl-row {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; margin-bottom: 14px;
+  }
+  .syl-btn {
+    padding: 12px 0; font-size: 20px; font-weight: bold; border: none;
+    border-radius: 12px; background: #fef9e7; color: #b7950b;
+    border: 2px solid #f7dc6f; cursor: pointer;
+  }
+  .syl-btn.active { background: #f1c40f; color: #000; border-color: #d4ac0d; transform: scale(1.04); }
+
+  .flashcard {
+    width: 100%; background: #fef5e7; border: 3px solid #f39c12;
+    border-radius: 16px; padding: 14px; text-align: center; cursor: pointer;
+  }
+  .big-syl { font-size: 52px; font-weight: bold; color: #d35400; line-height: 1; }
+  .big-emoji { font-size: 64px; margin: 6px 0; }
+  .word-label { font-size: 26px; font-weight: bold; color: #2c3e50; letter-spacing: 1px; }
+  .word-label span { color: #e74c3c; text-decoration: underline; }
+  .hint-text { font-size: 12px; color: #7f8c8d; margin-top: 6px; }
+
+  /* COMPONI PAROLA */
+  .build-card {
+    text-align: center; background: #f4f6f7; border-radius: 16px;
+    padding: 14px; width: 100%; margin-bottom: 14px; border: 2px solid #d5dbdb;
+  }
+  .build-emoji { font-size: 68px; cursor: pointer; }
+  .slots-row {
+    display: flex; gap: 8px; justify-content: center; margin: 12px 0; min-height: 54px;
+  }
+  .syl-slot {
+    min-width: 68px; height: 52px; border: 3px dashed #3498db; border-radius: 12px;
+    display: flex; justify-content: center; align-items: center;
+    font-size: 24px; font-weight: bold; color: #2980b9; background: #ebf5fb;
+  }
+  .syl-slot.filled { border-style: solid; background: #d4efdf; border-color: #27ae60; color: #1e8449; }
+  .pool-row {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0;
+  }
+  .pool-tile {
+    padding: 14px 20px; font-size: 24px; font-weight: bold; border: none;
+    border-radius: 14px; background: #3498db; color: #fff; cursor: pointer;
+    box-shadow: 0 4px 0 #21618c;
+  }
+  .pool-tile:active { transform: translateY(4px); box-shadow: none; }
+  .pool-tile.used { opacity: 0.25; pointer-events: none; }
+  .reset-build-btn {
+    background: #95a5a6; color: #fff; border: none; padding: 8px 16px;
+    border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 6px;
+  }
+
+  /* QUIZ SILLABE */
+  .audio-btn {
+    background: #2ecc71; color: #fff; border: none; padding: 12px 22px;
+    font-size: 17px; font-weight: bold; border-radius: 30px; cursor: pointer;
+    margin: 10px 0 16px; box-shadow: 0 4px 0 #27ae60;
+  }
+  .quiz-options {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%;
+  }
+  .quiz-card {
+    padding: 20px 10px; font-size: 36px; font-weight: bold; border: 3px solid #dfe6e9;
+    border-radius: 16px; background: #f8f9fa; color: #2d3436; cursor: pointer;
+  }
+  .quiz-card.correct { background: #d4efdf; border-color: #2ecc71; color: #1e8449; }
+  .quiz-card.wrong { background: #fadbd8; border-color: #e74c3c; color: #922b21; }
+  .feedback-msg { font-size: 18px; font-weight: bold; min-height: 28px; margin-top: 12px; text-align: center; }
+
+  /* TROFEI */
+  .trophy-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin: 10px 0;
+  }
+  .trophy-item {
+    background: #f2f3f4; border: 2px solid #d5dbdb; border-radius: 12px;
+    padding: 10px 4px; text-align: center; opacity: 0.45;
+  }
+  .trophy-item.unlocked {
+    background: #fef9e7; border-color: #f1c40f; opacity: 1;
+    box-shadow: 0 3px 6px rgba(241, 196, 15, 0.25);
+  }
+  .trophy-emoji { font-size: 30px; }
+  .trophy-name { font-size: 12px; font-weight: bold; margin-top: 4px; }
+  .danger-btn {
+    background: #e74c3c; color: #fff; border: none; padding: 8px 14px;
+    border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧩 Impara le Sillabe</h1>
+  <div class="header-right">
+    <button class="sound-btn" id="fx-btn" onclick="toggleFx()">🔔 Suoni: ON</button>
+    <div class="stars">⭐ <span id="star-count">0</span></div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('esplora', this)">📖 Esplora</button>
+  <button class="tab-btn" onclick="switchTab('componi', this)">🧱 Componi</button>
+  <button class="tab-btn" onclick="switchTab('quiz', this)">🎯 Quiz</button>
+  <button class="tab-btn" onclick="switchTab('premi', this)">🏆 Premi</button>
+</div>
+
+<!-- PANNELLO 1: ESPLORA -->
+<div id="panel-esplora" class="panel active">
+  <div class="cons-bar" id="cons-bar"></div>
+  <div class="syl-row" id="syl-row"></div>
+  <div class="flashcard" onclick="speakExplore()">
+    <div class="big-syl" id="exp-syl">BA</div>
+    <div class="big-emoji" id="exp-emoji">🍌</div>
+    <div class="word-label" id="exp-word"><span>BA</span>NANA</div>
+    <div class="hint-text">🔊 Tocca la scheda per riascoltare</div>
+  </div>
+</div>
+
+<!-- PANNELLO 2: COMPONI PAROLA -->
+<div id="panel-componi" class="panel">
+  <div class="build-card">
+    <div class="build-emoji" id="build-emoji" onclick="speakBuildWord()">🐶</div>
+    <div class="hint-text">Tocca l'immagine per ascoltare la parola</div>
+    <div class="slots-row" id="slots-row"></div>
+  </div>
+  <div class="pool-row" id="pool-row"></div>
+  <div class="feedback-msg" id="build-feedback"></div>
+  <button class="reset-build-btn" onclick="resetCurrentBuild()">🔄 Ricomincia Parola</button>
+</div>
+
+<!-- PANNELLO 3: QUIZ -->
+<div id="panel-quiz" class="panel">
+  <div style="font-size:18px; font-weight:bold; text-align:center;">Ascolta la sillaba e toccala!</div>
+  <button class="audio-btn" onclick="repeatQuiz()">🔊 Ascolta Sillaba</button>
+  <div class="quiz-options" id="quiz-options"></div>
+  <div class="feedback-msg" id="quiz-feedback"></div>
+</div>
+
+<!-- PANNELLO 4: PREMI -->
+<div id="panel-premi" class="panel">
+  <div style="font-size:16px; font-weight:bold; margin-bottom:4px;">Parole sbloccate nei giochi:</div>
+  <div class="trophy-grid" id="trophy-grid"></div>
+  <button class="danger-btn" onclick="resetProgress()">🗑️ Azzera Progressi</button>
+</div>
+
+<script>
+var SYLLABLES_DATA = {
+  'B': [
+    { s: 'BA', w: 'BANANA', e: '🍌' },
+    { s: 'BE', w: 'BEFANA', e: '🧙‍♀️' },
+    { s: 'BI', w: 'BICI', e: '🚲' },
+    { s: 'BO', w: 'BOTTE', e: '🛢️' },
+    { s: 'BU', w: 'BUCO', e: '🕳️' }
+  ],
+  'C': [
+    { s: 'CA', w: 'CASA', e: '🏠' },
+    { s: 'CE', w: 'CESTINO', e: '🧺' },
+    { s: 'CI', w: 'CILIEGIA', e: '🍒' },
+    { s: 'CO', w: 'CORONA', e: '👑' },
+    { s: 'CU', w: 'CUORE', e: '❤️' }
+  ],
+  'D': [
+    { s: 'DA', w: 'DADO', e: '🎲' },
+    { s: 'DE', w: 'DENTE', e: '🦷' },
+    { s: 'DI', w: 'DITO', e: '☝️' },
+    { s: 'DO', w: 'DONO', e: '🎁' },
+    { s: 'DU', w: 'DUNA', e: '🏜️' }
+  ],
+  'F': [
+    { s: 'FA', w: 'FATA', e: '🧚' },
+    { s: 'FE', w: 'FERRO', e: '🧲' },
+    { s: 'FI', w: 'FIORE', e: '🌸' },
+    { s: 'FO', w: 'FOGLIA', e: '🍃' },
+    { s: 'FU', w: 'FUNGO', e: '🍄' }
+  ],
+  'G': [
+    { s: 'GA', w: 'GATTO', e: '🐱' },
+    { s: 'GE', w: 'GELATO', e: '🍦' },
+    { s: 'GI', w: 'GIRAFFA', e: '🦒' },
+    { s: 'GO', w: 'GOMMA', e: '🧼' },
+    { s: 'GU', w: 'GUFO', e: '🦉' }
+  ],
+  'L': [
+    { s: 'LA', w: 'LAGO', e: '🏞️' },
+    { s: 'LE', w: 'LEONE', e: '🦁' },
+    { s: 'LI', w: 'LIMONE', e: '🍋' },
+    { s: 'LO', w: 'LUPO', e: '🐺' },
+    { s: 'LU', w: 'LUNA', e: '🌙' }
+  ],
+  'M': [
+    { s: 'MA', w: 'MANO', e: '✋' },
+    { s: 'ME', w: 'MELA', e: '🍎' },
+    { s: 'MI', w: 'MIELE', e: '🍯' },
+    { s: 'MO', w: 'MOTO', e: '🏍️' },
+    { s: 'MU', w: 'MUCCA', e: '🐄' }
+  ],
+  'N': [
+    { s: 'NA', w: 'NAVE', e: '🚢' },
+    { s: 'NE', w: 'NEVE', e: '❄️' },
+    { s: 'NI', w: 'NIDO', e: '🪺' },
+    { s: 'NO', w: 'NOCE', e: '🌰' },
+    { s: 'NU', w: 'NUVOLA', e: '☁️' }
+  ],
+  'P': [
+    { s: 'PA', w: 'PALLA', e: '⚽' },
+    { s: 'PE', w: 'PERA', e: '🍐' },
+    { s: 'PI', w: 'PIZZA', e: '🍕' },
+    { s: 'PO', w: 'POLLO', e: '🐔' },
+    { s: 'PU', w: 'PULCINO', e: '🐤' }
+  ],
+  'R': [
+    { s: 'RA', w: 'RANA', e: '🐸' },
+    { s: 'RE', w: 'REGALO', e: '🎁' },
+    { s: 'RI', w: 'RISO', e: '🍚' },
+    { s: 'RO', w: 'ROSA', e: '🌹' },
+    { s: 'RU', w: 'RUOTA', e: '🛞' }
+  ],
+  'S': [
+    { s: 'SA', w: 'SALE', e: '🧂' },
+    { s: 'SE', w: 'SEDIA', e: '🪑' },
+    { s: 'SI', w: 'SIRENA', e: '🧜‍♀️' },
+    { s: 'SO', w: 'SOLE', e: '☀️' },
+    { s: 'SU', w: 'SUCCO', e: '🧃' }
+  ],
+  'T': [
+    { s: 'TA', w: 'TAVOLO', e: '🪵' },
+    { s: 'TE', w: 'TELEFONO', e: '📱' },
+    { s: 'TI', w: 'TIGRE', e: '🐯' },
+    { s: 'TO', w: 'TOPO', e: '🐭' },
+    { s: 'TU', w: 'TULIPANO', e: '🌷' }
+  ]
+};
+
+var WORDS_TO_BUILD = [
+  { w: 'CANE', parts: ['CA', 'NE'], e: '🐶' },
+  { w: 'LUNA', parts: ['LU', 'NA'], e: '🌙' },
+  { w: 'MELA', parts: ['ME', 'LA'], e: '🍎' },
+  { w: 'SOLE', parts: ['SO', 'LE'], e: '☀️' },
+  { w: 'RANA', parts: ['RA', 'NA'], e: '🐸' },
+  { w: 'TOPO', parts: ['TO', 'PO'], e: '🐭' },
+  { w: 'NAVE', parts: ['NA', 'VE'], e: '🚢' },
+  { w: 'PERA', parts: ['PE', 'RA'], e: '🍐' },
+  { w: 'DADO', parts: ['DA', 'DO'], e: '🎲' },
+  { w: 'GUFO', parts: ['GU', 'FO'], e: '🦉' },
+  { w: 'MATITA', parts: ['MA', 'TI', 'TA'], e: '✏️' },
+  { w: 'BANANA', parts: ['BA', 'NA', 'NA'], e: '🍌' },
+  { w: 'LIMONE', parts: ['LI', 'MO', 'NE'], e: '🍋' },
+  { w: 'CAROTA', parts: ['CA', 'RO', 'TA'], e: '🥕' },
+  { w: 'BALENA', parts: ['BA', 'LE', 'NA'], e: '🐋' },
+  { w: 'TAVOLO', parts: ['TA', 'VO', 'LO'], e: '🪵' }
+];
+
+var currentCons = 'B';
+var currentSylIdx = 0;
+var buildIdx = 0;
+var buildStep = 0;
+var quizTarget = null;
+var quizLocked = false;
+var fxEnabled = true;
+var audioCtx = null;
+
+var savedData = { stars: 0, unlocked: [] };
+try {
+  var raw = localStorage.getItem('sillabe_pro_data');
+  if (raw) savedData = JSON.parse(raw);
+} catch (err) {}
+
+function saveData() {
+  try {
+    localStorage.setItem('sillabe_pro_data', JSON.stringify(savedData));
+  } catch (err) {}
+}
+
+function playApplauseSound() {
+  if (!fxEnabled) return;
+  try {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    if (!audioCtx) return;
+
+    var notes = [523.25, 659.25, 783.99, 1046.5];
+    for (var i = 0; i < notes.length; i++) {
+      (function(freq, delay) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + 0.25);
+      })(notes[i], i * 0.09);
+    }
+
+    var bufSize = audioCtx.sampleRate * 0.6;
+    var buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    var ch = buf.getChannelData(0);
+    for (var j = 0; j < bufSize; j++) {
+      ch[j] = (Math.random() * 2 - 1) * Math.sin((j / bufSize) * Math.PI);
+    }
+    var noise = audioCtx.createBufferSource();
+    noise.buffer = buf;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1200;
+    var nGain = audioCtx.createGain();
+    nGain.gain.value = 0.18;
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(audioCtx.destination);
+    noise.start(audioCtx.currentTime + 0.15);
+  } catch (e) {}
+}
+
+function toggleFx() {
+  fxEnabled = !fxEnabled;
+  document.getElementById('fx-btn').innerText = fxEnabled ? '🔔 Suoni: ON' : '🔕 Suoni: OFF';
+}
+
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'it-IT';
+    u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function init() {
+  document.getElementById('star-count').innerText = savedData.stars;
+  var consBar = document.getElementById('cons-bar');
+  consBar.innerHTML = '';
+  var keys = Object.keys(SYLLABLES_DATA);
+  for (var i = 0; i < keys.length; i++) {
+    (function(c) {
+      var btn = document.createElement('button');
+      btn.className = 'cons-btn' + (c === currentCons ? ' active' : '');
+      btn.innerText = c;
+      btn.onclick = function() {
+        currentCons = c;
+        currentSylIdx = 0;
+        var all = document.querySelectorAll('.cons-btn');
+        for (var k = 0; k < all.length; k++) all[k].classList.remove('active');
+        btn.classList.add('active');
+        renderSylRow();
+        selectSyl(0);
+      };
+      consBar.appendChild(btn);
+    })(keys[i]);
+  }
+  renderSylRow();
+  selectSyl(0, true);
+  renderTrophies();
+}
+
+function renderSylRow() {
+  var row = document.getElementById('syl-row');
+  row.innerHTML = '';
+  var list = SYLLABLES_DATA[currentCons];
+  for (var i = 0; i < list.length; i++) {
+    (function(idx) {
+      var btn = document.createElement('button');
+      btn.className = 'syl-btn' + (idx === currentSylIdx ? ' active' : '');
+      btn.innerText = list[idx].s;
+      btn.onclick = function() {
+        selectSyl(idx);
+      };
+      row.appendChild(btn);
+    })(i);
+  }
+}
+
+function selectSyl(idx, silent) {
+  currentSylIdx = idx;
+  var btns = document.querySelectorAll('.syl-btn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle('active', i === idx);
+  }
+  var item = SYLLABLES_DATA[currentCons][idx];
+  document.getElementById('exp-syl').innerText = item.s;
+  document.getElementById('exp-emoji').innerText = item.e;
+  var rest = item.w.slice(item.s.length);
+  document.getElementById('exp-word').innerHTML = '<span>' + item.s + '</span>' + rest;
+  if (!silent) speakExplore();
+}
+
+function speakExplore() {
+  var item = SYLLABLES_DATA[currentCons][currentSylIdx];
+  speak(item.s.toLowerCase() + ', come ' + item.w.toLowerCase());
+}
+
+function switchTab(name, btn) {
+  var tabs = document.querySelectorAll('.tab-btn');
+  var panels = document.querySelectorAll('.panel');
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+  for (var j = 0; j < panels.length; j++) panels[j].classList.remove('active');
+  btn.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+
+  if (name === 'componi') loadBuildWord();
+  if (name === 'quiz') newQuizRound();
+  if (name === 'premi') renderTrophies();
+}
+
+/* COMPONI PAROLA */
+function loadBuildWord() {
+  buildStep = 0;
+  document.getElementById('build-feedback').innerText = '';
+  var item = WORDS_TO_BUILD[buildIdx];
+  document.getElementById('build-emoji').innerText = item.e;
+
+  var slotsRow = document.getElementById('slots-row');
+  slotsRow.innerHTML = '';
+  for (var i = 0; i < item.parts.length; i++) {
+    var slot = document.createElement('div');
+    slot.className = 'syl-slot';
+    slot.id = 'slot-' + i;
+    slot.innerText = '?';
+    slotsRow.appendChild(slot);
+  }
+
+  var pool = item.parts.slice();
+  var extraList = ['MA', 'LO', 'FI', 'TO', 'BA', 'SU', 'RE', 'PO'];
+  while (pool.length < item.parts.length + 2) {
+    var rand = extraList[Math.floor(Math.random() * extraList.length)];
+    if (pool.indexOf(rand) === -1) pool.push(rand);
+  }
+  pool.sort(function() { return 0.5 - Math.random(); });
+
+  var poolRow = document.getElementById('pool-row');
+  poolRow.innerHTML = '';
+  for (var j = 0; j < pool.length; j++) {
+    (function(syl) {
+      var btn = document.createElement('button');
+      btn.className = 'pool-tile';
+      btn.innerText = syl;
+      btn.onclick = function() {
+        handlePoolClick(syl, btn);
+      };
+      poolRow.appendChild(btn);
+    })(pool[j]);
+  }
+  speakBuildWord();
+}
+
+function speakBuildWord() {
+  var item = WORDS_TO_BUILD[buildIdx];
+  speak('Componi la parola: ' + item.w.toLowerCase());
+}
+
+function handlePoolClick(syl, btn) {
+  var item = WORDS_TO_BUILD[buildIdx];
+  if (syl === item.parts[buildStep]) {
+    var slot = document.getElementById('slot-' + buildStep);
+    slot.innerText = syl;
+    slot.classList.add('filled');
+    btn.classList.add('used');
+    buildStep++;
+    speak(syl.toLowerCase());
+
+    if (buildStep === item.parts.length) {
+      savedData.stars++;
+      if (savedData.unlocked.indexOf(item.w) === -1) {
+        savedData.unlocked.push(item.w);
+      }
+      saveData();
+      document.getElementById('star-count').innerText = savedData.stars;
+      document.getElementById('build-feedback').innerText = '🎉 Evviva! Hai composto ' + item.w + '!';
+      playApplauseSound();
+      setTimeout(function() {
+        speak('Bravissimo! ' + item.w.toLowerCase());
+      }, 450);
+      setTimeout(function() {
+        buildIdx = (buildIdx + 1) % WORDS_TO_BUILD.length;
+        loadBuildWord();
+      }, 2400);
+    }
+  } else {
+    document.getElementById('build-feedback').innerText = '❌ Non inizia con ' + syl + ', riprova!';
+    speak('No, riprova!');
+  }
+}
+
+function resetCurrentBuild() {
+  loadBuildWord();
+}
+
+/* QUIZ SILLABE */
+function getAllSyllablesFlat() {
+  var res = [];
+  var keys = Object.keys(SYLLABLES_DATA);
+  for (var i = 0; i < keys.length; i++) {
+    var arr = SYLLABLES_DATA[keys[i]];
+    for (var j = 0; j < arr.length; j++) res.push(arr[j]);
+  }
+  return res;
+}
+
+function newQuizRound() {
+  quizLocked = false;
+  document.getElementById('quiz-feedback').innerText = '';
+  var all = getAllSyllablesFlat().sort(function() { return 0.5 - Math.random(); });
+  var choices = all.slice(0, 4);
+  quizTarget = choices[Math.floor(Math.random() * 4)];
+
+  var box = document.getElementById('quiz-options');
+  box.innerHTML = '';
+  for (var i = 0; i < choices.length; i++) {
+    (function(item) {
+      var btn = document.createElement('button');
+      btn.className = 'quiz-card';
+      btn.innerText = item.s;
+      btn.onclick = function() {
+        if (quizLocked) return;
+        if (item.s === quizTarget.s) {
+          quizLocked = true;
+          btn.classList.add('correct');
+          savedData.stars++;
+          saveData();
+          document.getElementById('star-count').innerText = savedData.stars;
+          document.getElementById('quiz-feedback').innerText = '🎉 Esatto! ' + quizTarget.s + ' come ' + quizTarget.w + '!';
+          playApplauseSound();
+          setTimeout(function() {
+            speak('Ottimo! ' + quizTarget.s.toLowerCase());
+          }, 400);
+          setTimeout(newQuizRound, 2100);
+        } else {
+          btn.classList.add('wrong');
+          document.getElementById('quiz-feedback').innerText = '❌ Questa è ' + item.s + ', riprova!';
+          speak('Questa è ' + item.s.toLowerCase());
+        }
+      };
+      box.appendChild(btn);
+    })(choices[i]);
+  }
+  repeatQuiz();
+}
+
+function repeatQuiz() {
+  if (quizTarget) {
+    speak('Trova la sillaba: ' + quizTarget.s.toLowerCase() + ', come ' + quizTarget.w.toLowerCase());
+  }
+}
+
+/* BACHECA PREMI */
+function renderTrophies() {
+  var grid = document.getElementById('trophy-grid');
+  grid.innerHTML = '';
+  for (var i = 0; i < WORDS_TO_BUILD.length; i++) {
+    var item = WORDS_TO_BUILD[i];
+    var isUnlocked = savedData.unlocked.indexOf(item.w) !== -1;
+    var div = document.createElement('div');
+    div.className = 'trophy-item' + (isUnlocked ? ' unlocked' : '');
+    div.innerHTML = '<div class="trophy-emoji">' + (isUnlocked ? item.e : '🔒') + '</div>' +
+                    '<div class="trophy-name">' + (isUnlocked ? item.w : '???') + '</div>';
+    grid.appendChild(div);
+  }
+}
+
+function resetProgress() {
+  savedData = { stars: 0, unlocked: [] };
+  saveData();
+  document.getElementById('star-count').innerText = '0';
+  renderTrophies();
+}
+
+init();
+</script>
+</body>
+</html>

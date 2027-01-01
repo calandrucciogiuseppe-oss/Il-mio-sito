@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tresette Pro Android</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: sans-serif;
+    background-color: #144d29;
+    color: #ffffff;
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    user-select: none;
+  }
+  header {
+    background: #0a2e17;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #2b7a48;
+    font-size: 13px;
+  }
+  .scores {
+    display: flex;
+    gap: 10px;
+    font-weight: bold;
+    color: #ffe082;
+  }
+  .btn-group {
+    display: flex;
+    gap: 6px;
+  }
+  button {
+    background: #ffb300;
+    color: #111;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  button:active { opacity: 0.8; }
+  button.accusa-btn {
+    background: #e53935;
+    color: #fff;
+    display: none;
+  }
+  .table {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 6px;
+    position: relative;
+  }
+  .top-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .label {
+    font-size: 11px;
+    background: rgba(0,0,0,0.4);
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 3px;
+  }
+  .hand-top {
+    display: flex;
+    justify-content: center;
+    height: 36px;
+  }
+  .mini-card {
+    width: 24px;
+    height: 34px;
+    background: #b71c1c;
+    border: 1px solid #fff;
+    border-radius: 3px;
+    margin-left: -10px;
+  }
+  .mini-card:first-child { margin-left: 0; }
+  .middle-area {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+  }
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 48px;
+  }
+  .side-cards {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .side-mini {
+    width: 34px;
+    height: 20px;
+    background: #b71c1c;
+    border: 1px solid #fff;
+    border-radius: 3px;
+    margin-top: -12px;
+  }
+  .side-mini:first-child { margin-top: 0; }
+  .center-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+  .played-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 112px;
+    min-width: 210px;
+    border: 2px dashed rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 6px;
+    background: rgba(0,0,0,0.15);
+  }
+  .played-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 10px;
+    color: #ffe082;
+    gap: 2px;
+  }
+  #status {
+    background: rgba(0,0,0,0.65);
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+    max-width: 92%;
+  }
+  .bottom-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 4px;
+  }
+  .player-hand {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    max-width: 100%;
+  }
+  .card {
+    width: 58px;
+    height: 88px;
+    background: #fffdf7;
+    color: #111;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4px;
+    font-weight: bold;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+  }
+  .card.playable {
+    border: 2px solid #ffd54f;
+    transform: translateY(-4px);
+    cursor: pointer;
+  }
+  .card.disabled {
+    opacity: 0.55;
+  }
+  .card-top { font-size: 12px; line-height: 1; }
+  .card-mid { font-size: 22px; text-align: center; line-height: 1; }
+  .card-bot { font-size: 9px; text-align: right; line-height: 1; }
+  .custom-badge {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    background: rgba(255,255,255,0.88);
+    color: #111;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 10px;
+  }
+  .suit-denari { color: #d49b00; }
+  .suit-coppe { color: #c62828; }
+  .suit-spade { color: #1565c0; }
+  .suit-bastoni { color: #2e7d32; }
+
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+  }
+  .modal-box {
+    background: #1b262c;
+    color: #fff;
+    padding: 16px;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 360px;
+    max-height: 85vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .modal-box select, .modal-box input {
+    width: 100%;
+    padding: 8px;
+    border-radius: 5px;
+    border: none;
+    margin-top: 4px;
+  }
+  .deck-badge {
+    background: #0a2e17;
+    border: 1px solid #ffd54f;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="scores">
+    <span id="score-t1">Noi: 0</span>
+    <span id="score-t2">Loro: 0</span>
+  </div>
+  <div class="btn-group">
+    <button id="btn-accusa" class="accusa-btn" onclick="openAccusaModal()">Accusa!</button>
+    <button onclick="openOptions()">Opzioni</button>
+    <button onclick="startNewMatch()">Nuova</button>
+  </div>
+</header>
+
+<div class="table" id="table-bg">
+  <div class="top-area">
+    <span class="label" id="top-name">Compagno</span>
+    <div class="hand-top" id="top-hand"></div>
+  </div>
+
+  <div class="middle-area">
+    <div class="side-col" id="left-col">
+      <span class="label">Avv. 2</span>
+      <div class="side-cards" id="left-hand"></div>
+    </div>
+
+    <div class="center-box">
+      <div class="deck-badge" id="deck-info">Mazzo: 20</div>
+      <div class="played-row" id="played-area"></div>
+      <div id="status">Avvio partita...</div>
+    </div>
+
+    <div class="side-col" id="right-col">
+      <span class="label">Avv. 1</span>
+      <div class="side-cards" id="right-hand"></div>
+    </div>
+  </div>
+
+  <div class="bottom-area">
+    <div class="player-hand" id="player-hand"></div>
+  </div>
+</div>
+
+<!-- Modal Opzioni -->
+<div class="modal" id="options-modal">
+  <div class="modal-box">
+    <h3 style="margin:0; color:#ffd54f;">Opzioni Tresette</h3>
+    <label>Modalità di Gioco:
+      <select id="opt-mode">
+        <option value="4">4 Giocatori (2 vs 2)</option>
+        <option value="2">2 Giocatori (1 vs 1 con Mazzo)</option>
+      </select>
+    </label>
+    <label>Punteggio Vittoria:
+      <select id="opt-target">
+        <option value="11">11 Punti</option>
+        <option value="21" selected>21 Punti</option>
+        <option value="31">31 Punti</option>
+      </select>
+    </label>
+    <label>Colore Tavolo:
+      <select id="opt-bg">
+        <option value="#144d29">Verde Classico</option>
+        <option value="#10375c">Blu Notte</option>
+        <option value="#5c1616">Rosso Velluto</option>
+      </select>
+    </label>
+    <label>Carica Carte JPG dal telefono (multiplo):
+      <input type="file" id="jpg-input" multiple onchange="handleJpgFiles(this.files)">
+    </label>
+    <div id="jpg-status" style="font-size:11px; color:#a5d6a7;">Nessun file JPG caricato.</div>
+    <div style="display:flex; gap:8px; margin-top:6px;">
+      <button style="flex:1;" onclick="applyOptions()">Applica e Riavvia</button>
+      <button style="flex:1; background:#777; color:#fff;" onclick="closeModal('options-modal')">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Accusa -->
+<div class="modal" id="accusa-modal">
+  <div class="modal-box">
+    <h3 style="margin:0; color:#ffd54f;">Dichiarazione Accuse</h3>
+    <div id="accusa-list"></div>
+    <button onclick="closeModal('accusa-modal')">Chiudi</button>
+  </div>
+</div>
+
+<script>
+var SUITS = [
+  { id: 'denari', name: 'Denari', symbol: '🪙', cls: 'suit-denari' },
+  { id: 'coppe', name: 'Coppe', symbol: '🏆', cls: 'suit-coppe' },
+  { id: 'spade', name: 'Spade', symbol: '⚔️', cls: 'suit-spade' },
+  { id: 'bastoni', name: 'Bastoni', symbol: '🪵', cls: 'suit-bastoni' }
+];
+
+// Tresette hierarchy: 3 > 2 > Asso > Re > Cavallo > Fante > 7 > 6 > 5 > 4
+// Points in thirds: Asso = 3 (1 pt), 3/2/Re/Cavallo/Fante = 1 (1/3 pt), 7/6/5/4 = 0
+var RANKS = [
+  { id: 3, name: '3', power: 10, thirds: 1 },
+  { id: 2, name: '2', power: 9, thirds: 1 },
+  { id: 1, name: 'Asso', power: 8, thirds: 3 },
+  { id: 10, name: 'Re', power: 7, thirds: 1 },
+  { id: 9, name: 'Cavallo', power: 6, thirds: 1 },
+  { id: 8, name: 'Fante', power: 5, thirds: 1 },
+  { id: 7, name: '7', power: 4, thirds: 0 },
+  { id: 6, name: '6', power: 3, thirds: 0 },
+  { id: 5, name: '5', power: 2, thirds: 0 },
+  { id: 4, name: '4', power: 1, thirds: 0 }
+];
+
+var customImages = {};
+var numPlayers = 4;
+var targetScore = 21;
+var matchScore1 = 0;
+var matchScore2 = 0;
+
+var deck = [];
+var players = [];
+var tableCards = [];
+var turnIndex = 0;
+var roundThirds1 = 0;
+var roundThirds2 = 0;
+var handNumber = 0;
+var waitingForHuman = false;
+var gameSessionId = 0;
+var activeTimer = null;
+
+function safeTimeout(fn, delay) {
+  if (activeTimer !== null) {
+    clearTimeout(activeTimer);
+    activeTimer = null;
+  }
+  var sid = gameSessionId;
+  activeTimer = setTimeout(function() {
+    activeTimer = null;
+    if (sid === gameSessionId) {
+      fn();
+    }
+  }, delay);
+}
+
+function setStatus(msg) {
+  document.getElementById('status').innerText = msg;
+}
+
+function startNewMatch() {
+  matchScore1 = 0;
+  matchScore2 = 0;
+  startNewHand();
+}
+
+function startNewHand() {
+  gameSessionId++;
+  if (activeTimer !== null) {
+    clearTimeout(activeTimer);
+    activeTimer = null;
+  }
+
+  deck = [];
+  for (var s = 0; s < SUITS.length; s++) {
+    for (var r = 0; r < RANKS.length; r++) {
+      deck.push({
+        key: SUITS[s].id + '_' + RANKS[r].id,
+        suit: SUITS[s],
+        rank: RANKS[r]
+      });
+    }
+  }
+
+  // Shuffle
+  for (var i = deck.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = deck[i];
+    deck[i] = deck[j];
+    deck[j] = tmp;
+  }
+
+  tableCards = [];
+  roundThirds1 = 0;
+  roundThirds2 = 0;
+  handNumber = 0;
+  turnIndex = 0;
+
+  if (numPlayers === 4) {
+    players = [
+      { id: 0, name: 'Tu', team: 1, hand: [], isHuman: true },
+      { id: 1, name: 'Avv. 1', team: 2, hand: [], isHuman: false },
+      { id: 2, name: 'Compagno', team: 1, hand: [], isHuman: false },
+      { id: 3, name: 'Avv. 2', team: 2, hand: [], isHuman: false }
+    ];
+    document.getElementById('top-name').innerText = 'Compagno';
+    document.getElementById('left-col').style.visibility = 'visible';
+    document.getElementById('right-col').style.visibility = 'visible';
+    document.getElementById('deck-info').style.display = 'none';
+  } else {
+    players = [
+      { id: 0, name: 'Tu', team: 1, hand: [], isHuman: true },
+      { id: 1, name: 'CPU', team: 2, hand: [], isHuman: false }
+    ];
+    document.getElementById('top-name').innerText = 'CPU';
+    document.getElementById('left-col').style.visibility = 'hidden';
+    document.getElementById('right-col').style.visibility = 'hidden';
+    document.getElementById('deck-info').style.display = 'block';
+  }
+
+  for (var c = 0; c < 10; c++) {
+    for (var p = 0; p < numPlayers; p++) {
+      players[p].hand.push(deck.pop());
+    }
+  }
+
+  sortPlayerHand();
+  checkAccuseAvailability();
+  renderAll();
+  beginTurn();
+}
+
+function sortPlayerHand() {
+  var suitOrder = { denari: 1, coppe: 2, spade: 3, bastoni: 4 };
+  players[0].hand.sort(function(a, b) {
+    if (suitOrder[a.suit.id] !== suitOrder[b.suit.id]) {
+      return suitOrder[a.suit.id] - suitOrder[b.suit.id];
+    }
+    return b.rank.power - a.rank.power;
+  });
+}
+
+function getPlayableIndices(hand) {
+  var indices = [];
+  if (tableCards.length === 0) {
+    for (var i = 0; i < hand.length; i++) indices.push(i);
+    return indices;
+  }
+  var leadSuitId = tableCards[0].card.suit.id;
+  for (var j = 0; j < hand.length; j++) {
+    if (hand[j].suit.id === leadSuitId) {
+      indices.push(j);
+    }
+  }
+  if (indices.length === 0) {
+    for (var k = 0; k < hand.length; k++) indices.push(k);
+  }
+  return indices;
+}
+
+function beginTurn() {
+  renderAll();
+  if (players[turnIndex].isHuman) {
+    waitingForHuman = true;
+    setStatus('Tocca a te! Scegli una carta.');
+    renderAll();
+  } else {
+    waitingForHuman = false;
+    setStatus('Turno di ' + players[turnIndex].name + '...');
+    safeTimeout(function() {
+      executeCpuMove(turnIndex);
+    }, 600);
+  }
+}
+
+function onHumanCardClick(cardIndex) {
+  if (!waitingForHuman || turnIndex !== 0) return;
+  var playable = getPlayableIndices(players[0].hand);
+  if (playable.indexOf(cardIndex) === -1) {
+    setStatus('Devi rispondere al seme di ' + tableCards[0].card.suit.name + '!');
+    return;
+  }
+  waitingForHuman = false;
+  document.getElementById('btn-accusa').style.display = 'none';
+  playCardFromHand(0, cardIndex);
+}
+
+function executeCpuMove(cpuId) {
+  var hand = players[cpuId].hand;
+  if (!hand || hand.length === 0) return;
+
+  var playable = getPlayableIndices(hand);
+  var chosenIdx = playable[0];
+
+  if (tableCards.length === 0) {
+    // Lead: play highest non-3/2 or safe card, or highest power card
+    var bestLead = playable[0];
+    for (var i = 1; i < playable.length; i++) {
+      var c = hand[playable[i]];
+      if (c.rank.power > hand[bestLead].rank.power) {
+        bestLead = playable[i];
+      }
+    }
+    chosenIdx = bestLead;
+  } else {
+    var currentWin = getCurrentTrickWinner();
+    var partnerWinning = (players[currentWin.playerId].team === players[cpuId].team);
+    var leadSuit = tableCards[0].card.suit.id;
+
+    if (partnerWinning) {
+      // Partner is winning: play lowest power card (or give points if safe)
+      var lowestIdx = playable[0];
+      for (var j = 1; j < playable.length; j++) {
+        if (hand[playable[j]].rank.power < hand[lowestIdx].rank.power) {
+          lowestIdx = playable[j];
+        }
+      }
+      chosenIdx = lowestIdx;
+    } else {
+      // Opponent winning: try to beat with lowest winning card of lead suit
+      var winIdx = -1;
+      for (var k = 0; k < playable.length; k++) {
+        var cand = hand[playable[k]];
+        if (cand.suit.id === leadSuit && cand.rank.power > currentWin.card.rank.power) {
+          if (winIdx === -1 || cand.rank.power < hand[winIdx].rank.power) {
+            winIdx = playable[k];
+          }
+        }
+      }
+      if (winIdx !== -1) {
+        chosenIdx = winIdx;
+      } else {
+        // Cannot beat: discard lowest power card
+        var discardIdx = playable[0];
+        for (var m = 1; m < playable.length; m++) {
+          if (hand[playable[m]].rank.power < hand[discardIdx].rank.power) {
+            discardIdx = playable[m];
+          }
+        }
+        chosenIdx = discardIdx;
+      }
+    }
+  }
+
+  playCardFromHand(cpuId, chosenIdx);
+}
+
+function playCardFromHand(playerId, cardIndex) {
+  var card = players[playerId].hand.splice(cardIndex, 1)[0];
+  tableCards.push({ playerId: playerId, card: card });
+  renderAll();
+
+  if (tableCards.length < numPlayers) {
+    turnIndex = (turnIndex + 1) % numPlayers;
+    beginTurn();
+  } else {
+    safeTimeout(function() {
+      resolveTrick();
+    }, 950);
+  }
+}
+
+function getCurrentTrickWinner() {
+  var leadSuitId = tableCards[0].card.suit.id;
+  var winner = tableCards[0];
+  for (var i = 1; i < tableCards.length; i++) {
+    var item = tableCards[i];
+    if (item.card.suit.id === leadSuitId && item.card.rank.power > winner.card.rank.power) {
+      winner = item;
+    }
+  }
+  return winner;
+}
+
+function resolveTrick() {
+  var winnerPlay = getCurrentTrickWinner();
+  var winnerPlayer = players[winnerPlay.playerId];
+  var trickThirds = 0;
+  for (var i = 0; i < tableCards.length; i++) {
+    trickThirds += tableCards[i].card.rank.thirds;
+  }
+
+  handNumber++;
+  var isLastTrick = (numPlayers === 4 && handNumber === 10) || (numPlayers === 2 && deck.length === 0 && players[0].hand.length === 0);
+  if (isLastTrick) {
+    trickThirds += 3; // +1 full point for last trick
+  }
+
+  if (winnerPlayer.team === 1) {
+    roundThirds1 += trickThirds;
+  } else {
+    roundThirds2 += trickThirds;
+  }
+
+  setStatus('Prende ' + winnerPlayer.name + (isLastTrick ? ' (+1 pt ultima presa!)' : ''));
+  tableCards = [];
+
+  // In 2-player mode, draw from deck if available
+  if (numPlayers === 2 && deck.length >= 2) {
+    var secondId = (winnerPlayer.id + 1) % 2;
+    var drawn1 = deck.pop();
+    var drawn2 = deck.pop();
+    players[winnerPlayer.id].hand.push(drawn1);
+    players[secondId].hand.push(drawn2);
+    sortPlayerHand();
+    if (players[0].isHuman) {
+      setStatus('Pescato: ' + (winnerPlayer.id === 0 ? drawn1.rank.name + ' di ' + drawn1.suit.name : drawn2.rank.name + ' di ' + drawn2.suit.name));
+    }
+  }
+
+  renderAll();
+
+  if (players[0].hand.length === 0) {
+    safeTimeout(function() {
+      finishHand();
+    }, 1000);
+    return;
+  }
+
+  turnIndex = winnerPlayer.id;
+  safeTimeout(function() {
+    beginTurn();
+  }, 750);
+}
+
+function finishHand() {
+  var pts1 = Math.floor(roundThirds1 / 3);
+  var pts2 = Math.floor(roundThirds2 / 3);
+  matchScore1 += pts1;
+  matchScore2 += pts2;
+  renderAll();
+
+  if (matchScore1 >= targetScore || matchScore2 >= targetScore) {
+    if (matchScore1 > matchScore2) {
+      setStatus('PARTITA VINTA! ' + matchScore1 + ' a ' + matchScore2);
+    } else if (matchScore2 > matchScore1) {
+      setStatus('PARTITA PERSA! ' + matchScore2 + ' a ' + matchScore1);
+    } else {
+      setStatus('PAREGGIO! ' + matchScore1 + ' a ' + matchScore2);
+    }
+  } else {
+    setStatus('Mano finita: +' + pts1 + ' Noi / +' + pts2 + ' Loro. Nuova mano...');
+    safeTimeout(function() {
+      startNewHand();
+    }, 2500);
+  }
+}
+
+function checkAccuseAvailability() {
+  if (handNumber > 0) {
+    document.getElementById('btn-accusa').style.display = 'none';
+    return;
+  }
+  var accuse = findPlayerAccuse(players[0].hand);
+  document.getElementById('btn-accusa').style.display = accuse.length > 0 ? 'inline-block' : 'none';
+}
+
+function findPlayerAccuse(hand) {
+  var found = [];
+  // Check Napoletana (Asso, 2, 3 of same suit)
+  for (var s = 0; s < SUITS.length; s++) {
+    var sid = SUITS[s].id;
+    var has1 = false, has2 = false, has3 = false;
+    for (var i = 0; i < hand.length; i++) {
+      if (hand[i].suit.id === sid) {
+        if (hand[i].rank.id === 1) has1 = true;
+        if (hand[i].rank.id === 2) has2 = true;
+        if (hand[i].rank.id === 3) has3 = true;
+      }
+    }
+    if (has1 && has2 && has3) {
+      found.push({ label: 'Napoletana di ' + SUITS[s].name + ' (+3 pt)', points: 3 });
+    }
+  }
+  // Check Bongioco (3 or 4 of Asso, 2, 3)
+  var ranksToCheck = [1, 2, 3];
+  var rankNames = { 1: 'Assi', 2: 'Due', 3: 'Tre' };
+  for (var r = 0; r < ranksToCheck.length; r++) {
+    var rid = ranksToCheck[r];
+    var count = 0;
+    for (var j = 0; j < hand.length; j++) {
+      if (hand[j].rank.id === rid) count++;
+    }
+    if (count >= 3) {
+      found.push({ label: count + ' ' + rankNames[rid] + ' (+' + count + ' pt)', points: count });
+    }
+  }
+  return found;
+}
+
+function openAccusaModal() {
+  var accuse = findPlayerAccuse(players[0].hand);
+  var listEl = document.getElementById('accusa-list');
+  listEl.innerHTML = '';
+  for (var i = 0; i < accuse.length; i++) {
+    var btn = document.createElement('button');
+    btn.style.width = '100%';
+    btn.style.marginBottom = '6px';
+    btn.innerText = 'Dichiara: ' + accuse[i].label;
+    (function(acc) {
+      btn.onclick = function() {
+        roundThirds1 += acc.points * 3;
+        document.getElementById('btn-accusa').style.display = 'none';
+        closeModal('accusa-modal');
+        setStatus('Hai accusato: ' + acc.label);
+        renderAll();
+      };
+    })(accuse[i]);
+    listEl.appendChild(btn);
+  }
+  document.getElementById('accusa-modal').style.display = 'flex';
+}
+
+function renderAll() {
+  var curPts1 = matchScore1 + Math.floor(roundThirds1 / 3);
+  var curPts2 = matchScore2 + Math.floor(roundThirds2 / 3);
+  var rem1 = roundThirds1 % 3;
+  var rem2 = roundThirds2 % 3;
+  document.getElementById('score-t1').innerText = 'Noi: ' + curPts1 + (rem1 ? ' +' + rem1 + '/3' : '') + ' (' + targetScore + ')';
+  document.getElementById('score-t2').innerText = 'Loro: ' + curPts2 + (rem2 ? ' +' + rem2 + '/3' : '') + ' (' + targetScore + ')';
+
+  if (numPlayers === 2) {
+    document.getElementById('deck-info').innerText = 'Mazzo: ' + deck.length;
+  }
+
+  // Render Top Hand
+  var topPlayer = numPlayers === 4 ? players[2] : players[1];
+  var topHandEl = document.getElementById('top-hand');
+  topHandEl.innerHTML = '';
+  for (var t = 0; t < topPlayer.hand.length; t++) {
+    var mc = document.createElement('div');
+    mc.className = 'mini-card';
+    topHandEl.appendChild(mc);
+  }
+
+  // Render Side Hands
+  var rightEl = document.getElementById('right-hand');
+  var leftEl = document.getElementById('left-hand');
+  rightEl.innerHTML = '';
+  leftEl.innerHTML = '';
+  if (numPlayers === 4) {
+    for (var r = 0; r < players[1].hand.length; r++) {
+      var sm1 = document.createElement('div');
+      sm1.className = 'side-mini';
+      rightEl.appendChild(sm1);
+    }
+    for (var l = 0; l < players[3].hand.length; l++) {
+      var sm2 = document.createElement('div');
+      sm2.className = 'side-mini';
+      leftEl.appendChild(sm2);
+    }
+  }
+
+  // Render Played Cards
+  var playedEl = document.getElementById('played-area');
+  playedEl.innerHTML = '';
+  for (var p = 0; p < tableCards.length; p++) {
+    var item = tableCards[p];
+    var slot = document.createElement('div');
+    slot.className = 'played-slot';
+    slot.appendChild(buildCardDiv(item.card, false, false));
+    var tag = document.createElement('span');
+    tag.innerText = players[item.playerId].name;
+    slot.appendChild(tag);
+    playedEl.appendChild(slot);
+  }
+
+  // Render Human Hand
+  var humanHandEl = document.getElementById('player-hand');
+  humanHandEl.innerHTML = '';
+  var playable = waitingForHuman ? getPlayableIndices(players[0].hand) : [];
+  for (var h = 0; h < players[0].hand.length; h++) {
+    var isPlayable = waitingForHuman && (playable.indexOf(h) !== -1);
+    var isDimmed = waitingForHuman && !isPlayable;
+    var cardDiv = buildCardDiv(players[0].hand[h], isPlayable, isDimmed);
+    if (isPlayable) {
+      (function(idx) {
+        cardDiv.onclick = function() { onHumanCardClick(idx); };
+      })(h);
+    }
+    humanHandEl.appendChild(cardDiv);
+  }
+}
+
+function buildCardDiv(card, isPlayable, isDimmed) {
+  var div = document.createElement('div');
+  div.className = 'card ' + card.suit.cls + (isPlayable ? ' playable' : '') + (isDimmed ? ' disabled' : '');
+
+  if (customImages[card.key]) {
+    div.style.backgroundImage = 'url("' + customImages[card.key] + '")';
+    div.innerHTML = '<span class="custom-badge">' + card.rank.name + ' ' + card.suit.symbol + '</span>';
+  } else {
+    div.innerHTML =
+      '<div class="card-top">' + card.rank.name + '</div>' +
+      '<div class="card-mid">' + card.suit.symbol + '</div>' +
+      '<div class="card-bot">' + card.suit.name + '</div>';
+  }
+  return div;
+}
+
+function openOptions() {
+  document.getElementById('options-modal').style.display = 'flex';
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+function applyOptions() {
+  numPlayers = parseInt(document.getElementById('opt-mode').value, 10);
+  targetScore = parseInt(document.getElementById('opt-target').value, 10);
+  document.getElementById('table-bg').style.backgroundColor = document.getElementById('opt-bg').value;
+  closeModal('options-modal');
+  startNewMatch();
+}
+
+function handleJpgFiles(files) {
+  if (!files || files.length === 0) return;
+  var matched = 0;
+  for (var i = 0; i < files.length; i++) {
+    var file = files[i];
+    var name = file.name.toLowerCase();
+    var suit = null;
+    if (name.indexOf('denar') !== -1 || name.indexOf('ori') !== -1) suit = 'denari';
+    else if (name.indexOf('copp') !== -1) suit = 'coppe';
+    else if (name.indexOf('spad') !== -1) suit = 'spade';
+    else if (name.indexOf('baston') !== -1) suit = 'bastoni';
+
+    var rank = null;
+    if (name.indexOf('asso') !== -1 || name.indexOf('10') === -1 && name.indexOf('1') !== -1) rank = 1;
+    if (name.indexOf('10') !== -1 || name.indexOf('re') !== -1) rank = 10;
+    else if (name.indexOf('9') !== -1 || name.indexOf('cavall') !== -1) rank = 9;
+    else if (name.indexOf('8') !== -1 || name.indexOf('fant') !== -1) rank = 8;
+    else if (name.indexOf('7') !== -1) rank = 7;
+    else if (name.indexOf('6') !== -1) rank = 6;
+    else if (name.indexOf('5') !== -1) rank = 5;
+    else if (name.indexOf('4') !== -1) rank = 4;
+    else if (name.indexOf('3') !== -1) rank = 3;
+    else if (name.indexOf('2') !== -1) rank = 2;
+
+    if (suit && rank) {
+      customImages[suit + '_' + rank] = URL.createObjectURL(file);
+      matched++;
+    }
+  }
+  document.getElementById('jpg-status').innerText = 'Abbinate ' + matched + ' carte JPG.';
+  renderAll();
+}
+
+window.onload = function() {
+  startNewMatch();
+};
+</script>
+</body>
+</html>

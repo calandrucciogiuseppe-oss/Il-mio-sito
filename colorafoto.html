@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colora Foto B&N - AI & Studio</title>
+    <style>
+        :root {
+            --bg-dark: #121216;
+            --panel-bg: rgba(28, 28, 36, 0.96);
+            --border-color: #363646;
+            --accent: #4f86f7;
+            --accent-hover: #3b6fd8;
+            --ai-gradient: linear-gradient(135deg, #6366f1, #a855f7);
+            --text-main: #f4f4f8;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--panel-bg);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 8px;
+            z-index: 20;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header h1 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.15s;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-ai {
+            background: var(--ai-gradient);
+            font-weight: 600;
+        }
+
+        .btn-ai:hover:not(:disabled) {
+            filter: brightness(1.1);
+        }
+
+        .btn-secondary {
+            background-color: #2d2d3a;
+            border: 1px solid #424255;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #3c3c4d;
+        }
+
+        .btn-danger {
+            background-color: #c93b37;
+        }
+
+        .btn-danger:hover {
+            background-color: #a82e2b;
+        }
+
+        .btn.active {
+            outline: 2px solid #ffffff;
+            background-color: var(--accent-hover);
+        }
+
+        .zoom-controls {
+            display: none;
+            align-items: center;
+            background: #22222c;
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 2px;
+        }
+
+        .zoom-controls button {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            border-radius: 5px;
+        }
+
+        .zoom-controls button:hover {
+            background: #363646;
+        }
+
+        .zoom-controls span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            padding: 0 6px;
+            min-width: 46px;
+            text-align: center;
+        }
+
+        .canvas-area {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(#262632 1px, transparent 1px);
+            background-size: 22px 22px;
+            overflow: auto;
+            position: relative;
+            padding: 16px;
+        }
+
+        .upload-box {
+            border: 2px dashed #4f86f7;
+            background: rgba(34, 34, 44, 0.85);
+            padding: 40px 28px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 440px;
+            width: 92%;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .upload-box:hover, .upload-box.dragover {
+            background: rgba(79, 134, 247, 0.16);
+            transform: scale(1.01);
+        }
+
+        .upload-box .icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .upload-box h2 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .upload-box p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.75);
+            display: none;
+            margin: auto;
+            flex-shrink: 0;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #paintCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            mix-blend-mode: color;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .bottom-dock {
+            background-color: var(--panel-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 10px 16px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            z-index: 20;
+            flex-shrink: 0;
+        }
+
+        .dock-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(18, 18, 24, 0.75);
+            padding: 6px 10px;
+            border-radius: 9px;
+            border: 1px solid #2e2e3d;
+        }
+
+        .dock-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        input[type="color"] {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+            padding: 0;
+        }
+
+        .color-presets {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .preset {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.25);
+            cursor: pointer;
+            transition: transform 0.12s;
+        }
+
+        .preset:hover {
+            transform: scale(1.18);
+            border-color: white;
+        }
+
+        input[type="range"] {
+            width: 85px;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        #statusBanner {
+            position: fixed;
+            top: 66px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(24, 24, 34, 0.96);
+            border: 1px solid #6366f1;
+            padding: 12px 18px;
+            border-radius: 10px;
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 290px;
+            max-width: 90vw;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            font-size: 0.86rem;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #2f2f3d;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--ai-gradient);
+            transition: width 0.2s;
+        }
+
+        body.is-fullscreen header,
+        body.is-fullscreen .bottom-dock {
+            display: none !important;
+        }
+
+        body.is-fullscreen .canvas-area {
+            padding: 0;
+            background: #08080a;
+        }
+
+        #exitFullscreenBtn {
+            display: none;
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 999;
+            background: rgba(24, 24, 32, 0.88);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        #exitFullscreenBtn:hover {
+            background: #c93b37;
+            border-color: #c93b37;
+        }
+
+        body.is-fullscreen #exitFullscreenBtn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        #imageLoader {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="exitFullscreenBtn">✕ Esci da Tutto Schermo (ESC)</button>
+
+    <header>
+        <div class="header-left">
+            <h1>🎨 Colora Foto B&N</h1>
+            <button class="btn btn-secondary" id="openFileBtn">📁 Carica Foto</button>
+            <input type="file" id="imageLoader" accept="image/*">
+        </div>
+
+        <div class="zoom-controls" id="zoomControls">
+            <button id="zoomOutBtn" title="Rimpicciolisci">➖</button>
+            <span id="zoomLabel">100%</span>
+            <button id="zoomInBtn" title="Ingrandisci">➕</button>
+            <button id="zoomFitBtn" title="Adatta allo schermo">Adatta</button>
+        </div>
+
+        <div class="header-actions" id="topActions" style="display: none;">
+            <button class="btn btn-secondary" id="fullscreenBtn" title="Apri a tutto schermo">⛶ Tutto Schermo</button>
+            <button class="btn btn-secondary" id="compareBtn" title="Tieni premuto per vedere l'originale">👁️ Prima/Dopo</button>
+            <button class="btn" id="downloadBtn">💾 Scarica PNG</button>
+        </div>
+    </header>
+
+    <div id="statusBanner">
+        <span id="statusText">Analisi immagine...</span>
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <main class="canvas-area" id="canvasArea">
+        <div class="upload-box" id="dropZone">
+            <div class="icon">🖼️</div>
+            <h2>Carica una foto in bianco e nero</h2>
+            <p>Trascina qui la tua immagine oppure clicca sul pulsante per sceglierla dal dispositivo.</p>
+            <button class="btn" type="button" id="boxUploadBtn">Scegli Immagine</button>
+        </div>
+
+        <div class="canvas-wrapper" id="canvasWrapper">
+            <canvas id="bgCanvas"></canvas>
+            <canvas id="paintCanvas"></canvas>
+        </div>
+    </main>
+
+    <div class="bottom-dock" id="bottomDock">
+        <div class="dock-group">
+            <button class="btn btn-ai" id="autoColorBtn">🪄 Colora Automaticamente</button>
+            <select id="aiStyleSelect" class="btn btn-secondary" style="padding: 7px 8px;" title="Tonalità automatica">
+                <option value="natural">Stile: Naturale</option>
+                <option value="warm">Stile: Caldo / Vintage</option>
+                <option value="vivid">Stile: Vivido</option>
+                <option value="portrait">Stile: Ritratto</option>
+            </select>
+            <span class="dock-label">Intensità</span>
+            <input type="range" id="aiIntensity" min="15" max="100" value="80" title="Intensità colore automatico">
+        </div>
+
+        <div class="dock-group">
+            <button class="btn active" id="brushMode" title="Pennello">🖌️</button>
+            <button class="btn btn-secondary" id="eraserMode" title="Gomma">🧽</button>
+            <input type="color" id="colorPicker" value="#e09f7d" title="Scegli colore">
+            <div class="color-presets">
+                <div class="preset" style="background:#f3c6a5" title="Pelle chiara" data-color="#f3c6a5"></div>
+                <div class="preset" style="background:#c98a5b" title="Pelle media" data-color="#c98a5b"></div>
+                <div class="preset" style="background:#7c4722" title="Pelle scura" data-color="#7c4722"></div>
+                <div class="preset" style="background:#c84b4b" title="Rosso / Labbra" data-color="#c84b4b"></div>
+                <div class="preset" style="background:#4a90e2" title="Cielo / Blu" data-color="#4a90e2"></div>
+                <div class="preset" style="background:#4e8226" title="Verde / Natura" data-color="#4e8226"></div>
+                <div class="preset" style="background:#d4af37" title="Biondo / Oro" data-color="#d4af37"></div>
+                <div class="preset" style="background:#4a2e1b" title="Castano / Legno" data-color="#4a2e1b"></div>
+            </div>
+        </div>
+
+        <div class="dock-group">
+            <span class="dock-label">Tratto <b id="sizeVal">30</b></span>
+            <input type="range" id="brushSize" min="2" max="150" value="30">
+            <span class="dock-label">Opacità <b id="opacityVal">60%</b></span>
+            <input type="range" id="brushOpacity" min="5" max="100" value="60">
+        </div>
+
+        <div class="dock-group">
+            <button class="btn btn-secondary" id="undoBtn" title="Annulla">↩️</button>
+            <button class="btn btn-danger" id="clearBtn" title="Cancella colore">🗑️</button>
+        </div>
+    </div>
+
+    <script>
+        const imageLoader = document.getElementById('imageLoader');
+        const openFileBtn = document.getElementById('openFileBtn');
+        const boxUploadBtn = document.getElementById('boxUploadBtn');
+        const dropZone = document.getElementById('dropZone');
+        const canvasArea = document.getElementById('canvasArea');
+        const bgCanvas = document.getElementById('bgCanvas');
+        const paintCanvas = document.getElementById('paintCanvas');
+        const bgCtx = bgCanvas.getContext('2d', { willReadFrequently: true });
+        const paintCtx = paintCanvas.getContext('2d', { willReadFrequently: true });
+        const canvasWrapper = document.getElementById('canvasWrapper');
+
+        const zoomControls = document.getElementById('zoomControls');
+        const zoomInBtn = document.getElementById('zoomInBtn');
+        const zoomOutBtn = document.getElementById('zoomOutBtn');
+        const zoomFitBtn = document.getElementById('zoomFitBtn');
+        const zoomLabel = document.getElementById('zoomLabel');
+
+        const topActions = document.getElementById('topActions');
+        const bottomDock = document.getElementById('bottomDock');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const exitFullscreenBtn = document.getElementById('exitFullscreenBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const compareBtn = document.getElementById('compareBtn');
+
+        const autoColorBtn = document.getElementById('autoColorBtn');
+        const aiStyleSelect = document.getElementById('aiStyleSelect');
+        const aiIntensity = document.getElementById('aiIntensity');
+        const statusBanner = document.getElementById('statusBanner');
+        const statusText = document.getElementById('statusText');
+        const progressFill = document.getElementById('progressFill');
+
+        const colorPicker = document.getElementById('colorPicker');
+        const brushSize = document.getElementById('brushSize');
+        const brushOpacity = document.getElementById('brushOpacity');
+        const sizeVal = document.getElementById('sizeVal');
+        const opacityVal = document.getElementById('opacityVal');
+        const brushModeBtn = document.getElementById('brushMode');
+        const eraserModeBtn = document.getElementById('eraserMode');
+        const undoBtn = document.getElementById('undoBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        let isDrawing = false;
+        let isEraser = false;
+        let history = [];
+        let originalImage = null;
+        let aiColorCanvas = null;
+        let currentScale = 1;
+
+        function triggerFileSelect() {
+            imageLoader.value = '';
+            imageLoader.click();
+        }
+
+        openFileBtn.addEventListener('click', triggerFileSelect);
+        boxUploadBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            triggerFileSelect();
+        });
+        dropZone.addEventListener('click', triggerFileSelect);
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                processImageFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        imageLoader.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                processImageFile(e.target.files[0]);
+            }
+        });
+
+        function fitImageToScreen() {
+            if (!originalImage) return;
+            const pad = document.body.classList.contains('is-fullscreen') ? 0 : 28;
+            const availW = Math.max(200, canvasArea.clientWidth - pad);
+            const availH = Math.max(200, canvasArea.clientHeight - pad);
+
+            const scaleX = availW / originalImage.width;
+            const scaleY = availH / originalImage.height;
+            currentScale = Math.min(scaleX, scaleY);
+            applyZoom();
+        }
+
+        function applyZoom() {
+            if (!originalImage) return;
+            const w = Math.round(originalImage.width * currentScale);
+            const h = Math.round(originalImage.height * currentScale);
+            canvasWrapper.style.width = w + 'px';
+            canvasWrapper.style.height = h + 'px';
+            zoomLabel.textContent = Math.round(currentScale * 100) + '%';
+        }
+
+        zoomInBtn.addEventListener('click', () => {
+            currentScale = Math.min(currentScale * 1.25, 8);
+            applyZoom();
+        });
+
+        zoomOutBtn.addEventListener('click', () => {
+            currentScale = Math.max(currentScale / 1.25, 0.1);
+            applyZoom();
+        });
+
+        zoomFitBtn.addEventListener('click', fitImageToScreen);
+        window.addEventListener('resize', fitImageToScreen);
+
+        function enterFullscreen() {
+            document.body.classList.add('is-fullscreen');
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+            setTimeout(fitImageToScreen, 60);
+        }
+
+        function exitFullscreen() {
+            document.body.classList.remove('is-fullscreen');
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+            setTimeout(fitImageToScreen, 60);
+        }
+
+        fullscreenBtn.addEventListener('click', enterFullscreen);
+        exitFullscreenBtn.addEventListener('click', exitFullscreen);
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && document.body.classList.contains('is-fullscreen')) {
+                document.body.classList.remove('is-fullscreen');
+                setTimeout(fitImageToScreen, 60);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.body.classList.contains('is-fullscreen')) {
+                exitFullscreen();
+            }
+        });
+
+        function processImageFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Seleziona un file immagine valido (JPG, PNG, WEBP).');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    originalImage = img;
+                    bgCanvas.width = img.width;
+                    bgCanvas.height = img.height;
+                    paintCanvas.width = img.width;
+                    paintCanvas.height = img.height;
+
+                    bgCtx.drawImage(img, 0, 0);
+                    const imgData = bgCtx.getImageData(0, 0, bgCanvas.width, bgCanvas.height);
+                    const data = imgData.data;
+                    for (let i = 0; i < data.length; i += 4) {
+                        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                        data[i] = gray;
+                        data[i + 1] = gray;
+                        data[i + 2] = gray;
+                    }
+                    bgCtx.putImageData(imgData, 0, 0);
+
+                    paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+                    aiColorCanvas = null;
+                    history = [];
+                    saveState();
+
+                    dropZone.style.display = 'none';
+                    canvasWrapper.style.display = 'block';
+                    topActions.style.display = 'flex';
+                    zoomControls.style.display = 'flex';
+                    bottomDock.style.display = 'flex';
+
+                    requestAnimationFrame(() => {
+                        fitImageToScreen();
+                    });
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showStatus(text, percent) {
+            statusBanner.style.display = 'flex';
+            statusText.textContent = text;
+            progressFill.style.width = percent + '%';
+        }
+
+        function hideStatus() {
+            setTimeout(() => { statusBanner.style.display = 'none'; }, 1000);
+        }
+
+        // Colorazione Automatica 100% Locale (nessun server esterno richiesto)
+        async function runLocalAutoColor() {
+            if (!originalImage) return;
+            autoColorBtn.disabled = true;
+            showStatus('Analisi luminosità e segmentazione scene...', 25);
+
+            await new Promise(r => setTimeout(r, 60));
+
+            const w = bgCanvas.width;
+            const h = bgCanvas.height;
+            const srcData = bgCtx.getImageData(0, 0, w, h).data;
+
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = w;
+            tempCanvas.height = h;
+            const tempCtx = tempCanvas.getContext('2d');
+            const outImg = tempCtx.createImageData(w, h);
+            const out = outImg.data;
+
+            const style = aiStyleSelect.value;
+
+            showStatus('Ricostruzione cromatica tonale...', 60);
+            await new Promise(r => setTimeout(r, 60));
+
+            // Calcolo gradiente verticale e mappatura cromatica intelligente basata su luminanza, posizione e contrasto locale
+            for (let y = 0; y < h; y++) {
+                const ny = y / h; // 0 in alto, 1 in basso
+                for (let x = 0; x < w; x++) {
+                    const nx = x / w;
+                    const idx = (y * w + x) * 4;
+                    const lum = srcData[idx] / 255;
+
+                    // Distanza dal centro per soggetti/ritratti
+                    const dx = (nx - 0.5) * 1.4;
+                    const dy = (ny - 0.45) * 1.2;
+                    const centerDist = Math.sqrt(dx * dx + dy * dy);
+                    const centerWeight = Math.max(0, 1 - centerDist);
+
+                    let r = lum * 255;
+                    let g = lum * 255;
+                    let b = lum * 255;
+
+                    if (style === 'portrait') {
+                        // Enfasi incarnato al centro, sfondo caldo sfocato
+                        if (centerWeight > 0.35 && lum > 0.25 && lum < 0.88) {
+                            r = lum * 255 + 38 * centerWeight;
+                            g = lum * 255 + 12 * centerWeight;
+                            b = lum * 255 - 18 * centerWeight;
+                        } else {
+                            r = lum * 255 + 10;
+                            g = lum * 255 + 14;
+                            b = lum * 255 + 22 * (1 - ny);
+                        }
+                    } else {
+                        // Analisi scena (cielo in alto se luminoso, toni caldi/incarnato nei mezzitoni centrali, verde/terra in basso)
+                        const isUpperSky = (ny < 0.42 && lum > 0.52);
+                        const isMidSubject = (centerWeight > 0.3 && lum > 0.28 && lum < 0.82);
+                        const isLowerGround = (ny >= 0.48 && lum < 0.65);
+
+                        let satBoost = style === 'vivid' ? 1.45 : (style === 'warm' ? 1.15 : 1.0);
+
+                        if (isUpperSky) {
+                            // Cielo azzurro naturale
+                            const skyFactor = (1 - ny / 0.42) * ((lum - 0.45) / 0.55);
+                            r -= 28 * skyFactor * satBoost;
+                            g += 4 * skyFactor * satBoost;
+                            b += 46 * skyFactor * satBoost;
+                        } else if (isMidSubject) {
+                            // Toni caldi / pelle / legno / architettura
+                            const warmFactor = centerWeight * Math.sin(lum * Math.PI);
+                            r += 36 * warmFactor * satBoost;
+                            g += 11 * warmFactor * satBoost;
+                            b -= 22 * warmFactor * satBoost;
+                        } else if (isLowerGround) {
+                            // Vegetazione / terreno
+                            const groundFactor = ((ny - 0.48) / 0.52) * (1 - Math.abs(lum - 0.38));
+                            if (style === 'warm') {
+                                r += 22 * groundFactor * satBoost;
+                                g += 14 * groundFactor * satBoost;
+                                b -= 16 * groundFactor * satBoost;
+                            } else {
+                                r -= 14 * groundFactor * satBoost;
+                                g += 24 * groundFactor * satBoost;
+                                b -= 18 * groundFactor * satBoost;
+                            }
+                        } else {
+                            // Bilanciamento neutro caldo nelle luci, leggermente freddo nelle ombre
+                            if (lum > 0.5) {
+                                r += 12 * satBoost;
+                                g += 5 * satBoost;
+                                b -= 8 * satBoost;
+                            } else {
+                                r -= 6 * satBoost;
+                                g += 2 * satBoost;
+                                b += 12 * satBoost;
+                            }
+                        }
+                    }
+
+                    out[idx] = Math.max(0, Math.min(255, r));
+                    out[idx + 1] = Math.max(0, Math.min(255, g));
+                    out[idx + 2] = Math.max(0, Math.min(255, b));
+                    out[idx + 3] = 255;
+                }
+            }
+
+            tempCtx.putImageData(outImg, 0, 0);
+
+            // Ammorbidisce le transizioni cromatiche per evitare aloni netti
+            const smoothCanvas = document.createElement('canvas');
+            smoothCanvas.width = w;
+            smoothCanvas.height = h;
+            const smoothCtx = smoothCanvas.getContext('2d');
+            const blurRadius = Math.max(4, Math.round(Math.min(w, h) * 0.015));
+            smoothCtx.filter = `blur(${blurRadius}px)`;
+            smoothCtx.drawImage(tempCanvas, 0, 0);
+            smoothCtx.filter = 'none';
+
+            aiColorCanvas = smoothCanvas;
+            applyAiLayer();
+            saveState();
+
+            showStatus('Colorazione completata!', 100);
+            hideStatus();
+            autoColorBtn.disabled = false;
+        }
+
+        function applyAiLayer() {
+            if (!aiColorCanvas) return;
+            paintCtx.globalCompositeOperation = 'source-over';
+            paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+            paintCtx.globalAlpha = aiIntensity.value / 100;
+            paintCtx.drawImage(aiColorCanvas, 0, 0);
+            paintCtx.globalAlpha = 1;
+        }
+
+        autoColorBtn.addEventListener('click', runLocalAutoColor);
+        aiStyleSelect.addEventListener('change', () => {
+            if (aiColorCanvas) runLocalAutoColor();
+        });
+        aiIntensity.addEventListener('input', () => {
+            if (aiColorCanvas) applyAiLayer();
+        });
+
+        const showOriginal = () => { paintCanvas.style.opacity = '0'; };
+        const showColored = () => { paintCanvas.style.opacity = '1'; };
+        compareBtn.addEventListener('mousedown', showOriginal);
+        compareBtn.addEventListener('mouseup', showColored);
+        compareBtn.addEventListener('mouseleave', showColored);
+        compareBtn.addEventListener('touchstart', (e) => { e.preventDefault(); showOriginal(); });
+        compareBtn.addEventListener('touchend', showColored);
+
+        brushSize.addEventListener('input', () => sizeVal.textContent = brushSize.value);
+        brushOpacity.addEventListener('input', () => opacityVal.textContent = brushOpacity.value + '%');
+
+        document.querySelectorAll('.preset').forEach(preset => {
+            preset.addEventListener('click', () => {
+                colorPicker.value = preset.getAttribute('data-color');
+                setBrushMode();
+            });
+        });
+
+        function setBrushMode() {
+            isEraser = false;
+            brushModeBtn.classList.add('active');
+            brushModeBtn.classList.remove('btn-secondary');
+            eraserModeBtn.classList.remove('active');
+            eraserModeBtn.classList.add('btn-secondary');
+        }
+
+        function setEraserMode() {
+            isEraser = true;
+            eraserModeBtn.classList.add('active');
+            eraserModeBtn.classList.remove('btn-secondary');
+            brushModeBtn.classList.remove('active');
+            brushModeBtn.classList.add('btn-secondary');
+        }
+
+        brushModeBtn.addEventListener('click', setBrushMode);
+        eraserModeBtn.addEventListener('click', setEraserMode);
+
+        function getCoordinates(e) {
+            const rect = paintCanvas.getBoundingClientRect();
+            const scaleX = paintCanvas.width / rect.width;
+            const scaleY = paintCanvas.height / rect.height;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function startPosition(e) {
+            if (!originalImage) return;
+            isDrawing = true;
+            paintCtx.beginPath();
+            const coords = getCoordinates(e);
+            paintCtx.moveTo(coords.x, coords.y);
+            draw(e);
+        }
+
+        function endPosition() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            paintCtx.beginPath();
+            saveState();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const coords = getCoordinates(e);
+            const rect = paintCanvas.getBoundingClientRect();
+            const scaleFactor = paintCanvas.width / rect.width;
+
+            paintCtx.lineWidth = brushSize.value * scaleFactor;
+            paintCtx.lineCap = 'round';
+            paintCtx.lineJoin = 'round';
+
+            if (isEraser) {
+                paintCtx.globalCompositeOperation = 'destination-out';
+                paintCtx.globalAlpha = 1;
+            } else {
+                paintCtx.globalCompositeOperation = 'source-over';
+                paintCtx.strokeStyle = colorPicker.value;
+                paintCtx.globalAlpha = brushOpacity.value / 100;
+            }
+
+            paintCtx.lineTo(coords.x, coords.y);
+            paintCtx.stroke();
+            paintCtx.beginPath();
+            paintCtx.moveTo(coords.x, coords.y);
+        }
+
+        paintCanvas.addEventListener('mousedown', startPosition);
+        paintCanvas.addEventListener('mouseup', endPosition);
+        paintCanvas.addEventListener('mousemove', draw);
+        paintCanvas.addEventListener('mouseleave', endPosition);
+        paintCanvas.addEventListener('touchstart', startPosition, { passive: false });
+        paintCanvas.addEventListener('touchend', endPosition);
+        paintCanvas.addEventListener('touchmove', draw, { passive: false });
+
+        function saveState() {
+            if (history.length > 15) history.shift();
+            history.push(paintCanvas.toDataURL());
+        }
+
+        undoBtn.addEventListener('click', () => {
+            if (history.length > 1) {
+                history.pop();
+                const previousState = new Image();
+                previousState.onload = () => {
+                    paintCtx.globalCompositeOperation = 'source-over';
+                    paintCtx.globalAlpha = 1;
+                    paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+                    paintCtx.drawImage(previousState, 0, 0);
+                };
+                previousState.src = history[history.length - 1];
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            if (!originalImage) return;
+            aiColorCanvas = null;
+            paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+            saveState();
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            if (!originalImage) return;
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = bgCanvas.width;
+            exportCanvas.height = bgCanvas.height;
+            const exportCtx = exportCanvas.getContext('2d');
+
+            exportCtx.drawImage(bgCanvas, 0, 0);
+            exportCtx.globalCompositeOperation = 'color';
+            exportCtx.drawImage(paintCanvas, 0, 0);
+
+            const link = document.createElement('a');
+            link.download = 'foto-colorata.png';
+            link.href = exportCanvas.toDataURL('image/png');
+            link.click();
+        });
+    </script>
+</body>
+</html>

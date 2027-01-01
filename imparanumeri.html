@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Impara i Numeri 1-20, Addizioni e Sottrazioni</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: #f4f6fb; color: #2c3e50;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 10px; user-select: none;
+  }
+  header {
+    width: 100%; max-width: 520px; display: flex; justify-content: space-between;
+    align-items: center; background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: #fff;
+    padding: 10px 14px; border-radius: 14px; margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+  }
+  h1 { margin: 0; font-size: 18px; }
+  .header-right { display: flex; gap: 8px; align-items: center; }
+  .stars { font-size: 16px; font-weight: bold; background: rgba(0,0,0,0.22); padding: 4px 10px; border-radius: 20px; }
+  .sound-toggle {
+    background: rgba(255,255,255,0.25); border: none; color: #fff;
+    padding: 5px 9px; border-radius: 10px; font-size: 15px; cursor: pointer;
+  }
+  .tabs {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+    width: 100%; max-width: 520px; margin-bottom: 10px;
+  }
+  .tab-btn {
+    padding: 9px 2px; border: none; border-radius: 10px;
+    font-size: 12px; font-weight: bold; background: #e1e8f5; color: #4834d4;
+    cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .tab-btn.active { background: #4834d4; color: #fff; box-shadow: 0 3px 8px rgba(72, 52, 212, 0.3); }
+
+  .panel {
+    display: none; width: 100%; max-width: 520px; background: #fff;
+    border-radius: 18px; padding: 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    flex-direction: column; align-items: center;
+  }
+  .panel.active { display: flex; }
+
+  /* ESPLORA 1-20 */
+  .flashcard {
+    width: 100%; background: #fff9e6; border: 3px solid #f1c40f;
+    border-radius: 16px; padding: 12px; text-align: center; margin-bottom: 12px;
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .flashcard:active { transform: scale(0.98); }
+  .num-header { display: flex; justify-content: center; align-items: baseline; gap: 14px; }
+  .big-number { font-size: 56px; font-weight: bold; color: #e67e22; line-height: 1; }
+  .num-word { font-size: 26px; font-weight: bold; color: #2c3e50; text-transform: uppercase; }
+  .objects-box {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    margin: 10px 0 6px; min-height: 54px; align-items: center;
+    background: rgba(255,255,255,0.7); padding: 8px; border-radius: 12px;
+  }
+  .obj-item { font-size: 28px; transition: transform 0.2s; }
+  .speak-hint { font-size: 12px; color: #7f8c8d; }
+
+  .numbers-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; width: 100%;
+  }
+  .num-btn {
+    padding: 11px 0; font-size: 20px; font-weight: bold; border: none;
+    border-radius: 10px; background: #ecf0f1; color: #2c3e50; cursor: pointer;
+    box-shadow: 0 3px 0 #bdc3c7;
+  }
+  .num-btn:active { transform: translateY(3px); box-shadow: none; }
+  .num-btn.ten-plus { background: #e8daef; color: #6c3483; box-shadow: 0 3px 0 #bb8fce; }
+  .num-btn.selected { background: #f1c40f; color: #000; box-shadow: 0 3px 0 #d4ac0d; }
+
+  /* CONTA */
+  .mode-switch {
+    display: flex; gap: 8px; margin-bottom: 10px;
+  }
+  .pill-btn {
+    padding: 6px 14px; border-radius: 20px; border: 2px solid #0984e3;
+    background: #fff; color: #0984e3; font-weight: bold; font-size: 13px; cursor: pointer;
+  }
+  .pill-btn.active { background: #0984e3; color: #fff; }
+  .count-arena {
+    width: 100%; min-height: 130px; background: #e8f8f5; border: 3px dashed #1abc9c;
+    border-radius: 16px; padding: 12px; display: flex; flex-wrap: wrap;
+    justify-content: center; align-items: center; gap: 10px; margin-bottom: 12px;
+  }
+  .countable-item {
+    font-size: 36px; cursor: pointer; transition: transform 0.15s;
+    padding: 4px; border-radius: 10px;
+  }
+  .countable-item.counted {
+    transform: scale(1.2); background: #a3e4d7; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .count-badge {
+    font-size: 18px; font-weight: bold; color: #16a085; margin-bottom: 10px;
+  }
+  .options-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%;
+  }
+  .ans-btn {
+    padding: 16px 4px; font-size: 26px; font-weight: bold; border: 3px solid #dfe6e9;
+    border-radius: 14px; background: #f8f9fa; color: #2d3436; cursor: pointer;
+  }
+  .ans-btn.correct { background: #d4efdf; border-color: #2ecc71; color: #1e8449; }
+  .ans-btn.wrong { background: #fadbd8; border-color: #e74c3c; color: #922b21; }
+
+  /* OPERAZIONI (+ e -) */
+  .math-visual {
+    width: 100%; display: flex; align-items: center; justify-content: center;
+    gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .group-box {
+    flex: 1; min-width: 110px; min-height: 85px; background: #f0f4ff;
+    border: 2px solid #74b9ff; border-radius: 14px; padding: 8px;
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px;
+  }
+  .math-emoji { font-size: 24px; position: relative; }
+  .math-emoji.crossed { opacity: 0.35; filter: grayscale(100%); }
+  .math-emoji.crossed::after {
+    content: "❌"; position: absolute; left: 0; top: 0; font-size: 22px; opacity: 1;
+  }
+  .op-symbol { font-size: 32px; font-weight: bold; color: #e17055; }
+  .equation-bar {
+    font-size: 34px; font-weight: bold; color: #2d3436; background: #ffeaa7;
+    padding: 8px 22px; border-radius: 14px; margin-bottom: 14px; letter-spacing: 2px;
+  }
+
+  /* LAVAGNA CIFRE */
+  .draw-controls {
+    display: flex; gap: 8px; align-items: center; margin-bottom: 10px;
+    width: 100%; justify-content: center; flex-wrap: wrap;
+  }
+  select {
+    padding: 8px 12px; font-size: 16px; font-weight: bold; border-radius: 10px;
+    border: 2px solid #6c5ce7; background: #fff; color: #4834d4;
+  }
+  .color-dot {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #ccc; cursor: pointer;
+  }
+  .color-dot.active { box-shadow: 0 0 0 3px #2c3e50; transform: scale(1.1); }
+  .clear-btn {
+    padding: 8px 12px; font-size: 14px; font-weight: bold; border-radius: 10px;
+    border: none; background: #e74c3c; color: #fff; cursor: pointer;
+  }
+  canvas {
+    border: 3px dashed #6c5ce7; border-radius: 16px; background: #fafafa;
+    touch-action: none; max-width: 100%;
+  }
+
+  /* PREMI */
+  .trophies-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin: 10px 0;
+  }
+  .trophy-card {
+    background: #f8f9fa; border: 2px solid #dfe6e9; border-radius: 12px;
+    padding: 10px 4px; text-align: center; opacity: 0.4;
+  }
+  .trophy-card.unlocked {
+    opacity: 1; background: #fff9e6; border-color: #f1c40f;
+    box-shadow: 0 3px 8px rgba(241, 196, 15, 0.25);
+  }
+  .trophy-icon { font-size: 28px; }
+  .trophy-name { font-size: 11px; font-weight: bold; margin-top: 4px; }
+  .feedback-msg { font-size: 18px; font-weight: bold; min-height: 26px; margin-top: 10px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔢 Numeri 1-20 & Calcoli</h1>
+  <div class="header-right">
+    <div class="stars">⭐ <span id="star-count">0</span></div>
+    <button class="sound-toggle" id="sound-btn" onclick="toggleAudio()">🔊</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('esplora', this)">📖 1 - 20</button>
+  <button class="tab-btn" onclick="switchTab('conta', this)">👆 Conta</button>
+  <button class="tab-btn" onclick="switchTab('calcola', this)">➕➖ Calcoli</button>
+  <button class="tab-btn" onclick="switchTab('scrivi', this)">✏️ Scrivi</button>
+  <button class="tab-btn" onclick="switchTab('premi', this)">🏆 Premi</button>
+</div>
+
+<!-- 1. ESPLORA 1-20 -->
+<div id="panel-esplora" class="panel active">
+  <div class="flashcard" onclick="speakCurrentNumber()">
+    <div class="num-header">
+      <div class="big-number" id="exp-num">1</div>
+      <div class="num-word" id="exp-word">UNO</div>
+    </div>
+    <div class="objects-box" id="exp-objects"></div>
+    <div class="speak-hint">🔊 Tocca la scheda per ascoltare</div>
+  </div>
+  <div class="numbers-grid" id="numbers-grid"></div>
+</div>
+
+<!-- 2. CONTA -->
+<div id="panel-conta" class="panel">
+  <div class="mode-switch">
+    <button class="pill-btn active" id="cnt-10" onclick="setCountMax(10)">Fino a 10</button>
+    <button class="pill-btn" id="cnt-20" onclick="setCountMax(20)">Fino a 20</button>
+  </div>
+  <div class="count-badge">Tocca gli oggetti per contarli: <span id="tapped-count">0</span></div>
+  <div class="count-arena" id="count-arena"></div>
+  <div class="options-row" id="count-options"></div>
+  <div class="feedback-msg" id="count-feedback"></div>
+</div>
+
+<!-- 3. ADDIZIONI E SOTTRAZIONI -->
+<div id="panel-calcola" class="panel">
+  <div class="mode-switch">
+    <button class="pill-btn active" id="op-add" onclick="setOpMode('add')">➕ Addizioni</button>
+    <button class="pill-btn" id="op-sub" onclick="setOpMode('sub')">➖ Sottrazioni</button>
+    <button class="pill-btn" id="op-mix" onclick="setOpMode('mix')">🎲 Misto</button>
+  </div>
+  <div class="math-visual" id="math-visual"></div>
+  <div class="equation-bar" id="equation-bar">2 + 3 = ?</div>
+  <div class="options-row" id="math-options"></div>
+  <div class="feedback-msg" id="math-feedback"></div>
+</div>
+
+<!-- 4. SCRIVI LE CIFRE -->
+<div id="panel-scrivi" class="panel">
+  <div class="draw-controls">
+    <select id="draw-num-select" onchange="clearCanvas()"></select>
+    <div class="color-dot active" style="background:#4834d4;" onclick="setBrush('#4834d4', this)"></div>
+    <div class="color-dot" style="background:#e74c3c;" onclick="setBrush('#e74c3c', this)"></div>
+    <div class="color-dot" style="background:#2ecc71;" onclick="setBrush('#2ecc71', this)"></div>
+    <div class="color-dot" style="background:#e67e22;" onclick="setBrush('#e67e22', this)"></div>
+    <button class="clear-btn" onclick="clearCanvas()">🗑️ Pulisci</button>
+  </div>
+  <canvas id="draw-canvas" width="280" height="270"></canvas>
+  <div class="speak-hint" style="margin-top:6px;">Segui la traccia con il dito</div>
+</div>
+
+<!-- 5. PREMI -->
+<div id="panel-premi" class="panel">
+  <h3 style="margin:4px 0 8px;">I tuoi Traguardi</h3>
+  <div class="trophies-grid" id="trophies-grid"></div>
+  <button class="clear-btn" style="margin-top:12px;" onclick="resetAllProgress()">Azzera Progressi</button>
+</div>
+
+<script>
+var NUMBERS_DATA = [
+  { n: 1, w: 'UNO', e: '🍎', name: 'mela' },
+  { n: 2, w: 'DUE', e: '🐶', name: 'cagnolini' },
+  { n: 3, w: 'TRE', e: '🚗', name: 'macchinine' },
+  { n: 4, w: 'QUATTRO', e: '🐸', name: 'ranocchie' },
+  { n: 5, w: 'CINQUE', e: '⭐', name: 'stelline' },
+  { n: 6, w: 'SEI', e: '🍓', name: 'fragole' },
+  { n: 7, w: 'SETTE', e: '🐠', name: 'pesciolini' },
+  { n: 8, w: 'OTTO', e: '🎈', name: 'palloncini' },
+  { n: 9, w: 'NOVE', e: '🦋', name: 'farfalle' },
+  { n: 10, w: 'DIECI', e: '🍪', name: 'biscotti' },
+  { n: 11, w: 'UNDICI', e: '🐝', name: 'apette' },
+  { n: 12, w: 'DODICI', e: '🌸', name: 'fiorellini' },
+  { n: 13, w: 'TREDICI', e: '🍒', name: 'ciliegie' },
+  { n: 14, w: 'QUATTORDICI', e: '🐢', name: 'tartarughe' },
+  { n: 15, w: 'QUINDICI', e: '⚽', name: 'palloni' },
+  { n: 16, w: 'SEDICI', e: '🍦', name: 'gelati' },
+  { n: 17, w: 'DICIASSETTE', e: '🐥', name: 'pulcini' },
+  { n: 18, w: 'DICIOTTO', e: '🍩', name: 'ciambelle' },
+  { n: 19, w: 'DICIANNOVE', e: '🚀', name: 'razzi' },
+  { n: 20, w: 'VENTI', e: '💎', name: 'diamanti' }
+];
+
+var TROPHIES = [
+  { stars: 1, icon: '🥉', title: 'Prima Stella' },
+  { stars: 5, icon: '🥈', title: '5 Stelle' },
+  { stars: 10, icon: '🥇', title: '10 Stelle' },
+  { stars: 15, icon: '🏅', title: 'Esperto' },
+  { stars: 20, icon: '🏆', title: 'Campione' },
+  { stars: 30, icon: '🚀', title: 'Genio 20' },
+  { stars: 40, icon: '👑', title: 'Re dei Numeri' },
+  { stars: 50, icon: '🦄', title: 'Leggenda' }
+];
+
+var stars = parseInt(localStorage.getItem('numeri_20_stars') || '0', 10);
+var soundOn = true;
+var audioCtx = null;
+var currentNumObj = NUMBERS_DATA[0];
+
+/* Conta */
+var countMax = 10;
+var countTarget = 3;
+var tappedSoFar = 0;
+var countLocked = false;
+
+/* Calcoli */
+var opMode = 'add';
+var mathAnswer = 5;
+var mathLocked = false;
+
+function initAudio() {
+  if (!audioCtx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function toggleAudio() {
+  soundOn = !soundOn;
+  document.getElementById('sound-btn').innerText = soundOn ? '🔊' : '🔇';
+  if (soundOn) { initAudio(); playNote(523, 0.1); }
+}
+
+function playNote(freq, dur, delay) {
+  if (!soundOn) return;
+  initAudio();
+  if (!audioCtx) return;
+  var d = delay || 0;
+  var osc = audioCtx.createOscillator();
+  var gain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime + d);
+  gain.gain.setValueAtTime(0.15, audioCtx.currentTime + d);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(audioCtx.currentTime + d);
+  osc.stop(audioCtx.currentTime + d + dur);
+}
+
+function playWinFanfare() {
+  playNote(523.25, 0.12, 0);
+  playNote(659.25, 0.12, 0.11);
+  playNote(783.99, 0.12, 0.22);
+  playNote(1046.5, 0.28, 0.33);
+}
+
+function speak(text) {
+  if (!soundOn || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = 'it-IT';
+  u.rate = 0.88;
+  window.speechSynthesis.speak(u);
+}
+
+function addStar() {
+  stars++;
+  localStorage.setItem('numeri_20_stars', stars);
+  document.getElementById('star-count').innerText = stars;
+  playWinFanfare();
+}
+
+function initApp() {
+  document.getElementById('star-count').innerText = stars;
+  var grid = document.getElementById('numbers-grid');
+  var sel = document.getElementById('draw-num-select');
+  grid.innerHTML = '';
+  sel.innerHTML = '';
+
+  for (var i = 0; i < NUMBERS_DATA.length; i++) {
+    (function(idx) {
+      var item = NUMBERS_DATA[idx];
+      var btn = document.createElement('button');
+      btn.className = 'num-btn' + (item.n > 10 ? ' ten-plus' : '') + (idx === 0 ? ' selected' : '');
+      btn.innerText = item.n;
+      btn.onclick = function() { selectExploreNumber(idx, btn); };
+      grid.appendChild(btn);
+
+      var opt = document.createElement('option');
+      opt.value = item.n;
+      opt.innerText = 'Numero ' + item.n + ' (' + item.w + ')';
+      sel.appendChild(opt);
+    })(i);
+  }
+
+  renderExploreCard(NUMBERS_DATA[0]);
+  setupCanvas();
+}
+
+function selectExploreNumber(idx, btn) {
+  currentNumObj = NUMBERS_DATA[idx];
+  var btns = document.querySelectorAll('.num-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('selected');
+  btn.classList.add('selected');
+  renderExploreCard(currentNumObj);
+  speakCurrentNumber();
+}
+
+function renderExploreCard(item) {
+  document.getElementById('exp-num').innerText = item.n;
+  document.getElementById('exp-word').innerText = item.w;
+  var box = document.getElementById('exp-objects');
+  var html = '';
+  for (var i = 0; i < item.n; i++) {
+    html += '<span class="obj-item">' + item.e + '</span>';
+  }
+  box.innerHTML = html;
+}
+
+function speakCurrentNumber() {
+  var item = currentNumObj;
+  speak(item.w.toLowerCase() + '! ' + item.n + ' ' + item.name);
+}
+
+function switchTab(tab, btn) {
+  var tabs = document.querySelectorAll('.tab-btn');
+  var panels = document.querySelectorAll('.panel');
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+  for (var j = 0; j < panels.length; j++) panels[j].classList.remove('active');
+
+  btn.classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+
+  if (tab === 'conta') newCountRound();
+  else if (tab === 'calcola') newMathRound();
+  else if (tab === 'scrivi') clearCanvas();
+  else if (tab === 'premi') renderTrophies();
+}
+
+/* GIOCO CONTA */
+function setCountMax(m) {
+  countMax = m;
+  document.getElementById('cnt-10').classList.toggle('active', m === 10);
+  document.getElementById('cnt-20').classList.toggle('active', m === 20);
+  newCountRound();
+}
+
+function newCountRound() {
+  countLocked = false;
+  tappedSoFar = 0;
+  document.getElementById('tapped-count').innerText = '0';
+  document.getElementById('count-feedback').innerText = '';
+
+  var minVal = (countMax === 20) ? 6 : 1;
+  countTarget = Math.floor(Math.random() * (countMax - minVal + 1)) + minVal;
+  var obj = NUMBERS_DATA[countTarget - 1];
+
+  var arena = document.getElementById('count-arena');
+  arena.innerHTML = '';
+  for (var i = 0; i < countTarget; i++) {
+    var span = document.createElement('span');
+    span.className = 'countable-item';
+    span.innerText = obj.e;
+    span.onclick = function() {
+      if (!this.classList.contains('counted')) {
+        this.classList.add('counted');
+        tappedSoFar++;
+        document.getElementById('tapped-count').innerText = tappedSoFar;
+        playNote(350 + tappedSoFar * 30, 0.08);
+        speak(String(tappedSoFar));
+      }
+    };
+    arena.appendChild(span);
+  }
+
+  var choices = generateChoices(countTarget, 1, countMax);
+  var optBox = document.getElementById('count-options');
+  optBox.innerHTML = '';
+  for (var j = 0; j < choices.length; j++) {
+    (function(val) {
+      var b = document.createElement('button');
+      b.className = 'ans-btn';
+      b.innerText = val;
+      b.onclick = function() {
+        if (countLocked) return;
+        if (val === countTarget) {
+          countLocked = true;
+          b.classList.add('correct');
+          document.getElementById('count-feedback').innerText = '🎉 Esatto! Sono ' + countTarget + '!';
+          addStar();
+          speak('Esatto! Sono ' + countTarget);
+          setTimeout(newCountRound, 1700);
+        } else {
+          b.classList.add('wrong');
+          playNote(200, 0.2);
+          document.getElementById('count-feedback').innerText = '❌ Riprova! Tocca gli oggetti per contarli.';
+          speak('Riprova!');
+        }
+      };
+      optBox.appendChild(b);
+    })(choices[j]);
+  }
+  speak('Quanti sono?');
+}
+
+/* GIOCO CALCOLI (+ e -) */
+function setOpMode(mode) {
+  opMode = mode;
+  document.getElementById('op-add').classList.toggle('active', mode === 'add');
+  document.getElementById('op-sub').classList.toggle('active', mode === 'sub');
+  document.getElementById('op-mix').classList.toggle('active', mode === 'mix');
+  newMathRound();
+}
+
+function newMathRound() {
+  mathLocked = false;
+  document.getElementById('math-feedback').innerText = '';
+  var isAdd = (opMode === 'add') || (opMode === 'mix' && Math.random() < 0.5);
+  var emojis = ['🍎', '⭐', '🍓', '🎈', '🍪', '🚗', '🐠'];
+  var em = emojis[Math.floor(Math.random() * emojis.length)];
+  var visual = document.getElementById('math-visual');
+
+  if (isAdd) {
+    var a = Math.floor(Math.random() * 6) + 1;
+    var b = Math.floor(Math.random() * (10 - a)) + 1;
+    mathAnswer = a + b;
+    document.getElementById('equation-bar').innerText = a + ' + ' + b + ' = ?';
+
+    var g1 = '<div class="group-box">';
+    for (var i = 0; i < a; i++) g1 += '<span class="math-emoji">' + em + '</span>';
+    g1 += '</div>';
+
+    var g2 = '<div class="group-box">';
+    for (var j = 0; j < b; j++) g2 += '<span class="math-emoji">' + em + '</span>';
+    g2 += '</div>';
+
+    visual.innerHTML = g1 + '<div class="op-symbol">+</div>' + g2;
+    speak('Quanto fa ' + a + ' più ' + b + '?');
+  } else {
+    var total = Math.floor(Math.random() * 8) + 3; // da 3 a 10
+    var sub = Math.floor(Math.random() * (total - 1)) + 1;
+    mathAnswer = total - sub;
+    document.getElementById('equation-bar').innerText = total + ' - ' + sub + ' = ?';
+
+    var box = '<div class="group-box" style="max-width:340px;">';
+    for (var k = 0; k < total; k++) {
+      var isCrossed = (k >= total - sub);
+      box += '<span class="math-emoji' + (isCrossed ? ' crossed' : '') + '">' + em + '</span>';
+    }
+    box += '</div>';
+    visual.innerHTML = box;
+    speak('Quanto fa ' + total + ' meno ' + sub + '?');
+  }
+
+  var choices = generateChoices(mathAnswer, 1, 12);
+  var optBox = document.getElementById('math-options');
+  optBox.innerHTML = '';
+  for (var m = 0; m < choices.length; m++) {
+    (function(val) {
+      var btn = document.createElement('button');
+      btn.className = 'ans-btn';
+      btn.innerText = val;
+      btn.onclick = function() {
+        if (mathLocked) return;
+        if (val === mathAnswer) {
+          mathLocked = true;
+          btn.classList.add('correct');
+          var eq = document.getElementById('equation-bar').innerText.replace('?', mathAnswer);
+          document.getElementById('equation-bar').innerText = eq;
+          document.getElementById('math-feedback').innerText = '🎉 Bravissimo! Fa ' + mathAnswer + '!';
+          addStar();
+          speak('Bravissimo! Fa ' + mathAnswer);
+          setTimeout(newMathRound, 1800);
+        } else {
+          btn.classList.add('wrong');
+          playNote(200, 0.2);
+          document.getElementById('math-feedback').innerText = '❌ Non è ' + val + ', riprova!';
+          speak('Riprova!');
+        }
+      };
+      optBox.appendChild(btn);
+    })(choices[m]);
+  }
+}
+
+function generateChoices(correct, min, max) {
+  var arr = [correct];
+  while (arr.length < 4) {
+    var r = Math.floor(Math.random() * (max - min + 1)) + min;
+    if (arr.indexOf(r) === -1) arr.push(r);
+  }
+  return arr.sort(function() { return 0.5 - Math.random(); });
+}
+
+/* LAVAGNA CIFRE */
+var canvas, ctx, drawing = false, brushColor = '#4834d4';
+
+function setupCanvas() {
+  canvas = document.getElementById('draw-canvas');
+  ctx = canvas.getContext('2d');
+  clearCanvas();
+
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', moveDraw);
+  canvas.addEventListener('mouseup', stopDraw);
+  canvas.addEventListener('mouseout', stopDraw);
+
+  canvas.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    startDraw(e.touches[0]);
+  }, { passive: false });
+  canvas.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+    moveDraw(e.touches[0]);
+  }, { passive: false });
+  canvas.addEventListener('touchend', stopDraw);
+}
+
+function setBrush(col, dot) {
+  brushColor = col;
+  var dots = document.querySelectorAll('.color-dot');
+  for (var i = 0; i < dots.length; i++) dots[i].classList.remove('active');
+  dot.classList.add('active');
+}
+
+function getXY(e) {
+  var r = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * (canvas.width / r.width),
+    y: (e.clientY - r.top) * (canvas.height / r.height)
+  };
+}
+
+function startDraw(e) {
+  drawing = true;
+  var p = getXY(e);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+}
+
+function moveDraw(e) {
+  if (!drawing) return;
+  var p = getXY(e);
+  ctx.lineWidth = 14;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = brushColor;
+  ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+}
+
+function stopDraw() { drawing = false; }
+
+function clearCanvas() {
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  var numStr = document.getElementById('draw-num-select').value || '1';
+  ctx.font = numStr.length > 1 ? 'bold 165px sans-serif' : 'bold 200px sans-serif';
+  ctx.fillStyle = '#dfe6e9';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(numStr, canvas.width / 2, canvas.height / 2 + 8);
+  speak('Scrivi il numero ' + numStr);
+}
+
+/* PREMI */
+function renderTrophies() {
+  var grid = document.getElementById('trophies-grid');
+  grid.innerHTML = '';
+  for (var i = 0; i < TROPHIES.length; i++) {
+    var t = TROPHIES[i];
+    var unlocked = stars >= t.stars;
+    var div = document.createElement('div');
+    div.className = 'trophy-card' + (unlocked ? ' unlocked' : '');
+    div.innerHTML = '<div class="trophy-icon">' + (unlocked ? t.icon : '🔒') + '</div>' +
+                    '<div class="trophy-name">' + t.title + '</div>' +
+                    '<div style="font-size:10px;color:#777;">' + t.stars + ' ⭐</div>';
+    grid.appendChild(div);
+  }
+}
+
+function resetAllProgress() {
+  stars = 0;
+  localStorage.setItem('numeri_20_stars', '0');
+  document.getElementById('star-count').innerText = '0';
+  renderTrophies();
+}
+
+initApp();
+</script>
+</body>
+</html>
