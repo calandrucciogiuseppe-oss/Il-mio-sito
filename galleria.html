@@ -3,21 +3,95 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Galleria - Il Mio Sito</title>
+    <title>Galleria Progetti - Il Mio Sito</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e293b">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .gallery-item {
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .gallery-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .gallery-thumb {
+            height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: #ffffff;
+        }
+        .gallery-caption {
+            padding: 16px;
+        }
+        .gallery-caption h3 {
+            margin: 0 0 6px;
+            font-size: 1.05rem;
+            color: #0f172a;
+        }
+        .gallery-caption p {
+            margin: 0;
+            font-size: 0.88rem;
+            color: #64748b;
+        }
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .lightbox.open {
+            display: flex;
+        }
+        .lightbox-box {
+            background: #ffffff;
+            border-radius: 16px;
+            max-width: 540px;
+            width: 100%;
+            overflow: hidden;
+            text-align: center;
+            position: relative;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: rgba(0, 0, 0, 0.4);
+            color: #ffffff;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body>
 
     <header>
         <nav class="navbar">
             <div class="logo">IlMioSito</div>
-            
             <button class="hamburger" aria-label="Apri menu">
-                <span></span>
-                <span></span>
-                <span></span>
+                <span></span><span></span><span></span>
             </button>
-
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="chi-siamo.html">Chi Siamo</a></li>
@@ -29,58 +103,70 @@
                         <li><a href="consulenza.html">Consulenza</a></li>
                     </ul>
                 </li>
-                <li><a href="calcolatore.html">Calcolatore</a></li>
+                <li class="dropdown">
+                    <a href="#" class="dropbtn">App &amp; Strumenti ▾</a>
+                    <ul class="dropdown-content">
+                        <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                        <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                        <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                        <li><a href="archivio-bollette.html">Archivio Bollette</a></li>
+                        <li><a href="album-fotografico.html">Album Fotografico</a></li>
+                        <li><a href="domotica.html">Controllo Domotico</a></li>
+                    </ul>
+                </li>
                 <li><a href="galleria.html">Galleria</a></li>
                 <li><a href="contatti.html">Contatti</a></li>
             </ul>
         </nav>
     </header>
 
-    <main class="content">
-        <div class="section-header">
-            <h1>Galleria Fotografica</h1>
-            <p>Clicca su qualsiasi immagine per ingrandirla a schermo intero.</p>
-        </div>
+    <main class="container">
+        <h1 style="margin-bottom: 12px; color: #0f172a;">🖼️ Galleria Progetti &amp; App</h1>
+        <p style="margin-bottom: 28px; color: #475569;">Clicca su una scheda per aprire l'anteprima ingrandita dei moduli realizzati.</p>
 
         <div class="gallery-grid">
-            <figure class="gallery-item">
-                <img src="foto-1.svg" alt="Sito Aziendale - Design moderno e responsive">
-                <figcaption>Sito Aziendale</figcaption>
-            </figure>
+            <div class="gallery-item" onclick="apriLightbox('🏠', 'linear-gradient(135deg,#0f172a,#0284c7)', 'Dashboard Domotica Casa', 'Controllo luci, tapparelle, clima e scenari con bridge reale verso Home Assistant e Shelly.')">
+                <div class="gallery-thumb" style="background: linear-gradient(135deg,#0f172a,#0284c7);">🏠</div>
+                <div class="gallery-caption">
+                    <h3>Dashboard Domotica Casa</h3>
+                    <p>Automazione e controllo consumi in tempo reale.</p>
+                </div>
+            </div>
 
-            <figure class="gallery-item">
-                <img src="foto-2.svg" alt="E-Commerce - Negozio online veloce e intuitivo">
-                <figcaption>E-Commerce</figcaption>
-            </figure>
+            <div class="gallery-item" onclick="apriLightbox('🧾', 'linear-gradient(135deg,#065f46,#10b981)', 'Archivio Bollette con Fotocamera', 'Scatto ricevute da smartphone, salvataggio su IndexedDB, grafici per utenza e backup JSON.')">
+                <div class="gallery-thumb" style="background: linear-gradient(135deg,#065f46,#10b981);">🧾</div>
+                <div class="gallery-caption">
+                    <h3>Archivio Bollette Smart</h3>
+                    <p>Gestione scadenze, foto ricevute e analisi spese.</p>
+                </div>
+            </div>
 
-            <figure class="gallery-item">
-                <img src="foto-3.svg" alt="Portfolio Creativo - Vetrina per progetti visivi">
-                <figcaption>Portfolio Creativo</figcaption>
-            </figure>
+            <div class="gallery-item" onclick="apriLightbox('🌀', 'linear-gradient(135deg,#1e3a8a,#3b82f6)', 'Calcolatore Scala a Chiocciola Pro', 'Dimensionamento tecnico con pianta e prospetto SVG, distinta quote ed esportazione CSV.')">
+                <div class="gallery-thumb" style="background: linear-gradient(135deg,#1e3a8a,#3b82f6);">🌀</div>
+                <div class="gallery-caption">
+                    <h3>Scala a Chiocciola Pro</h3>
+                    <p>Disegni tecnici vettoriali e computo materiali.</p>
+                </div>
+            </div>
 
-            <figure class="gallery-item">
-                <img src="foto-4.svg" alt="App Web - Interfaccia interattiva su misura">
-                <figcaption>App Web</figcaption>
-            </figure>
-
-            <figure class="gallery-item">
-                <img src="foto-5.svg" alt="Landing Page - Pagina promozionale ad alta conversione">
-                <figcaption>Landing Page</figcaption>
-            </figure>
-
-            <figure class="gallery-item">
-                <img src="foto-6.svg" alt="Blog Editoriale - Piattaforma di lettura ottimizzata">
-                <figcaption>Blog Editoriale</figcaption>
-            </figure>
+            <div class="gallery-item" onclick="apriLightbox('📸', 'linear-gradient(135deg,#92400e,#f59e0b)', 'Album Fotografico Personale', 'Raccolte tematiche, caricamento multiplo, presentazione automatica e backup locale.')">
+                <div class="gallery-thumb" style="background: linear-gradient(135deg,#92400e,#f59e0b);">📸</div>
+                <div class="gallery-caption">
+                    <h3>Album Fotografico</h3>
+                    <p>Archivio ricordi offline con slideshow a schermo intero.</p>
+                </div>
+            </div>
         </div>
     </main>
 
-    <!-- Finestra Lightbox per ingrandire le immagini -->
-    <div id="lightbox" class="lightbox" aria-hidden="true">
-        <button id="lightboxClose" class="lightbox-close" aria-label="Chiudi immagine">&times;</button>
-        <div class="lightbox-content">
-            <img id="lightboxImg" src="" alt="">
-            <p id="lightboxCaption"></p>
+    <div class="lightbox" id="galleryLightbox" onclick="if(event.target===this) chiudiLightbox()">
+        <div class="lightbox-box">
+            <button type="button" class="lightbox-close" onclick="chiudiLightbox()">&times;</button>
+            <div id="lbThumb" style="height:240px; display:flex; align-items:center; justify-content:center; font-size:5.5rem; color:#fff;"></div>
+            <div style="padding: 24px;">
+                <h2 id="lbTitle" style="margin:0 0 10px; color:#0f172a;"></h2>
+                <p id="lbDesc" style="margin:0; color:#475569; line-height:1.6;"></p>
+            </div>
         </div>
     </div>
 
@@ -88,31 +174,32 @@
         <div class="footer-container">
             <div class="footer-col">
                 <h3>IlMioSito</h3>
-                <p>Soluzioni digitali moderne, chiare e su misura per portare il tuo progetto online.</p>
+                <p>Soluzioni digitali, strumenti tecnici interattivi e applicazioni web su misura.</p>
             </div>
             <div class="footer-col">
                 <h4>Navigazione</h4>
                 <ul>
                     <li><a href="index.html">Home</a></li>
                     <li><a href="chi-siamo.html">Chi Siamo</a></li>
-                    <li><a href="servizi.html">Servizi</a></li>
-                    <li><a href="calcolatore.html">Calcolatore</a></li>
                     <li><a href="galleria.html">Galleria</a></li>
                     <li><a href="contatti.html">Contatti</a></li>
                 </ul>
             </div>
             <div class="footer-col">
-                <h4>Servizi</h4>
+                <h4>App &amp; Strumenti</h4>
                 <ul>
-                    <li><a href="web-design.html">Web Design</a></li>
-                    <li><a href="sviluppo.html">Sviluppo</a></li>
-                    <li><a href="consulenza.html">Consulenza</a></li>
+                    <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
+                    <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
+                    <li><a href="alfabeto.html">Alfabeto Facile</a></li>
+                    <li><a href="archivio-bollette.html">Archivio Bollette</a></li>
+                    <li><a href="album-fotografico.html">Album Fotografico</a></li>
+                    <li><a href="domotica.html">Controllo Domotico</a></li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h4>Contatti</h4>
                 <p>Email: info@ilmiosito.it</p>
-                <p>Tel: +39 012 345 6789</p>
+                <p>Tel: +39 02 1234 5678</p>
             </div>
         </div>
         <div class="footer-bottom">
@@ -121,5 +208,22 @@
     </footer>
 
     <script src="script.js"></script>
+    <script>
+        function apriLightbox(icona, sfondo, titolo, descrizione) {
+            const lb = document.getElementById('galleryLightbox');
+            const thumb = document.getElementById('lbThumb');
+            thumb.textContent = icona;
+            thumb.style.background = sfondo;
+            document.getElementById('lbTitle').textContent = titolo;
+            document.getElementById('lbDesc').textContent = descrizione;
+            lb.classList.add('open');
+        }
+        function chiudiLightbox() {
+            document.getElementById('galleryLightbox').classList.remove('open');
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') chiudiLightbox();
+        });
+    </script>
 </body>
 </html>
