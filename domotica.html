@@ -1,224 +1,101 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controllo Domotico Casa - Il Mio Sito</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="domotica.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controllo Domotico - PeppeCalandra</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e293b">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <header>
-        <nav class="navbar">
-            <div class="logo">IlMioSito</div>
-            <button class="hamburger" aria-label="Apri menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="chi-siamo.html">Chi Siamo</a></li>
-                <li class="dropdown">
-                    <a href="servizi.html" class="dropbtn">Servizi ▾</a>
-                    <ul class="dropdown-content">
-                        <li><a href="web-design.html">Web Design</a></li>
-                        <li><a href="sviluppo.html">Sviluppo</a></li>
-                        <li><a href="consulenza.html">Consulenza</a></li>
-                    </ul>
-                </li>
-                <li class="dropdown">
-                    <a href="#" class="dropbtn">App &amp; Strumenti ▾</a>
-                    <ul class="dropdown-content">
-                        <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
-                        <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
-                        <li><a href="alfabeto.html">Alfabeto Facile</a></li>
-                        <li><a href="archivio-bollette.html">Archivio Bollette</a></li>
-                        <li><a href="album-fotografico.html">Album Fotografico</a></li>
-                        <li><a href="domotica.html">Controllo Domotico</a></li>
-                    </ul>
-                </li>
-                <li><a href="galleria.html">Galleria</a></li>
-                <li><a href="contatti.html">Contatti</a></li>
-            </ul>
-        </nav>
-    </header>
-
-    <main class="domo-wrapper">
-        <div class="domo-container">
-            <div class="domo-top">
-                <div>
-                    <h1>🏠 Controllo Domotico Casa</h1>
-                    <p>Comanda i dispositivi reali tramite Home Assistant, Shelly, Tasmota o Webhook HTTP</p>
-                </div>
-                <div class="status-pills">
-                    <div class="status-pill ok">
-                        <span>Dispositivi Attivi</span>
-                        <strong id="activeCount">0 / 0</strong>
-                    </div>
-                    <div class="status-pill warn">
-                        <span>Consumo Istantaneo</span>
-                        <strong id="totalWatts">0 W</strong>
-                    </div>
-                    <div class="status-pill">
-                        <span>Costo Orario</span>
-                        <strong id="hourlyCost">€ 0,00/h</strong>
-                    </div>
-                </div>
-            </div>
-
-            <div class="api-banner">
-                <div class="api-indicator">
-                    <span class="dot-status" id="apiStatusDot"></span>
-                    <span id="apiStatusText">Modalità: Simulazione Locale (nessun bridge configurato)</span>
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="sec-btn" onclick="testConnessioneAPI()">📡 Testa Connessione</button>
-                    <button type="button" class="add-dev-btn" onclick="toggleApiConfig()">⚙️ Configura API / Webhook</button>
-                </div>
-            </div>
-
-            <div class="api-config-panel" id="apiConfigPanel">
-                <h2>⚙️ Collegamento Dispositivi Reali (Bridge API / Webhook)</h2>
-                <div class="config-grid">
-                    <div class="c-field">
-                        <label for="apiMode">Piattaforma Domotica</label>
-                        <select id="apiMode" onchange="aggiornaHelpAPI()">
-                            <option value="simulazione">Simulazione Locale (solo browser)</option>
-                            <option value="homeassistant">Home Assistant (REST API)</option>
-                            <option value="shelly">Shelly Gen1 / Gen2 (IP Locale)</option>
-                            <option value="webhook">Webhook Generico (IFTTT / Make / Node-RED)</option>
-                        </select>
-                    </div>
-                    <div class="c-field">
-                        <label for="apiBaseUrl">Indirizzo Base / URL Webhook</label>
-                        <input type="text" id="apiBaseUrl" placeholder="Es. http://homeassistant.local:8123">
-                        <small id="urlHint">Inserisci l'indirizzo del tuo hub locale o l'URL del webhook.</small>
-                    </div>
-                    <div class="c-field" id="tokenFieldWrap">
-                        <label for="apiToken">Token di Accesso (Bearer / Key)</label>
-                        <input type="password" id="apiToken" placeholder="Incolla qui il Long-Lived Access Token">
-                    </div>
-                </div>
-                <div class="help-box" id="apiHelpBox"></div>
-                <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <button type="button" class="add-dev-btn" onclick="salvaConfigAPI()">💾 Salva Impostazioni</button>
-                    <button type="button" class="sec-btn" onclick="toggleApiConfig()">Chiudi</button>
-                </div>
-            </div>
-
-            <div class="scenes-bar">
-                <p style="font-size:0.85rem; font-weight:700; color:#64748b; margin:0 0 10px;">⚡ SCENARI RAPIDI</p>
-                <div class="scenes-grid">
-                    <button type="button" class="scene-btn" onclick="attivaScenario('buongiorno')">☀️ Buongiorno</button>
-                    <button type="button" class="scene-btn" onclick="attivaScenario('sera')">🌙 Modalità Sera</button>
-                    <button type="button" class="scene-btn" onclick="attivaScenario('cinema')">🎬 Relax / Cinema</button>
-                    <button type="button" class="scene-btn" onclick="attivaScenario('esco')">🔒 Esco di Casa</button>
-                    <button type="button" class="scene-btn" onclick="attivaScenario('tuttoOff')">🔌 Spegni Tutto</button>
-                </div>
-            </div>
-
-            <div class="rooms-bar">
-                <div class="room-tabs">
-                    <button type="button" class="room-tab active" onclick="filtraStanza('tutte', this)">Tutte le Stanze</button>
-                    <button type="button" class="room-tab" onclick="filtraStanza('Soggiorno', this)">🛋️ Soggiorno</button>
-                    <button type="button" class="room-tab" onclick="filtraStanza('Cucina', this)">🍳 Cucina</button>
-                    <button type="button" class="room-tab" onclick="filtraStanza('Camera', this)">🛏️ Camera</button>
-                    <button type="button" class="room-tab" onclick="filtraStanza('Esterno', this)">🌳 Esterno</button>
-                </div>
-                <button type="button" class="add-dev-btn" onclick="toggleAddPanel()">➕ Nuovo Dispositivo</button>
-            </div>
-
-            <div class="add-panel" id="addPanel">
-                <form class="add-form-grid" onsubmit="aggiungiDispositivo(event)">
-                    <div class="d-field">
-                        <label for="newDevName">Nome Dispositivo</label>
-                        <input type="text" id="newDevName" placeholder="Es. Lampada Studio" required>
-                    </div>
-                    <div class="d-field">
-                        <label for="newDevRoom">Stanza</label>
-                        <select id="newDevRoom">
-                            <option value="Soggiorno">🛋️ Soggiorno</option>
-                            <option value="Cucina">🍳 Cucina</option>
-                            <option value="Camera">🛏️ Camera</option>
-                            <option value="Esterno">🌳 Esterno</option>
-                        </select>
-                    </div>
-                    <div class="d-field">
-                        <label for="newDevType">Tipologia</label>
-                        <select id="newDevType">
-                            <option value="luce">💡 Luce Dimmerabile</option>
-                            <option value="clima">❄️ Termostato / Clima</option>
-                            <option value="tapparella">🪟 Tapparella Motorizzata</option>
-                            <option value="presa">🔌 Presa Smart</option>
-                            <option value="sicurezza">🛡️ Allarme / Sicurezza</option>
-                        </select>
-                    </div>
-                    <div class="d-field">
-                        <label for="newDevEntity">ID Entità / IP Shelly / Evento</label>
-                        <input type="text" id="newDevEntity" placeholder="Es. light.studio o 192.168.1.55" required>
-                    </div>
-                    <div class="d-field">
-                        <label for="newDevWatts">Potenza (Watt)</label>
-                        <input type="number" id="newDevWatts" value="15" min="1" max="4000" required>
-                    </div>
-                    <div class="d-field">
-                        <button type="submit" class="add-dev-btn" style="width:100%;">Salva</button>
-                    </div>
-                </form>
-            </div>
-
-            <div class="devices-grid" id="devicesGrid"></div>
-
-            <div class="log-box">
-                <h3 style="margin:0 0 12px; font-size:1rem; display:flex; justify-content:space-between; align-items:center;">
-                    <span>📋 Registro Comandi &amp; Risposte API</span>
-                    <button type="button" class="sec-btn" onclick="svuotaLog()">Pulisci</button>
-                </h3>
-                <ul class="log-list" id="logList"></ul>
-            </div>
-        </div>
-    </main>
-
-    <footer class="footer">
-        <div class="footer-container">
-            <div class="footer-col">
-                <h3>IlMioSito</h3>
-                <p>Soluzioni digitali, strumenti tecnici interattivi e applicazioni web su misura.</p>
-            </div>
-            <div class="footer-col">
-                <h4>Navigazione</h4>
-                <ul>
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="chi-siamo.html">Chi Siamo</a></li>
-                    <li><a href="galleria.html">Galleria</a></li>
-                    <li><a href="contatti.html">Contatti</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>App &amp; Strumenti</h4>
-                <ul>
-                    <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
-                    <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
-                    <li><a href="alfabeto.html">Alfabeto Facile</a></li>
-                    <li><a href="archivio-bollette.html">Archivio Bollette</a></li>
-                    <li><a href="album-fotografico.html">Album Fotografico</a></li>
-                    <li><a href="domotica.html">Controllo Domotico</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Contatti</h4>
-                <p>Email: info@ilmiosito.it</p>
-                <p>Tel: +39 02 1234 5678</p>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 IlMioSito. Tutti i diritti riservati.</p>
-        </div>
-    </footer>
-
-    <script src="script.js"></script>
-    <script src="domotica.js"></script>
+  <header>
+    <nav class="navbar">
+      <div class="logo">PeppeCalandra</div>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="chi-siamo.html">Chi Siamo</a></li>
+        <li class="dropdown">
+          <a href="servizi.html" class="dropbtn">Servizi &#9662;</a>
+          <ul class="dropdown-content">
+            <li><a href="web-design.html">Web Design</a></li>
+            <li><a href="sviluppo.html">Sviluppo</a></li>
+            <li><a href="consulenza.html">Consulenza</a></li>
+          </ul>
+        </li>
+        <li class="dropdown">
+          <a href="#" class="dropbtn">App &amp; Strumenti &#9662;</a>
+          <ul class="dropdown-content"><li><a href='calcolatore.html'>Calcolatore Rettangolo</a></li><li><a href='scala-chiocciola.html'>Scala a Chiocciola Pro</a></li><li><a href='alfabeto.html'>Alfabeto Facile</a></li><li><a href='archivio-bollette.html'>Archivio Bollette</a></li><li><a href='album-fotografico.html'>Album Fotografico</a></li><li><a href='domotica.html'>Controllo Domotico</a></li></ul>
+        </li>
+        <li><a href="galleria.html">Galleria</a></li>
+        <li><a href="contatti.html">Contatti</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container"><link rel="stylesheet" href="domotica.css">
+<div class="domo-top">
+  <div><h1 style="margin:0;color:#fff;">🏠 Controllo Domotico Casa</h1><p style="margin:4px 0 0;color:#94a3b8;">Gestione stanze, scenari e bridge Home Assistant / Shelly / Webhook</p></div>
+  <div class="status-pills">
+    <div class="status-pill"><span>Attivi</span><strong id="actCnt">0/0</strong></div>
+    <div class="status-pill"><span>Consumo</span><strong id="totW">0 W</strong></div>
+    <div class="status-pill"><span>Costo/h</span><strong id="hrCost">&euro; 0,00</strong></div>
+  </div>
+</div>
+<div class="api-banner">
+  <div><span class="dot-status" id="apiDot"></span><strong id="apiTxt">Modalità: Simulazione Locale</strong></div>
+  <button type="button" class="btn-primary" onclick="toggleApi()">⚙️ Configura API / Webhook</button>
+</div>
+<div class="api-panel" id="apiPanel">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px;">
+    <select id="aMode" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;"><option value="simulazione">Simulazione Locale</option><option value="homeassistant">Home Assistant REST API</option><option value="shelly">Shelly Locale (IP)</option><option value="webhook">Webhook Generico</option></select>
+    <input id="aUrl" placeholder="URL Server (es. http://192.168.1.100:8123)" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
+    <input id="aTok" type="password" placeholder="Token Bearer (se richiesto)" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
+  </div>
+  <button type="button" class="btn-primary" onclick="saveApi()">Salva Bridge</button>
+</div>
+<div class="scenes-bar">
+  <div class="scenes-grid">
+    <button class="scene-btn" onclick="setScene('buongiorno')">☀️ Buongiorno</button>
+    <button class="scene-btn" onclick="setScene('sera')">🌙 Sera</button>
+    <button class="scene-btn" onclick="setScene('esco')">🔒 Esco di Casa</button>
+    <button class="scene-btn" onclick="setScene('off')">🔌 Spegni Tutto</button>
+  </div>
+</div>
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+  <div class="room-tabs">
+    <button class="room-tab active" onclick="fltRoom('tutte',this)">Tutte</button>
+    <button class="room-tab" onclick="fltRoom('Soggiorno',this)">Soggiorno</button>
+    <button class="room-tab" onclick="fltRoom('Cucina',this)">Cucina</button>
+    <button class="room-tab" onclick="fltRoom('Camera',this)">Camera</button>
+    <button class="room-tab" onclick="fltRoom('Esterno',this)">Esterno</button>
+  </div>
+  <button class="btn-primary" onclick="document.getElementById('addPanel').classList.toggle('open')">➕ Dispositivo</button>
+</div>
+<div class="add-panel" id="addPanel" style="margin-top:12px;">
+  <form onsubmit="addDev(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+    <input id="nName" placeholder="Nome" required style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
+    <select id="nRoom" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;"><option>Soggiorno</option><option>Cucina</option><option>Camera</option><option>Esterno</option></select>
+    <select id="nType" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;"><option value="luce">Luce</option><option value="clima">Clima</option><option value="tapparella">Tapparella</option><option value="presa">Presa</option><option value="sicurezza">Sicurezza</option></select>
+    <input id="nEid" placeholder="ID Entità / IP" required style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
+    <input id="nWatt" type="number" value="15" placeholder="Watt" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
+    <button type="submit" class="btn-primary">Aggiungi</button>
+  </form>
+</div>
+<div class="devices-grid" id="devGrid"></div>
+<div class="log-box"><h4 style="margin-bottom:8px;">📋 Registro Comandi</h4><ul class="log-list" id="logList"></ul></div>
+<script src="domotica.js"></script></main>
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-col"><h3>PeppeCalandra</h3><p>Suite digitale e strumenti tecnici su misura.</p></div>
+      <div class="footer-col"><h4>Navigazione</h4><ul><li><a href="index.html">Home</a></li><li><a href="chi-siamo.html">Chi Siamo</a></li><li><a href="galleria.html">Galleria</a></li><li><a href="contatti.html">Contatti</a></li></ul></div>
+      <div class="footer-col"><h4>App &amp; Strumenti</h4><ul><li><a href='calcolatore.html'>Calcolatore Rettangolo</a></li><li><a href='scala-chiocciola.html'>Scala a Chiocciola Pro</a></li><li><a href='alfabeto.html'>Alfabeto Facile</a></li><li><a href='archivio-bollette.html'>Archivio Bollette</a></li><li><a href='album-fotografico.html'>Album Fotografico</a></li><li><a href='domotica.html'>Controllo Domotico</a></li></ul></div>
+      <div class="footer-col"><h4>Contatti</h4><p>Email: info@PeppeCalandra.it</p><p>Tel: +39 3884467147</p></div>
+    </div>
+    <div class="footer-bottom"><p>&copy; 2027 PeppeCalandra. Tutti i diritti riservati.</p></div>
+  </footer>
+  <script src="script.js"></script>
 </body>
 </html>
+
+

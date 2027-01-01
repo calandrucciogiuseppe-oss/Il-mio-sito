@@ -1,552 +1,86 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calcolatore Diagonale e Lati Rettangolo - Il Mio Sito</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .calc-wrapper {
-            background-color: #f0f2f5;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 40px 20px;
-            flex: 1;
-        }
-        .calc-wrapper * {
-            box-sizing: border-box;
-        }
-        .calc-card {
-            background: #ffffff;
-            padding: 28px;
-            border-radius: 14px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-            width: 100%;
-            max-width: 440px;
-        }
-        .calc-card h2 {
-            margin-top: 0;
-            margin-bottom: 18px;
-            color: #1a73e8;
-            text-align: center;
-            font-size: 1.45rem;
-        }
-        .calc-card .tabs {
-            display: flex;
-            background-color: #e8eaed;
-            border-radius: 8px;
-            padding: 4px;
-            margin-bottom: 18px;
-            gap: 4px;
-        }
-        .calc-card .tab-btn {
-            flex: 1;
-            padding: 8px 6px;
-            border: none;
-            background: transparent;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #555;
-            cursor: pointer;
-            transition: all 0.2s;
-            margin-top: 0;
-        }
-        .calc-card .tab-btn.active {
-            background-color: #ffffff;
-            color: #1a73e8;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-        }
-        .calc-card .row {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-        .calc-card .input-group {
-            flex: 1;
-            margin-bottom: 14px;
-        }
-        .calc-card .row .input-group {
-            margin-bottom: 0;
-        }
-        .calc-card label {
-            display: block;
-            margin-bottom: 5px;
-            color: #333;
-            font-weight: 600;
-            font-size: 0.88rem;
-        }
-        .calc-card input, .calc-card select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-size: 1rem;
-            background-color: #fff;
-            color: #222;
-        }
-        .calc-card input:focus, .calc-card select:focus {
-            outline: none;
-            border-color: #1a73e8;
-        }
-        .calc-card .action-row {
-            display: flex;
-            gap: 10px;
-            margin-top: 6px;
-        }
-        .calc-card button.primary-btn {
-            flex: 3;
-            padding: 12px;
-            background-color: #1a73e8;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .calc-card button.primary-btn:hover {
-            background-color: #1557b0;
-        }
-        .calc-card button.reset-btn {
-            flex: 1;
-            padding: 12px;
-            background-color: #f1f3f4;
-            color: #444;
-            border: 1px solid #dadce0;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .calc-card button.reset-btn:hover {
-            background-color: #e8eaed;
-            color: #202124;
-        }
-        .calc-card .error-msg {
-            color: #d93025;
-            background-color: #fce8e6;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 0.88rem;
-            margin-top: 14px;
-            display: none;
-            text-align: center;
-            font-weight: 500;
-        }
-        .calc-card .result-box {
-            margin-top: 20px;
-            padding: 16px;
-            background-color: #f8f9fa;
-            border: 1px solid #e0e0e0;
-            border-radius: 10px;
-            display: none;
-        }
-        .calc-card .svg-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 14px;
-            background: #ffffff;
-            border-radius: 8px;
-            padding: 10px;
-            border: 1px solid #eee;
-        }
-        .calc-card .main-result {
-            text-align: center;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #e0e0e0;
-            margin-bottom: 12px;
-        }
-        .calc-card .result-label {
-            font-size: 0.9rem;
-            color: #555;
-        }
-        .calc-card .result-value {
-            font-size: 1.55rem;
-            font-weight: bold;
-            color: #d93025;
-            margin: 2px 0;
-        }
-        .calc-card .sub-result {
-            font-size: 0.85rem;
-            color: #666;
-        }
-        .calc-card .details-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            font-size: 0.88rem;
-            margin-bottom: 14px;
-        }
-        .calc-card .detail-item {
-            background: #ffffff;
-            padding: 8px 10px;
-            border-radius: 6px;
-            border: 1px solid #eee;
-        }
-        .calc-card .detail-item span {
-            display: block;
-            color: #666;
-            font-size: 0.78rem;
-        }
-        .calc-card .detail-item strong {
-            color: #222;
-            font-size: 0.95rem;
-        }
-        .calc-card .copy-btn {
-            width: 100%;
-            padding: 10px;
-            background-color: #e8f0fe;
-            color: #1a73e8;
-            border: 1px solid #d2e3fc;
-            border-radius: 8px;
-            font-size: 0.92rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 6px;
-        }
-        .calc-card .copy-btn:hover {
-            background-color: #d2e3fc;
-        }
-        .calc-card .copy-btn.copied {
-            background-color: #e6f4ea;
-            color: #137333;
-            border-color: #ceead6;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calcolatore Rettangolo - PeppeCalandra</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e293b">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <header>
-        <nav class="navbar">
-            <div class="logo">IlMioSito</div>
-            <button class="hamburger" aria-label="Apri menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="chi-siamo.html">Chi Siamo</a></li>
-                <li class="dropdown">
-                    <a href="servizi.html" class="dropbtn">Servizi ▾</a>
-                    <ul class="dropdown-content">
-                        <li><a href="web-design.html">Web Design</a></li>
-                        <li><a href="sviluppo.html">Sviluppo</a></li>
-                        <li><a href="consulenza.html">Consulenza</a></li>
-                    </ul>
-                </li>
-                <li class="dropdown">
-                    <a href="#" class="dropbtn">App &amp; Strumenti ▾</a>
-                    <ul class="dropdown-content">
-                        <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
-                        <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
-                        <li><a href="alfabeto.html">Alfabeto Facile</a></li>
-                    </ul>
-                </li>
-                <li><a href="galleria.html">Galleria</a></li>
-                <li><a href="contatti.html">Contatti</a></li>
-            </ul>
-        </nav>
-    </header>
-
-    <main class="calc-wrapper">
-        <div class="calc-card">
-            <h2>Calcolatore Rettangolo</h2>
-
-            <div class="tabs">
-                <button type="button" class="tab-btn active" onclick="impostaModalita('diagonale', this)">Trova Diagonale</button>
-                <button type="button" class="tab-btn" onclick="impostaModalita('base', this)">Trova Base</button>
-                <button type="button" class="tab-btn" onclick="impostaModalita('altezza', this)">Trova Altezza</button>
-            </div>
-
-            <div class="input-group">
-                <label for="unita">Unità di misura</label>
-                <select id="unita" onchange="ricalcolaSeVisibile()">
-                    <option value="cm" selected>Centimetri (cm)</option>
-                    <option value="mm">Millimetri (mm)</option>
-                    <option value="m">Metri (m)</option>
-                    <option value="in">Pollici (in)</option>
-                </select>
-            </div>
-
-            <div class="row">
-                <div class="input-group">
-                    <label for="input1" id="label1">Base</label>
-                    <input type="number" id="input1" placeholder="Es. 40" step="any" min="0">
-                </div>
-                <div class="input-group">
-                    <label for="input2" id="label2">Altezza</label>
-                    <input type="number" id="input2" placeholder="Es. 30" step="any" min="0">
-                </div>
-            </div>
-
-            <div class="action-row">
-                <button type="button" class="primary-btn" onclick="calcola()">Calcola</button>
-                <button type="button" class="reset-btn" onclick="resetCampi()" title="Azzera tutti i campi">Reset</button>
-            </div>
-
-            <div class="error-msg" id="errorBox"></div>
-
-            <div class="result-box" id="risultatoBox">
-                <div class="svg-container" id="svgContainer"></div>
-
-                <div class="main-result">
-                    <div class="result-label" id="titoloRisultato">Diagonale</div>
-                    <div class="result-value" id="valorePrincipale">0 cm</div>
-                    <div class="sub-result" id="valoreConvertito"></div>
-                </div>
-
-                <div class="details-grid" id="dettagliGrid"></div>
-
-                <button type="button" class="copy-btn" id="copyBtn" onclick="copiaRisultati()">
-                    📋 Copia risultati
-                </button>
-            </div>
-        </div>
-    </main>
-
-    <footer class="footer">
-        <div class="footer-container">
-            <div class="footer-col">
-                <h3>IlMioSito</h3>
-                <p>Soluzioni digitali, strumenti tecnici interattivi e applicazioni web su misura.</p>
-            </div>
-            <div class="footer-col">
-                <h4>Navigazione</h4>
-                <ul>
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="chi-siamo.html">Chi Siamo</a></li>
-                    <li><a href="galleria.html">Galleria</a></li>
-                    <li><a href="contatti.html">Contatti</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>App &amp; Strumenti</h4>
-                <ul>
-                    <li><a href="calcolatore.html">Calcolatore Rettangolo</a></li>
-                    <li><a href="scala-chiocciola.html">Scala a Chiocciola Pro</a></li>
-                    <li><a href="alfabeto.html">Alfabeto Facile</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Contatti</h4>
-                <p>Email: info@ilmiosito.it</p>
-                <p>Tel: +39 02 1234 5678</p>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 IlMioSito. Tutti i diritti riservati.</p>
-        </div>
-    </footer>
-
-    <script src="script.js"></script>
-    <script>
-        let modalitaCorrente = 'diagonale';
-        let testoDaCopiare = '';
-
-        const fattoriVersoCm = {
-            mm: 0.1,
-            cm: 1,
-            m: 100,
-            in: 2.54
-        };
-
-        function impostaModalita(mod, btn) {
-            modalitaCorrente = mod;
-            document.querySelectorAll('.calc-card .tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-
-            const l1 = document.getElementById('label1');
-            const l2 = document.getElementById('label2');
-            const i1 = document.getElementById('input1');
-            const i2 = document.getElementById('input2');
-
-            document.getElementById('errorBox').style.display = 'none';
-            document.getElementById('risultatoBox').style.display = 'none';
-
-            if (mod === 'diagonale') {
-                l1.innerText = 'Base';
-                l2.innerText = 'Altezza';
-                i1.placeholder = 'Es. 40';
-                i2.placeholder = 'Es. 30';
-            } else if (mod === 'base') {
-                l1.innerText = 'Diagonale';
-                l2.innerText = 'Altezza';
-                i1.placeholder = 'Es. 50';
-                i2.placeholder = 'Es. 30';
-            } else if (mod === 'altezza') {
-                l1.innerText = 'Diagonale';
-                l2.innerText = 'Base';
-                i1.placeholder = 'Es. 50';
-                i2.placeholder = 'Es. 40';
-            }
-        }
-
-        function resetCampi() {
-            document.getElementById('input1').value = '';
-            document.getElementById('input2').value = '';
-            document.getElementById('errorBox').style.display = 'none';
-            document.getElementById('risultatoBox').style.display = 'none';
-            testoDaCopiare = '';
-            document.getElementById('input1').focus();
-        }
-
-        function ricalcolaSeVisibile() {
-            if (document.getElementById('risultatoBox').style.display === 'block') {
-                calcola();
-            }
-        }
-
-        function mostraErrore(msg) {
-            const err = document.getElementById('errorBox');
-            err.innerText = msg;
-            err.style.display = 'block';
-            document.getElementById('risultatoBox').style.display = 'none';
-        }
-
-        function calcola() {
-            const v1 = parseFloat(document.getElementById('input1').value);
-            const v2 = parseFloat(document.getElementById('input2').value);
-            const unita = document.getElementById('unita').value;
-
-            document.getElementById('errorBox').style.display = 'none';
-
-            if (isNaN(v1) || isNaN(v2) || v1 <= 0 || v2 <= 0) {
-                mostraErrore("Inserisci entrambi i valori maggiori di zero.");
-                return;
-            }
-
-            let base, altezza, diagonale;
-
-            if (modalitaCorrente === 'diagonale') {
-                base = v1;
-                altezza = v2;
-                diagonale = Math.sqrt(base * base + altezza * altezza);
-            } else if (modalitaCorrente === 'base') {
-                diagonale = v1;
-                altezza = v2;
-                if (diagonale <= altezza) {
-                    mostraErrore("La diagonale deve essere maggiore dell'altezza.");
-                    return;
-                }
-                base = Math.sqrt(diagonale * diagonale - altezza * altezza);
-            } else if (modalitaCorrente === 'altezza') {
-                diagonale = v1;
-                base = v2;
-                if (diagonale <= base) {
-                    mostraErrore("La diagonale deve essere maggiore della base.");
-                    return;
-                }
-                altezza = Math.sqrt(diagonale * diagonale - base * base);
-            }
-
-            const area = base * altezza;
-            const perimetro = 2 * (base + altezza);
-
-            let valIncognita, nomeIncognita;
-            if (modalitaCorrente === 'diagonale') {
-                valIncognita = diagonale;
-                nomeIncognita = 'Diagonale';
-            } else if (modalitaCorrente === 'base') {
-                valIncognita = base;
-                nomeIncognita = 'Base';
-            } else {
-                valIncognita = altezza;
-                nomeIncognita = 'Altezza';
-            }
-
-            document.getElementById('titoloRisultato').innerText = nomeIncognita + ' calcolata';
-            document.getElementById('valorePrincipale').innerText = valIncognita.toFixed(2) + ' ' + unita;
-
-            const valoreInCm = valIncognita * fattoriVersoCm[unita];
-            const valoreInPollici = valoreInCm / 2.54;
-            let convText = '';
-            if (unita !== 'in') {
-                convText = `(${valoreInPollici.toFixed(2)} pollici)`;
-            } else {
-                convText = `(${valoreInCm.toFixed(2)} cm)`;
-            }
-            document.getElementById('valoreConvertito').innerText = convText;
-
-            const grid = document.getElementById('dettagliGrid');
-            grid.innerHTML = `
-                <div class="detail-item"><span>Base</span><strong>${base.toFixed(2)} ${unita}</strong></div>
-                <div class="detail-item"><span>Altezza</span><strong>${altezza.toFixed(2)} ${unita}</strong></div>
-                <div class="detail-item"><span>Diagonale</span><strong>${diagonale.toFixed(2)} ${unita}</strong></div>
-                <div class="detail-item"><span>Perimetro</span><strong>${perimetro.toFixed(2)} ${unita}</strong></div>
-                <div class="detail-item" style="grid-column: span 2;"><span>Area</span><strong>${area.toFixed(2)} ${unita}²</strong></div>
-            `;
-
-            testoDaCopiare = [
-                `Riepilogo Rettangolo (${nomeIncognita} calcolata):`,
-                `- Base: ${base.toFixed(2)} ${unita}`,
-                `- Altezza: ${altezza.toFixed(2)} ${unita}`,
-                `- Diagonale: ${diagonale.toFixed(2)} ${unita} ${convText}`,
-                `- Perimetro: ${perimetro.toFixed(2)} ${unita}`,
-                `- Area: ${area.toFixed(2)} ${unita}²`
-            ].join('\n');
-
-            const copyBtn = document.getElementById('copyBtn');
-            copyBtn.classList.remove('copied');
-            copyBtn.innerHTML = '📋 Copia risultati';
-
-            disegnaSVG(base, altezza, diagonale, unita);
-            document.getElementById('risultatoBox').style.display = 'block';
-        }
-
-        function copiaRisultati() {
-            if (!testoDaCopiare) return;
-            navigator.clipboard.writeText(testoDaCopiare).then(() => {
-                const btn = document.getElementById('copyBtn');
-                btn.classList.add('copied');
-                btn.innerHTML = '✅ Copiato negli appunti!';
-                setTimeout(() => {
-                    btn.classList.remove('copied');
-                    btn.innerHTML = '📋 Copia risultati';
-                }, 2500);
-            });
-        }
-
-        function disegnaSVG(b, h, d, unita) {
-            const maxW = 220;
-            const maxH = 120;
-            const ratio = Math.min(maxW / b, maxH / h);
-            const w = Math.max(b * ratio, 30);
-            const height = Math.max(h * ratio, 20);
-
-            const svgW = w + 90;
-            const svgH = height + 55;
-            const x0 = 25;
-            const y0 = 20;
-
-            const colBase = modalitaCorrente === 'base' ? '#d93025' : '#1a73e8';
-            const colAltezza = modalitaCorrente === 'altezza' ? '#d93025' : '#1a73e8';
-            const colDiag = modalitaCorrente === 'diagonale' ? '#d93025' : '#555555';
-
-            const svg = `
-            <svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">
-                <rect x="${x0}" y="${y0}" width="${w}" height="${height}" fill="#e8f0fe" fill-opacity="0.4" stroke="#1a73e8" stroke-width="2" />
-                <line x1="${x0}" y1="${y0 + height}" x2="${x0 + w}" y2="${y0 + height}" stroke="${colBase}" stroke-width="2.5" />
-                <line x1="${x0 + w}" y1="${y0}" x2="${x0 + w}" y2="${y0 + height}" stroke="${colAltezza}" stroke-width="2.5" />
-                <line x1="${x0}" y1="${y0 + height}" x2="${x0 + w}" y2="${y0}" stroke="${colDiag}" stroke-width="2" stroke-dasharray="${modalitaCorrente === 'diagonale' ? 'none' : '4,3'}" />
-
-                <text x="${x0 + w/2}" y="${y0 + height + 18}" font-size="11" font-weight="bold" fill="${colBase}" text-anchor="middle">b = ${b.toFixed(1)} ${unita}</text>
-                <text x="${x0 + w + 8}" y="${y0 + height/2 + 4}" font-size="11" font-weight="bold" fill="${colAltezza}" text-anchor="start">h = ${h.toFixed(1)}</text>
-                <text x="${x0 + w/2}" y="${y0 - 6}" font-size="11" font-weight="bold" fill="${colDiag}" text-anchor="middle">d = ${d.toFixed(1)} ${unita}</text>
-            </svg>`;
-
-            document.getElementById('svgContainer').innerHTML = svg;
-        }
-    </script>
-
+  <header>
+    <nav class="navbar">
+      <div class="logo">PeppeCalandra</div>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="chi-siamo.html">Chi Siamo</a></li>
+        <li class="dropdown">
+          <a href="servizi.html" class="dropbtn">Servizi &#9662;</a>
+          <ul class="dropdown-content">
+            <li><a href="web-design.html">Web Design</a></li>
+            <li><a href="sviluppo.html">Sviluppo</a></li>
+            <li><a href="consulenza.html">Consulenza</a></li>
+          </ul>
+        </li>
+        <li class="dropdown">
+          <a href="#" class="dropbtn">App &amp; Strumenti &#9662;</a>
+          <ul class="dropdown-content"><li><a href='calcolatore.html'>Calcolatore Rettangolo</a></li><li><a href='scala-chiocciola.html'>Scala a Chiocciola Pro</a></li><li><a href='alfabeto.html'>Alfabeto Facile</a></li><li><a href='archivio-bollette.html'>Archivio Bollette</a></li><li><a href='album-fotografico.html'>Album Fotografico</a></li><li><a href='domotica.html'>Controllo Domotico</a></li></ul>
+        </li>
+        <li><a href="galleria.html">Galleria</a></li>
+        <li><a href="contatti.html">Contatti</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container"><h1 style="margin-bottom:14px;">📐 Calcolatore Diagonale e Lati Rettangolo</h1>
+<div class="card" style="max-width:480px;">
+  <div style="display:flex;gap:8px;margin-bottom:14px;">
+    <button type="button" class="btn-primary" onclick="setMod('diagonale')">Trova Diagonale</button>
+    <button type="button" class="btn-primary" onclick="setMod('base')">Trova Base</button>
+    <button type="button" class="btn-primary" onclick="setMod('altezza')">Trova Altezza</button>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+    <div><label id="l1" style="font-weight:600;display:block;margin-bottom:4px;">Base</label><input type="number" id="v1" placeholder="Es. 40" step="any" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;"></div>
+    <div><label id="l2" style="font-weight:600;display:block;margin-bottom:4px;">Altezza</label><input type="number" id="v2" placeholder="Es. 30" step="any" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;"></div>
+  </div>
+  <div style="display:flex;gap:10px;">
+    <button type="button" class="btn-primary" style="flex:2;" onclick="calcRect()">Calcola</button>
+    <button type="button" onclick="resetRect()" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;">Reset</button>
+  </div>
+  <div id="resRect" style="display:none;margin-top:18px;padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;"></div>
+</div>
+<script>
+let mod='diagonale';
+function setMod(m){
+  mod=m;
+  document.getElementById('l1').innerText=m==='diagonale'?'Base':'Diagonale';
+  document.getElementById('l2').innerText=m==='altezza'?'Base':'Altezza';
+  document.getElementById('resRect').style.display='none';
+}
+function resetRect(){document.getElementById('v1').value='';document.getElementById('v2').value='';document.getElementById('resRect').style.display='none';}
+function calcRect(){
+  const a=parseFloat(document.getElementById('v1').value), b=parseFloat(document.getElementById('v2').value);
+  const box=document.getElementById('resRect'); box.style.display='block';
+  if(!a||!b||a<=0||b<=0){box.innerHTML='<strong style="color:#dc2626;">Inserisci valori maggiori di zero.</strong>';return;}
+  let base,alt,diag,nome,val;
+  if(mod==='diagonale'){base=a;alt=b;diag=Math.hypot(base,alt);nome='Diagonale';val=diag;}
+  else if(mod==='base'){if(a<=b){box.innerHTML='<strong style="color:#dc2626;">La diagonale deve superare l\'altezza.</strong>';return;}diag=a;alt=b;base=Math.sqrt(diag*diag-alt*alt);nome='Base';val=base;}
+  else{if(a<=b){box.innerHTML='<strong style="color:#dc2626;">La diagonale deve superare la base.</strong>';return;}diag=a;base=b;alt=Math.sqrt(diag*diag-base*base);nome='Altezza';val=alt;}
+  box.innerHTML='<h3 style="color:#0284c7;">'+nome+': '+val.toFixed(2)+' cm</h3><p>Base: '+base.toFixed(2)+' cm | Altezza: '+alt.toFixed(2)+' cm | Diagonale: '+diag.toFixed(2)+' cm</p><p>Perimetro: '+(2*(base+alt)).toFixed(2)+' cm | Area: '+(base*alt).toFixed(2)+' cm&sup2;</p>';
+}
+</script></main>
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-col"><h3>PeppeCalandra</h3><p>Suite digitale e strumenti tecnici su misura.</p></div>
+      <div class="footer-col"><h4>Navigazione</h4><ul><li><a href="index.html">Home</a></li><li><a href="chi-siamo.html">Chi Siamo</a></li><li><a href="galleria.html">Galleria</a></li><li><a href="contatti.html">Contatti</a></li></ul></div>
+      <div class="footer-col"><h4>App &amp; Strumenti</h4><ul><li><a href='calcolatore.html'>Calcolatore Rettangolo</a></li><li><a href='scala-chiocciola.html'>Scala a Chiocciola Pro</a></li><li><a href='alfabeto.html'>Alfabeto Facile</a></li><li><a href='archivio-bollette.html'>Archivio Bollette</a></li><li><a href='album-fotografico.html'>Album Fotografico</a></li><li><a href='domotica.html'>Controllo Domotico</a></li></ul></div>
+      <div class="footer-col"><h4>Contatti</h4><p>Email: info@PeppeCalandra.it</p><p>Tel: +39 3884467147</p></div>
+    </div>
+    <div class="footer-bottom"><p>&copy; 2027 PeppeCalandra. Tutti i diritti riservati.</p></div>
+  </footer>
+  <script src="script.js"></script>
 </body>
 </html>
+
+

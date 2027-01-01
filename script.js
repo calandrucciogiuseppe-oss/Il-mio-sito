@@ -1,14 +1,10 @@
-document.addEventListener("DOMContentLoaded", () => {
+﻿document.addEventListener("DOMContentLoaded", () => {
     const currentPage = window.location.pathname.split("/").pop() || "index.html";
-    const navLinks = document.querySelectorAll(".nav-links a");
-
-    navLinks.forEach(link => {
+    document.querySelectorAll(".nav-links a").forEach(link => {
         if (link.getAttribute("href") === currentPage) {
             link.classList.add("active");
-            const parentDropdown = link.closest(".dropdown");
-            if (parentDropdown) {
-                parentDropdown.querySelector(".dropbtn").classList.add("active");
-            }
+            const dd = link.closest(".dropdown");
+            if (dd) dd.querySelector(".dropbtn").classList.add("active");
         }
     });
 
@@ -18,15 +14,12 @@ document.addEventListener("DOMContentLoaded", () => {
         hamburger.addEventListener("click", () => navMenu.classList.toggle("open"));
     }
 
-    const dropdownBtns = document.querySelectorAll(".dropbtn");
-    dropdownBtns.forEach(btn => {
+    document.querySelectorAll(".dropbtn").forEach(btn => {
         btn.addEventListener("click", (e) => {
             if (window.innerWidth <= 768 || btn.getAttribute("href") === "#") {
                 e.preventDefault();
                 const parent = btn.parentElement;
-                document.querySelectorAll(".dropdown").forEach(d => {
-                    if (d !== parent) d.classList.remove("open");
-                });
+                document.querySelectorAll(".dropdown").forEach(d => { if (d !== parent) d.classList.remove("open"); });
                 parent.classList.toggle("open");
             }
         });
@@ -48,34 +41,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const logoEl = document.querySelector(".navbar .logo");
     if (logoEl) {
-        const brandWrapper = document.createElement("div");
-        brandWrapper.className = "brand-group";
-        logoEl.parentNode.insertBefore(brandWrapper, logoEl);
-        brandWrapper.appendChild(logoEl);
-
-        const netBadge = document.createElement("span");
-        netBadge.className = "net-badge";
-        brandWrapper.appendChild(netBadge);
-
-        function aggiornaStatoRete() {
-            if (navigator.onLine) {
-                netBadge.textContent = "Online";
-                netBadge.classList.remove("offline");
-            } else {
-                netBadge.textContent = "Offline";
-                netBadge.classList.add("offline");
-            }
-        }
-
-        aggiornaStatoRete();
-        window.addEventListener("online", aggiornaStatoRete);
-        window.addEventListener("offline", aggiornaStatoRete);
+        const wrap = document.createElement("div");
+        wrap.className = "brand-group";
+        logoEl.parentNode.insertBefore(wrap, logoEl);
+        wrap.appendChild(logoEl);
+        const badge = document.createElement("span");
+        badge.className = "net-badge";
+        wrap.appendChild(badge);
+        const updateNet = () => {
+            badge.textContent = navigator.onLine ? "Online" : "Offline";
+            badge.classList.toggle("offline", !navigator.onLine);
+        };
+        updateNet();
+        window.addEventListener("online", updateNet);
+        window.addEventListener("offline", updateNet);
     }
 });
 
 if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js');
-    });
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
 }
-
