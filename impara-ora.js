@@ -60,9 +60,8 @@ function setModeO(m) {
 function nuovoQuizOra() {
     lockO = false;
     document.getElementById('oraMsg').textContent = '';
-    const mins =;
     const qH = Math.floor(Math.random() * 12) + 1;
-    const qM = mins[Math.floor(Math.random() * 4)];
+    const qM = Math.floor(Math.random() * 4) * 15;
     ansOra = formatOra(qH, qM);
     disegnaOrologio(qH, qM);
     parlaO('Che ore sono?');
@@ -70,13 +69,13 @@ function nuovoQuizOra() {
     const opts = new Set([ansOra]);
     while (opts.size < 4) {
         const rh = Math.floor(Math.random() * 12) + 1;
-        const rm = mins[Math.floor(Math.random() * 4)];
+        const rm = Math.floor(Math.random() * 4) * 15;
         opts.add(formatOra(rh, rm));
     }
 
     const box = document.getElementById('oraOpts');
     box.innerHTML = '';
-    [...opts].sort(() => 0.5 - Math.random()).forEach(val => {
+    Array.from(opts).sort(() => 0.5 - Math.random()).forEach(val => {
         const b = document.createElement('button');
         b.type = 'button';
         b.textContent = val;
