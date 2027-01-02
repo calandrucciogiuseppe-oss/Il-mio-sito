@@ -65,6 +65,11 @@ if ('serviceWorker' in navigator) {
 // Gestione pulsante "Installa App" nella barra superiore
 let deferredInstallPrompt = null;
 
+window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+});
+
 window.addEventListener("DOMContentLoaded", () => {
     const brandGroup = document.querySelector(".brand-group");
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -75,18 +80,7 @@ window.addEventListener("DOMContentLoaded", () => {
     installBtn.type = "button";
     installBtn.className = "install-app-btn";
     installBtn.textContent = "📲 Installa App";
-    installBtn.style.display = "none";
-
-    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-    if (isIOS) {
-        installBtn.style.display = "inline-flex";
-    }
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        installBtn.style.display = "inline-flex";
-    });
+    installBtn.style.display = "inline-flex";
 
     installBtn.addEventListener("click", async () => {
         if (deferredInstallPrompt) {
@@ -96,8 +90,13 @@ window.addEventListener("DOMContentLoaded", () => {
                 installBtn.style.display = "none";
             }
             deferredInstallPrompt = null;
-        } else if (isIOS) {
-            alert("Per installare l'app su iPhone/iPad:\n1. Tocca il tasto Condividi in basso (quadrato con freccia verso l'alto)\n2. Scorri e seleziona 'Aggiungi a schermata Home'");
+        } else {
+            const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+            if (isIOS) {
+                alert("Per installare l'app su iPhone/iPad:\n1. Tocca il tasto Condividi in basso (quadrato con freccia verso l'alto)\n2. Scorri e seleziona 'Aggiungi a schermata Home'");
+            } else {
+                alert("Per installare l'app:\n1. Assicurati di aver aperto il sito tramite link HTTPS (GitHub Pages)\n2. Tocca i tre puntini (⋮) in alto a destra nel browser\n3. Seleziona 'Installa app' o 'Aggiungi a schermata Home'");
+            }
         }
     });
 
