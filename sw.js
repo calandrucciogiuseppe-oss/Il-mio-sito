@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'ilmiosito-pwa-v12';
+﻿const CACHE_NAME = 'ilmiosito-pwa-v13';
 const ASSETS_TO_CACHE = [
     './', './index.html', './chi-siamo.html', './servizi.html',
     './web-design.html', './sviluppo.html', './consulenza.html',
@@ -31,6 +31,7 @@ self.addEventListener('fetch', (e) => {
         }).catch(() => caches.match(e.request))
     );
 });
+
 
 
 
