@@ -61,3 +61,50 @@
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
 }
+
+// Gestione pulsante "Installa App" nella barra superiore
+let deferredInstallPrompt = null;
+
+window.addEventListener("DOMContentLoaded", () => {
+    const brandGroup = document.querySelector(".brand-group");
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+    if (!brandGroup || isStandalone) return;
+
+    const installBtn = document.createElement("button");
+    installBtn.type = "button";
+    installBtn.className = "install-app-btn";
+    installBtn.textContent = "📲 Installa App";
+    installBtn.style.display = "none";
+
+    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    if (isIOS) {
+        installBtn.style.display = "inline-flex";
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn.style.display = "inline-flex";
+    });
+
+    installBtn.addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice.outcome === "accepted") {
+                installBtn.style.display = "none";
+            }
+            deferredInstallPrompt = null;
+        } else if (isIOS) {
+            alert("Per installare l'app su iPhone/iPad:\n1. Tocca il tasto Condividi in basso (quadrato con freccia verso l'alto)\n2. Scorri e seleziona 'Aggiungi a schermata Home'");
+        }
+    });
+
+    window.addEventListener("appinstalled", () => {
+        installBtn.style.display = "none";
+        deferredInstallPrompt = null;
+    });
+
+    brandGroup.appendChild(installBtn);
+});

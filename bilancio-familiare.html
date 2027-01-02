@@ -1,0 +1,110 @@
+﻿<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuovo Strumento - PeppeCalandra</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e293b">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">PeppeCalandra</div>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="chi-siamo.html">Chi Siamo</a></li>
+        <li class="dropdown">
+          <a href="servizi.html" class="dropbtn">Servizi &#9662;</a>
+          <ul class="dropdown-content">
+            <li><a href="web-design.html">Web Design</a></li>
+            <li><a href="sviluppo.html">Sviluppo</a></li>
+            <li><a href="consulenza.html">Consulenza</a></li>
+          </ul>
+        </li>
+        <li class="dropdown">
+          <a href="#" class="dropbtn">App &amp; Strumenti &#9662;</a>
+          <ul class="dropdown-content"><li><a href='calcolatore.html'>Calcolatore Rettangolo</a></li><li><a href='scala-chiocciola.html'>Scala a Chiocciola Pro</a></li><li><a href='alfabeto.html'>Alfabeto Facile</a></li><li><a href='archivio-bollette.html'>Archivio Bollette</a></li><li><a href='album-fotografico.html'>Album Fotografico</a></li><li><a href='domotica.html'>Controllo Domotico</a></li></ul>
+        </li>
+        <li><a href="galleria.html">Galleria</a></li>
+        <li><a href="contatti.html">Contatti</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container"><div style="max-width:780px;margin:0 auto;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+    <h1 style="margin:0;font-size:1.55rem;">💶 Bilancio Familiare</h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn-primary" onclick="exportBilJSON()">💾 Backup (.json)</button>
+      <label class="btn-primary" style="background:#0f172a;color:#fff;">📂 Ripristina<input type="file" accept=".json" onchange="importBilJSON(event)" style="display:none;"></label>
+    </div>
+  </div>
+
+  <div class="cards-grid" id="bilKpi" style="margin-bottom:18px;"></div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-bottom:18px;">
+    <div class="card">
+      <h3>➕ Nuovo Movimento</h3>
+      <form onsubmit="aggiungiMovimento(event)" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="mTipo" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;">
+            <option value="uscita">🔴 Uscita (Spesa)</option>
+            <option value="entrata">🟢 Entrata (Incasso)</option>
+          </select>
+          <input type="number" id="mImp" step="0.01" min="0.01" placeholder="Importo (&euro;)" required style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;">
+        </div>
+        <select id="mCat" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;">
+          <option value="Spesa & Alimentari">🛒 Spesa &amp; Alimentari</option>
+          <option value="Casa & Utenze">🏠 Casa &amp; Utenze</option>
+          <option value="Auto & Trasporti">🚗 Auto &amp; Trasporti</option>
+          <option value="Salute & Farmacia">💊 Salute &amp; Farmacia</option>
+          <option value="Svago & Extra">🍕 Svago &amp; Extra</option>
+          <option value="Stipendio & Redditi">💼 Stipendio &amp; Redditi</option>
+          <option value="Altro">📦 Altro</option>
+        </select>
+        <input type="text" id="mDesc" placeholder="Descrizione (es. Supermercato, Stipendio...)" required style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;">
+        <input type="date" id="mData" required style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;">
+        <button type="submit" class="btn-primary">Registra Movimento</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>📊 Ripartizione Uscite</h3>
+      <div id="bilChart" style="display:flex;flex-direction:column;gap:10px;margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <h3 style="margin:0;">Storico Movimenti</h3>
+      <input type="month" id="mFiltroMese" onchange="renderBilancio()" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+    </div>
+    <div id="bilList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+<script src="bilancio-familiare.js"></script></main>
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-col"><h3>PeppeCalandra</h3><p>Suite digitale e strumenti tecnici su misura.</p></div>
+      <div class="footer-col"><h4>Navigazione</h4><ul><li><a href="index.html">Home</a></li><li><a href="chi-siamo.html">Chi Siamo</a></li><li><a href="galleria.html">Galleria</a></li><li><a href="contatti.html">Contatti</a></li></ul></div>
+      <div class="footer-col"><h4>App &amp; Strumenti</h4><ul><li><a href='calcolatore.html'>Calcolatore Rettangolo</a></li><li><a href='scala-chiocciola.html'>Scala a Chiocciola Pro</a></li><li><a href='alfabeto.html'>Alfabeto Facile</a></li><li><a href='archivio-bollette.html'>Archivio Bollette</a></li><li><a href='album-fotografico.html'>Album Fotografico</a></li><li><a href='domotica.html'>Controllo Domotico</a></li></ul></div>
+      <div class="footer-col"><h4>Contatti</h4><p>Email: info@PeppeCalandra.it</p><p>Tel: +39 3884467147</p></div>
+    </div>
+    <div class="footer-bottom"><p>&copy; 2027 PeppeCalandra. Tutti i diritti riservati.</p></div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

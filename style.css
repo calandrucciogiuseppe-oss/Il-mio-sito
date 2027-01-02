@@ -51,3 +51,23 @@ main { flex: 1; }
     .dropdown:hover .dropdown-content { display: none; }
     .dropdown.open .dropdown-content { display: block; }
 }
+
+/* Pulsante Installa App nella navbar */
+.install-app-btn {
+    background-color: #38bdf8;
+    color: #0f172a;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.2s, transform 0.15s;
+}
+.install-app-btn:hover {
+    background-color: #7dd3fc;
+    transform: scale(1.04);
+}

@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'ilmiosito-pwa-v1';
+﻿const CACHE_NAME = 'ilmiosito-pwa-v11';
 const ASSETS_TO_CACHE = [
     './', './index.html', './chi-siamo.html', './servizi.html',
     './web-design.html', './sviluppo.html', './consulenza.html',
@@ -6,7 +6,7 @@ const ASSETS_TO_CACHE = [
     './calcolatore.html', './scala-chiocciola.html', './alfabeto.html',
     './archivio-bollette.html', './album-fotografico.html',
     './domotica.html', './domotica.css', './domotica.js',
-    './style.css', './script.js', './manifest.json', './icon.svg'
+    './style.css', './script.js', './manifest.json', './icon.svg', './impara-a-leggere.html', './impara-a-leggere.js', './impara-a-scrivere.html', './impara-a-scrivere.js', './matematica-facile.html', './matematica-facile.js', './impara-a-colorare.html', './impara-a-colorare.js', './impara-i-numeri.html', './impara-i-numeri.js', './impara-ora.html', './impara-ora.js', './memory.html', './memory.js', './lista-spesa.html', './lista-spesa.js', './bilancio-familiare.html', './bilancio-familiare.js'
 ];
 
 self.addEventListener('install', (e) => {
@@ -31,3 +31,13 @@ self.addEventListener('fetch', (e) => {
         }).catch(() => caches.match(e.request))
     );
 });
+
+
+
+
+
+
+
+
+
+

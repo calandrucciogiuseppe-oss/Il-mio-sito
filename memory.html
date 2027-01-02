@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuovo Strumento - PeppeCalandra</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e293b">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">PeppeCalandra</div>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="chi-siamo.html">Chi Siamo</a></li>
+        <li class="dropdown">
+          <a href="servizi.html" class="dropbtn">Servizi &#9662;</a>
+          <ul class="dropdown-content">
+            <li><a href="web-design.html">Web Design</a></li>
+            <li><a href="sviluppo.html">Sviluppo</a></li>
+            <li><a href="consulenza.html">Consulenza</a></li>
+          </ul>
+        </li>
+        <li class="dropdown">
+          <a href="#" class="dropbtn">App &amp; Strumenti &#9662;</a>
+          <ul class="dropdown-content"><li><a href='calcolatore.html'>Calcolatore Rettangolo</a></li><li><a href='scala-chiocciola.html'>Scala a Chiocciola Pro</a></li><li><a href='alfabeto.html'>Alfabeto Facile</a></li><li><a href='archivio-bollette.html'>Archivio Bollette</a></li><li><a href='album-fotografico.html'>Album Fotografico</a></li><li><a href='domotica.html'>Controllo Domotico</a></li></ul>
+        </li>
+        <li><a href="galleria.html">Galleria</a></li>
+        <li><a href="contatti.html">Contatti</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container"><div style="max-width:520px;margin:0 auto;text-align:center;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <h1 style="margin:0;font-size:1.5rem;">🃏 Memory / Trova le Coppie</h1>
+    <span id="memStars" style="background:#fef3c7;color:#b45309;font-weight:800;padding:5px 12px;border-radius:16px;">⭐ 0</span>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span id="memMoves" style="font-weight:700;color:#475569;">Mosse: 0</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" onclick="avviaMemory(6)" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;cursor:pointer;font-weight:600;">Facile (12)</button>
+        <button type="button" onclick="avviaMemory(8)" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;cursor:pointer;font-weight:600;">Medio (16)</button>
+      </div>
+    </div>
+
+    <div id="memGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;"></div>
+    <div id="memMsg" style="font-weight:700;min-height:24px;"></div>
+  </div>
+</div>
+<script src="memory.js"></script></main>
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-col"><h3>PeppeCalandra</h3><p>Suite digitale e strumenti tecnici su misura.</p></div>
+      <div class="footer-col"><h4>Navigazione</h4><ul><li><a href="index.html">Home</a></li><li><a href="chi-siamo.html">Chi Siamo</a></li><li><a href="galleria.html">Galleria</a></li><li><a href="contatti.html">Contatti</a></li></ul></div>
+      <div class="footer-col"><h4>App &amp; Strumenti</h4><ul><li><a href='calcolatore.html'>Calcolatore Rettangolo</a></li><li><a href='scala-chiocciola.html'>Scala a Chiocciola Pro</a></li><li><a href='alfabeto.html'>Alfabeto Facile</a></li><li><a href='archivio-bollette.html'>Archivio Bollette</a></li><li><a href='album-fotografico.html'>Album Fotografico</a></li><li><a href='domotica.html'>Controllo Domotico</a></li></ul></div>
+      <div class="footer-col"><h4>Contatti</h4><p>Email: info@PeppeCalandra.it</p><p>Tel: +39 3884467147</p></div>
+    </div>
+    <div class="footer-bottom"><p>&copy; 2027 PeppeCalandra. Tutti i diritti riservati.</p></div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
